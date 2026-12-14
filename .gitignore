@@ -1,0 +1,20 @@
+# La instancia solo comparte las fuentes y los documentos del proyecto.
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/AGENTS.md
+!/PLAN.md
+!/PROGRESS.md
+!/docs/
+!/docs/F4-*.pdf
+!/docs/F5*.md
+!/dev/
+!/dev/src/
+!/dev/src/*.js
+!/dev/compilar.ps1
+!/dev/probar*.cjs
+!/kubejs/
+!/kubejs/server_scripts/
+!/kubejs/server_scripts/mistral_p00_test.js
+!/kubejs/server_scripts/mistral_p01_biomes.js
