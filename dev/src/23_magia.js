@@ -6,9 +6,14 @@ function mc8Cast(storage, now, uuid, route, spell, publication, token) {
         if (!p.routes) p.routes = {}
         let track = p.routes[route] || {casts: 0, spells: {}, evidence: {}}
         if (token && track.evidence[token]) return mc8Result()
-        if (token) track.evidence[token] = true
+        if (token) {
+            // Basta recordar los últimos lanzamientos para descartar impactos repetidos.
+            track.evidence[token] = true
+            let tokens = Object.keys(track.evidence)
+            for (let index = 0; index < tokens.length - 64; index++) delete track.evidence[tokens[index]]
+        }
         track.casts++
-        track.spells[spell] = true
+        if (Object.keys(track.spells).length < pub.rule.distinct) track.spells[spell] = true
         p.routes[route] = track
         if (track.casts >= pub.rule.goal && Object.keys(track.spells).length >= pub.rule.distinct) {
             mc8Receipt(pub, uuid, now, pub.rule.cc, pub.rule.pg, route)
@@ -62,6 +67,7 @@ function mc8BindIron() {
         let actor = event.getEntity()
         if (!mc8ServerPlayer(actor)) return
         let source = String(event.getCastSource().name())
+        if (!mc8Labs['MAG-I-04'].accepts(actor.getServer().getPersistentData(), Date.now(), String(actor.getUuid()))) return
         if (['SPELLBOOK','SCROLL','SWORD'].indexOf(source) < 0) return
         let msg = mc8Cast(actor.getServer().getPersistentData(), Date.now(), String(actor.getUuid()),
             'iron', String(event.getSpellId()), '', '')

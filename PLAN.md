@@ -31,3 +31,25 @@ Bloquean la publicación afectada los puntos intermedios de CTR-01/08, el desemp
 ## Seguimiento de la aprobación
 
 Motor mínimo y P02 disponibles para ensayo. El paquete privado, comandos vigentes, instalación y criterios de aceptación están en [el informe de P02](docs/F5-D03_Informe_Viabilidad.md#p02--ensayo-reproducible). El fundador confirmó el ensayo local en MistralCraft DEV. Queda comprobar la atribución cooperativa en multijugador antes de habilitar CTR-15 para la temporada. El capítulo C3 es fijo para esta prueba.
+
+## Base de contratos y libros · 14 de diciembre de 2026
+
+**Decisión de participación.** En las carreras y contratos que publica un administrador, los jugadores participan automáticamente. Cuenta solo lo ocurrido después de publicar. Se aplica por ahora a CTR-01. Los contratos CTR-12, CTR-15 y CTR-21 conservan `/mcdev activar` hasta adaptarlos. Los libros se activan por jugador y las obras mantienen la postulación.
+
+**Siguiente paso.** Ensayar en Minecraft los bloques B y L de la [lista de chequeos](docs/F5_Chequeos_P00-P06.md). Los libros de Exploración, Lucha, Construcción e Ingeniería ya tienen sus cuatro niveles programados, detallados en [F5_Libros](docs/F5_Libros.md). Los siete libros con mods (Magia y Alquimia, Señor de la Brujería, Cazador de Reliquias, Maestro de la Seguridad, Señor de la Noche, Cazador de Jefes Dimensionales y Vida, Sociedad y Familia) quedaron programados según el *Libro de Maestrías v0.2*; falta ensayarlos en el juego. Cazatormentas queda fuera sin Weather2. Luego, saldo de CC, histórico y PG simulados.
+
+**Decisiones abiertas**
+- Desempate cuando llegan más jugadores que plazas en la misma comprobación. El motor retiene el caso.
+- Puntos intermedios de CTR-01 y separación de 48 h entre carreras. Sin implementar.
+- Biomas de Oh The Biomes We've Gone: el libro acepta solo las variantes vanilla de cada bioma.
+- Contenido de los capítulos 4 y 6 tras retirar Everbright y Everdawn.
+- Uso de los contratos REC del capítulo 4, creados para costear la licencia de Everbright.
+- Textos de 96 de los 176 desafíos vigentes. El fundador recuperó los 28 que faltaban de Lucha y Construcción el 14 de diciembre.
+- Ratificar los reemplazos de Ice and Fire en Lucha: LCH-III-04 acepta un Kobolediator o un Aptrgangr y LCH-IV-02 pide a Ignis, los tres de Cataclysm. Falta el segundo fundador.
+- Interpretaciones de los libros por ratificar, en F5_Libros.
+
+**Mods retirados · decisión del 14 de diciembre de 2026.** Comunicada en la sesión de desarrollo. Falta registrar la ratificación de ambos fundadores. Los PDF de F4 conservan el diseño anterior.
+
+- **Blue Skies.** Salen Everbright, su licencia de 50.000 CC, Everdawn y su apertura global.
+- **Weather2.** Salen la rama Cazatormentas, su élite Dominador de la Tempestad, CTR-62 y CTR-63. Quedan 11 ramas, 176 desafíos, 13 élites y 60 contratos publicables.
+- **Economía.** Ramas ordinarias: 3.320.000 CC y 3.534 PG, tras restar 280.000 CC y 318 PG. Élites: 215.000 CC y 66 PG, tras restar 20.000 CC y 6 PG.

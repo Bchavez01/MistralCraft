@@ -1,9 +1,44 @@
+// Minecraft no guarda textos NBT de más de 65.535 bytes. Un texto largo se reparte en partes de
+// 20.000 caracteres (3 bytes como máximo cada uno) y la clave principal conserva una cabecera.
+let mc8PartSize = 20000
+let mc8PartHeader = /^#mc8:(\d+):(\d+):(\d+)$/
+
+function mc8Load(storage, key) {
+    let raw = String(storage.getString(key))
+    if (!raw) {
+        if (storage.contains(key)) throw Error('Estado vacío en ' + key + '. Restaurar una copia del mundo.')
+        return ''
+    }
+    let header = mc8PartHeader.exec(raw)
+    if (!header) return raw
+    let text = ''
+    for (let part = 0; part < Number(header[1]); part++) text += String(storage.getString(key + '#' + part))
+    if (text.length !== Number(header[2])) throw Error('Estado incompleto en ' + key + '. Restaurar una copia del mundo.')
+    return text
+}
+
+function mc8Save(storage, key, text) {
+    let previous = mc8PartHeader.exec(String(storage.getString(key)))
+    let oldParts = previous ? Number(previous[1]) : 0
+    let parts = text.length > mc8PartSize ? Math.ceil(text.length / mc8PartSize) : 0
+    for (let part = 0; part < parts; part++) {
+        storage.putString(key + '#' + part, text.substring(part * mc8PartSize, (part + 1) * mc8PartSize))
+    }
+    for (let part = parts; part < oldParts; part++) storage.putString(key + '#' + part, '')
+    // La revisión cambia en cada guardado para que peek detecte el cambio sin leer las partes.
+    let revision = previous ? Number(previous[3]) + 1 : 1
+    storage.putString(key, parts ? '#mc8:' + parts + ':' + text.length + ':' + revision : text)
+}
+
 // Motor privado de ensayo. Cada transición opera sobre una copia del NBT global.
 function mc8CreateMotor(template, key, prefix) {
     let chapter = mc8Catalog[template].chapter
 
+    let seenRaw = null
+    let seenActive = null
+
     function read(storage) {
-        let raw = String(storage.getString(key))
+        let raw = mc8Load(storage, key)
         if (!raw) return {version: 1, chapter: chapter, sequence: 0, active: '', publications: {}}
         let state = JSON.parse(raw)
         if (state.version !== 1 || !Number.isSafeInteger(state.sequence) ||
@@ -11,6 +46,22 @@ function mc8CreateMotor(template, key, prefix) {
             throw Error('Estado DEV incompatible. Conservar para revisión.')
         }
         return state
+    }
+
+    // Copia de solo lectura de la publicación activa. Evita releer el historial en cada evento.
+    function peek(storage) {
+        let raw = String(storage.getString(key))
+        if (raw !== seenRaw) {
+            let state = read(storage)
+            seenActive = state.active ? state.publications[state.active] : null
+            seenRaw = raw
+        }
+        return seenActive
+    }
+
+    function accepts(storage, now, uuid) {
+        let pub = peek(storage)
+        return !!pub && (pub.endsAt === null || now < pub.endsAt) && !!pub.participants[uuid]
     }
 
     function transition(storage, now, action) {
@@ -24,7 +75,7 @@ function mc8CreateMotor(template, key, prefix) {
             publication = null
         }
         let result = action(state, publication)
-        if (expired || result.changed) storage.putString(key, JSON.stringify(state))
+        if (expired || result.changed) mc8Save(storage, key, JSON.stringify(state))
         return result.message
     }
 
@@ -32,9 +83,9 @@ function mc8CreateMotor(template, key, prefix) {
         return {message: message, changed: !!changed}
     }
 
-    function publish(storage, now, requested, actor) {
+    function publish(storage, now, requested, actor, variant) {
         return transition(storage, now, function (state, active) {
-            let rule = mc8Catalog[template]
+            let rule = JSON.parse(JSON.stringify(mc8Catalog[template]))
             if (requested !== template) return reply('Plantilla no habilitada en DEV.')
             if (rule.chapter !== state.chapter) return reply('Capítulo no habilitado.')
             if (active) return reply('Ya está activa ' + active.id)
@@ -42,10 +93,14 @@ function mc8CreateMotor(template, key, prefix) {
             if (rule.kind === 'obra' && Object.keys(state.publications).some(k => state.publications[k].work)) {
                 return reply('Obra adjudicada anteriormente. Revisar el trabajo restante.')
             }
+            if (variant) {
+                rule.biome = variant.biome
+                rule.hours = variant.minutes / 60
+            }
             let id = prefix + (++state.sequence)
             if (state.publications[id]) throw Error('Colisión de publicación.')
             state.publications[id] = {id: id, rule: rule, openedBy: actor, startsAt: now,
-                endsAt: rule.hours ? now + rule.hours * 3600000 : null, status: 'active', participants: {},
+                endsAt: rule.hours ? now + Math.round(rule.hours * 3600000) : null, status: 'active', participants: {},
                 encounters: {}, receipts: {}}
             state.active = id
             return reply('Publicada ' + id + ' · ' + template + ' · ensayo C' + chapter + ' simulado.', true)
@@ -55,6 +110,7 @@ function mc8CreateMotor(template, key, prefix) {
     function activate(storage, now, id, uuid) {
         return transition(storage, now, function (state, active) {
             if (!active || active.id !== id) return reply('Publicación inactiva.')
+            if (active.rule.auto) return reply('Este contrato no requiere activación: ya participas.')
             if (active.participants[uuid]) return reply('Activación ya registrada.')
             for (let oldId in state.publications) {
                 let old = state.publications[oldId]
@@ -110,17 +166,17 @@ function mc8CreateMotor(template, key, prefix) {
             let receipt = pub.receipts[uuid]
             return reply(pub.id + ' · ' + pub.status + ' · ' + mc8Progress(pub, uuid) +
                 (receipt ? receipt.ccSim + ' CC y ' + receipt.pgSim + ' PG simulados' :
-                pub.participants[uuid] ? 'participante sin liquidación' : 'sin activar'))
+                pub.rule.auto ? 'sin premio' : pub.participants[uuid] ? 'participante sin liquidación' : 'sin activar'))
         })
     }
 
     return {read: read, publish: publish, activate: activate, recordHit: recordHit, death: death,
-        status: status, transition: transition}
+        status: status, transition: transition, peek: peek, accepts: accepts}
 }
 
 let mc8Motor = mc8CreateMotor('CTR-15', 'mistral_viii_dev_v1', 'DEV-C3-')
 let mc8Labs = {}
-for (let lab of ['CTR-12', 'CTR-21', 'CTR-52', 'MAG-I-04']) {
+for (let lab of ['CTR-01', 'CTR-12', 'CTR-21', 'CTR-52', 'MAG-I-04']) {
     mc8Labs[lab] = mc8CreateMotor(lab, 'mistral_viii_dev_' + lab, 'DEV-' + lab + '-')
 }
 

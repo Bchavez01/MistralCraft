@@ -1,0 +1,746 @@
+{
+	default_quest_shape: "circle"
+	filename: "noche_cazador"
+	group: ""
+	icon: { id: "vampirism:hunter_intel_0" }
+	id: "4D4389000000FFFF"
+	order_index: 10
+	quest_links: [
+		{
+			id: "4D4389000001FFFE"
+			linked_quest: "4D43090000010000"
+			x: -3.00d
+			y: 0.00d
+		}
+	]
+	quests: [
+		{
+			dependencies: ["4D43090000010000"]
+			icon: { id: "minecraft:writable_book" }
+			id: "4D43890000000000"
+			rewards: [
+			]
+			size: 1.5d
+			tasks: [
+				{
+					icon: { id: "minecraft:writable_book" }
+					id: "4D43890000000001"
+					type: "checkmark"
+				}
+			]
+			x: 0.00d
+			y: 0.00d
+		}
+		{
+			dependencies: ["4D43890000000000"]
+			icon: { id: "vampirism:hunter_intel_0" }
+			id: "4D43890100010000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438901000100C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438901000100C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "vampirism:hunter_intel_0" }
+					id: "4D43890100010002"
+					type: "custom"
+				}
+			]
+			x: 3.00d
+			y: -2.25d
+		}
+		{
+			dependencies: ["4D43890000000000"]
+			icon: { id: "vampirism:garlic" }
+			id: "4D43890100020000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438901000200C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438901000200C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "vampirism:garlic" }
+					id: "4D43890100020002"
+					type: "custom"
+				}
+			]
+			x: 3.00d
+			y: -0.75d
+		}
+		{
+			dependencies: ["4D43890000000000"]
+			icon: { id: "vampirism:vampire_orchid" }
+			id: "4D43890100030000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438901000300C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438901000300C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "vampirism:vampire_orchid" }
+					id: "4D43890100030001"
+					type: "custom"
+				}
+			]
+			x: 3.00d
+			y: 0.75d
+		}
+		{
+			dependencies: ["4D43890000000000"]
+			icon: { id: "minecraft:experience_bottle" }
+			id: "4D43890100040000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438901000400C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438901000400C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D43890100040001"
+					type: "custom"
+				}
+			]
+			x: 3.00d
+			y: 2.25d
+		}
+		{
+			dependencies: ["4D43890100010000", "4D43890100020000", "4D43890100030000", "4D43890100040000"]
+			icon: { id: "minecraft:golden_apple" }
+			id: "4D438901000F0000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438901000F00C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438901000F00C2"
+					type: "custom"
+				}
+			]
+			size: 1.5d
+			tasks: [
+				{
+					icon: { id: "minecraft:gold_ingot" }
+					id: "4D438901000F0001"
+					type: "custom"
+				}
+			]
+			x: 6.00d
+			y: 0.00d
+		}
+		{
+			dependencies: ["4D438901000F0000"]
+			icon: { id: "minecraft:experience_bottle" }
+			id: "4D43890200010000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438902000100C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438902000100C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D43890200010001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D438902000100F0"
+					type: "custom"
+				}
+			]
+			x: 9.00d
+			y: -2.25d
+		}
+		{
+			dependencies: ["4D438901000F0000"]
+			icon: { id: "vampirism:hunter_table" }
+			id: "4D43890200020000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438902000200C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438902000200C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "vampirism:hunter_table" }
+					id: "4D43890200020002"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D438902000200F0"
+					type: "custom"
+				}
+			]
+			x: 9.00d
+			y: -0.75d
+		}
+		{
+			dependencies: ["4D438901000F0000"]
+			icon: { id: "vampirism:vampire_fang" }
+			id: "4D43890200030000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438902000300C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438902000300C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "vampirism:vampire_fang" }
+					id: "4D43890200030002"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D438902000300F0"
+					type: "custom"
+				}
+			]
+			x: 9.00d
+			y: 0.75d
+		}
+		{
+			dependencies: ["4D438901000F0000"]
+			icon: { id: "vampirism:vampire_book" }
+			id: "4D43890200040000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438902000400C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438902000400C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "vampirism:vampire_book" }
+					id: "4D43890200040001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D438902000400F0"
+					type: "custom"
+				}
+			]
+			x: 9.00d
+			y: 2.25d
+		}
+		{
+			dependencies: ["4D43890200010000", "4D43890200020000", "4D43890200030000", "4D43890200040000"]
+			icon: { id: "minecraft:golden_apple" }
+			id: "4D438902000F0000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438902000F00C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438902000F00C2"
+					type: "custom"
+				}
+			]
+			size: 1.5d
+			tasks: [
+				{
+					icon: { id: "minecraft:gold_ingot" }
+					id: "4D438902000F0001"
+					type: "custom"
+				}
+			]
+			x: 12.00d
+			y: 0.00d
+		}
+		{
+			dependencies: ["4D438902000F0000"]
+			icon: { id: "minecraft:experience_bottle" }
+			id: "4D43890300010000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438903000100C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438903000100C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D43890300010001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D438903000100F0"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:writable_book" }
+					id: "4D438903000100F1"
+					type: "custom"
+				}
+			]
+			x: 15.00d
+			y: -2.25d
+		}
+		{
+			dependencies: ["4D438902000F0000"]
+			icon: { id: "vampirism:weapon_table" }
+			id: "4D43890300020000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438903000200C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438903000200C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "vampirism:weapon_table" }
+					id: "4D43890300020002"
+					type: "custom"
+				}
+				{
+					icon: { id: "vampirism:weapon_table" }
+					id: "4D43890300020006"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D438903000200F0"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:writable_book" }
+					id: "4D438903000200F1"
+					type: "custom"
+				}
+			]
+			x: 15.00d
+			y: -0.75d
+		}
+		{
+			dependencies: ["4D438902000F0000"]
+			icon: { id: "vampirism:hunter_axe_enhanced" }
+			id: "4D43890300030000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438903000300C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438903000300C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "vampirism:hunter_axe_enhanced" }
+					id: "4D43890300030002"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D438903000300F0"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:writable_book" }
+					id: "4D438903000300F1"
+					type: "custom"
+				}
+			]
+			x: 15.00d
+			y: 0.75d
+		}
+		{
+			dependencies: ["4D438902000F0000"]
+			icon: { id: "vampirism:vampire_fang" }
+			id: "4D43890300040000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438903000400C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438903000400C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "vampirism:vampire_fang" }
+					id: "4D43890300040002"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D438903000400F0"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:writable_book" }
+					id: "4D438903000400F1"
+					type: "custom"
+				}
+			]
+			x: 15.00d
+			y: 2.25d
+		}
+		{
+			dependencies: ["4D43890300010000", "4D43890300020000", "4D43890300030000", "4D43890300040000"]
+			icon: { id: "minecraft:golden_apple" }
+			id: "4D438903000F0000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438903000F00C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438903000F00C2"
+					type: "custom"
+				}
+			]
+			size: 1.5d
+			tasks: [
+				{
+					icon: { id: "minecraft:gold_ingot" }
+					id: "4D438903000F0001"
+					type: "custom"
+				}
+			]
+			x: 18.00d
+			y: 0.00d
+		}
+		{
+			dependencies: ["4D438903000F0000"]
+			icon: { id: "vampirism:vampire_book" }
+			id: "4D43890400010000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438904000100C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438904000100C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "vampirism:vampire_book" }
+					id: "4D43890400010001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D438904000100F0"
+					type: "custom"
+				}
+			]
+			x: 21.00d
+			y: -2.25d
+		}
+		{
+			dependencies: ["4D438903000F0000"]
+			icon: { id: "vampirism:pure_blood_0" }
+			id: "4D43890400020000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438904000200C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438904000200C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "vampirism:pure_blood_0" }
+					id: "4D43890400020002"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D438904000200F0"
+					type: "custom"
+				}
+			]
+			x: 21.00d
+			y: -0.75d
+		}
+		{
+			dependencies: ["4D438903000F0000"]
+			icon: { id: "vampirism:vampire_fang" }
+			id: "4D43890400030000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438904000300C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438904000300C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "vampirism:vampire_fang" }
+					id: "4D43890400030003"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:bell" }
+					id: "4D43890400030004"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D438904000300F0"
+					type: "custom"
+				}
+			]
+			x: 21.00d
+			y: 0.75d
+		}
+		{
+			dependencies: ["4D438903000F0000"]
+			icon: { id: "minecraft:nether_star" }
+			id: "4D43890400040000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438904000400C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438904000400C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:nether_star" }
+					id: "4D43890400040001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D438904000400F0"
+					type: "custom"
+				}
+			]
+			x: 21.00d
+			y: 2.25d
+		}
+		{
+			dependencies: ["4D43890400010000", "4D43890400020000", "4D43890400030000", "4D43890400040000"]
+			icon: { id: "minecraft:golden_apple" }
+			id: "4D438904000F0000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438904000F00C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438904000F00C2"
+					type: "custom"
+				}
+			]
+			size: 1.5d
+			tasks: [
+				{
+					icon: { id: "minecraft:gold_ingot" }
+					id: "4D438904000F0001"
+					type: "custom"
+				}
+			]
+			x: 24.00d
+			y: 0.00d
+		}
+		{
+			dependencies: ["4D438904000F0000"]
+			icon: { id: "minecraft:nether_star" }
+			id: "4D438905000F0000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D438905000F00C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D438905000F00C2"
+					type: "custom"
+				}
+			]
+			size: 2.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:nether_star" }
+					id: "4D438905000F0001"
+					type: "custom"
+				}
+			]
+			x: 27.00d
+			y: 0.00d
+		}
+	]
+}

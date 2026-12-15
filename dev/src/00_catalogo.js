@@ -1,5 +1,6 @@
 // Capítulos fijos de laboratorio. Cada publicación congela su propia ficha.
 let mc8Catalog = {
+    'CTR-01': {id: 'CTR-01', chapter: 1, hours: 1, kind: 'carrera', auto: true, winners: 3, cc: 6000, pg: 5},
     'CTR-12': {id: 'CTR-12', chapter: 1, hours: 24, kind: 'global', target: 'minecraft:zombie',
         goal: 200, min: 10, cap: 40, ccPerKill: 200, killsPerPg: 10, limit: 2},
     'CTR-21': {id: 'CTR-21', chapter: 1, hours: 2, target: 'create:cogwheel', goal: 64, cc: 4000, pg: 3},

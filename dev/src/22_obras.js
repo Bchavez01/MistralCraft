@@ -4,6 +4,12 @@ function mc8Rubric(scores, maxima) {
         scores.every((n, i) => Number.isInteger(n) && n >= 0 && n <= maxima[i])
 }
 
+// Quien integró un equipo o cobró un hito no evalúa esa obra, aunque después la abandone.
+function mc8WorkConflict(pub, uuid) {
+    let history = pub.work ? pub.work.history : []
+    return !!pub.receipts[uuid] || history.some(entry => Array.isArray(entry.team) && entry.team.indexOf(uuid) >= 0)
+}
+
 function mc8WorkAction(storage, now, uuid, op, id, data) {
     return mc8Labs['CTR-52'].transition(storage, now, (state, pub) => {
         if (!pub || pub.id !== id) return mc8Result('Publicación de obra inactiva.')
@@ -25,6 +31,7 @@ function mc8WorkAction(storage, now, uuid, op, id, data) {
             return mc8Result('Adhesión registrada.', true)
         }
         if (!note) return mc8Result('Indica el fundamento en nota.')
+        if (mc8WorkConflict(pub, uuid)) return mc8Result('Se requiere un evaluador que no haya participado en la obra.')
         if (op === 'adjudicar') {
             let bid = bids[data.solicitud]
             if (!bid || !Array.isArray(bid.team) || bid.team.indexOf(uuid) >= 0 || (work && work.owner) ||

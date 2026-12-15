@@ -14,6 +14,11 @@
 !/dev/src/*.js
 !/dev/compilar.ps1
 !/dev/probar*.cjs
+!/dev/generar_libros.cjs
+!/config/
+!/config/ftbquests/
+!/config/ftbquests/quests/
+!/config/ftbquests/quests/**
 !/kubejs/
 !/kubejs/server_scripts/
 !/kubejs/server_scripts/mistral_p00_test.js

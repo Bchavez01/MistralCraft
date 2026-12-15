@@ -6,7 +6,7 @@ const assert = require('node:assert/strict')
 const source = readFileSync(path.join(__dirname, '..', 'kubejs/server_scripts/mistral_dev.js'), 'utf8')
 let raw = ''
 let time = 100
-const store = {getString: () => raw, putString: (_, value) => { raw = value }}
+const store = {contains: () => raw !== '', getString: () => raw, putString: (_, value) => { raw = value }}
 const actors = new Map()
 const level = {}
 const server = {
@@ -29,9 +29,9 @@ function load() {
             if (type === 'minecraft:wither') handlers[name] = callback
         }
     }
-    const context = vm.createContext({EntityEvents: entityEvents, ItemEvents: {crafted() {}},
+    const context = vm.createContext({BlockEvents: {placed() {}, rightClicked() {}, leftClicked() {}, broken() {}}, EntityEvents: entityEvents, ItemEvents: {crafted() {}, entityInteracted() {}},
         Java: {loadClass: n => n}, NativeEvents: {onEvent() {}}, Date: {now: () => time},
-        ServerEvents: {commandRegistry: cb => { handlers.commands = cb }}})
+        ServerEvents: {tick() {}, commandRegistry: cb => { handlers.commands = cb }}})
     vm.runInContext(source, context)
     return {engine: vm.runInContext('mc8Motor', context), handlers}
 }

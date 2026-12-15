@@ -59,3 +59,35 @@ Usar un responsable y un operador independiente para evaluar. Cada comando de ac
 | Sintaxis y comandos en Rhino instalado | Compilación del archivo activo y ejecución de publicar, activar y postular con servidor simulado. |
 | P02 y P03–P06 en Node | Pasaron las dos suites sobre el archivo instalable con almacenamiento, eventos y comandos simulados. |
 | P03–P06 en Minecraft y multijugador | Pendientes. Registrar aquí cada resultado con su código de casilla. |
+
+## Base nueva · carrera de bioma y libro de Exploración
+
+Preparación: copiar el mundo, ejecutar `./dev/compilar.ps1`, instalar `mistral_dev.js` y buscar errores `[Mistral` en `logs/kubejs/server.log`. Todos los premios son simulados.
+
+- [ ] **B1.** Como OP, `/mcdev bioma aqui 10` dentro de un bioma. Permanecer dentro no da premio. Salir, esperar un segundo y volver a entrar: 6.000 CC y 5 PG una sola vez.
+- [ ] **B2.** `/mcdev bioma cherry_grove 10` publica. `/mcdev bioma no_existe` se rechaza. Los biomas de mods se escriben con su prefijo, por ejemplo `mod:bioma`.
+- [ ] **B3.** Un jugador sin OP no puede usar `bioma` ni `cancelar`. Sí puede ganar sin inscribirse y consultar `/mcdev estado DEV-CTR-01-1`.
+- [ ] **B4.** Cerrar y abrir el mundo durante la carrera: conserva ganadores y tiempo. Comprobar `/mcdev cancelar DEV-CTR-01-1` y el aviso al vencer.
+- [ ] **B5, multijugador.** Tres llegadas separadas cierran el contrato y el cuarto jugador no cobra.
+- [ ] **L1.** `/mcdev libro EXP` activa el libro y, repetido, muestra el progreso. Lo visitado antes de activarlo no cuenta.
+- [ ] **L2.** Visitar llanura, bosque y río: aviso con 2.550 CC y 3 PG. Permanecer al menos un segundo en cada bioma.
+- [ ] **L3.** Entrar en un edificio o camino de una aldea natural: 1/2. Volver a la misma mantiene 1/2. Una segunda aldea completa el desafío.
+- [ ] **L4.** Completar los cuatro desafíos: total 15.000 CC y 21 PG, y anuncio global. Reabrir el mundo conserva el resultado.
+- [ ] **L6, FTB Quests.** Copiar `config/ftbquests/quests/`, abrir el mundo y el libro desde el botón del inventario. Marcar "Activa tu libro" activa el motor. Visitar una llanura marca solo esa tarea. Las tareas de bioma y aldea no se completan con un clic.
+- [ ] **L7, FTB Quests.** Un jugador que activó el libro con `/mcdev libro EXP` ve la casilla marcada y su avance en menos de 5 segundos.
+- [ ] **L8, multijugador.** Dos integrantes de un mismo equipo: registrar qué marcas comparten y confirmar premios separados.
+- [ ] **L9, niveles II–IV.** Probar cada bioma y lugar por separado y confirmar su línea `[Mistral Libros]` en `logs/kubejs/server.log`: portal en ruinas, naufragio, pirámide, ciudad antigua, monumento y stronghold.
+- [ ] **L13, recorrido.** En un mundo desechable, `/mcdev verificar EXP` en creativo. Registrar el resumen final y cada `[FALLO]`.
+- [ ] **L14, libros.** Igual con `LCH`, `CON` e `ING`. Ninguno debe terminar con desafíos pendientes.
+- [ ] **L15, a mano.** Fabricar en la mesa de trabajo y en el cortapiedras, con clic y con Mayús + clic. Instalar un sofá. Poner en marcha una rueda hidráulica. Confirmar que el libro los cuenta.
+- [ ] **L16.** Las tareas con cantidad muestran su avance, por ejemplo 12/32.
+- [ ] **L10.** Completar un desafío de un nivel bloqueado: aviso de premio pendiente y 0 CC adicionales. Al completar el nivel anterior, el premio llega una sola vez.
+- [ ] **L11.** Volver a la misma pirámide mantiene 1/2. Una segunda completa el desafío.
+- [ ] **L12.** Completar los 16 desafíos: 230.000 CC y 318 PG, y anuncio de maestría completa.
+- [ ] **L5, multijugador.** Dos jugadores con el libro activo llevan progresos independientes.
+- [x] **L17, libros con mods.** (15 de diciembre de 2026, local: sin fallos; detalle en PROGRESS.) En un mundo desechable, `/mcdev verificar` con MAG, BRU, REL, SEG, NOC, DIM y VID, y con `B` en MAG, NOC y VID. Registrar el resumen y cada `[FALLO]`. MAG-IV-03 B debe salir como pendiente.
+- [x] **L18, a mano.** (15 de diciembre de 2026, local: todo cuenta tras corregir reforzador y aldeanos; detalle en PROGRESS.) Sacar una poción del soporte, lanzar un hechizo de Ars y uno de Iron's, cosechar belladona madura, abrir un cofre de tesoro enterrado, reforzar piedra con el reforzador y hablar con un aldeano de MCA. Cada uno avanza su contador.
+- [x] **L19, requisitos.** (15 de diciembre de 2026, local: probado con DIM III y Lucha III en lugar de MAG IV y EXP III.) Completar MAG nivel IV sin EXP III: el premio queda retenido y la tarea «Requiere…» sin marcar. Al terminar EXP III llega una sola vez.
+- [x] **L21, ruta única.** (15 de diciembre de 2026, local: NOC B 18 de 18 y rechazo de la A en NOC y MAG; MAG fijada desde un libro ya empezado.) Reiniciar y activar NOC; `/mcdev verificar NOC B`. Aparece una sola vez «quedas en la ruta B (cazador)», el estado solo muestra objetivos B y el nivel III pide Lucha II. `/mcdev verificar NOC A` se rechaza. Igual con MAG.
+- [ ] **L22, un capítulo por ruta.** Con Minecraft cerrado, instalar el script y los capítulos. En el juego, `/mcdev reiniciar NOC`. Marcar «Elige tu ruta» y activar Cazador: el capítulo Vampiro queda en gris y no se puede activar. `/mcdev verificar NOC` completa solo el capítulo Cazador. Reiniciar desbloquea ambos. Igual con MAG.
+- [ ] **L20, multijugador.** Dos jugadores dañan al Slider y uno lo remata: DIM cuenta para los dos.

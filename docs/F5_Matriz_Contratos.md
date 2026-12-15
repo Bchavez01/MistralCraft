@@ -18,8 +18,8 @@ Ratificado conceptual · Prioritario histórico · C1; primeros 3; Q* · 60 min 
 | Dependencias | Biomas de la publicación |
 | Mecanismo propuesto | Muestrear bioma local y conservar visitas distintas por UUID. |
 | Controlador propuesto | Territorio |
-| Implementación | P01 v0.4 parcial |
-| Pruebas | Local declarada por el fundador para P01. Cuatro jugadores pendientes. |
+| Implementación | P01 v0.4 como referencia. Carrera en el motor DEV con participación automática, sin puntos intermedios. |
+| Pruebas | Local declarada por el fundador para P01. Versión del motor superada en simulación, pendiente en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. Definir puntos intermedios. |
 
 ## CTR-02 · Cartógrafos del reino
@@ -1104,7 +1104,7 @@ Ratificado conceptual · C3; individual; V · 12 h · F4-D04 p. 10
 
 ## CTR-62 · Los instrumentos del clima
 
-Ratificado conceptual · C3; individual; F · 6 h · F4-D04 p. 10
+RETIRADO · C3; individual; F · 6 h · F4-D04 p. 10
 
 | Campo | Detalle |
 | --- | --- |
@@ -1118,11 +1118,11 @@ Ratificado conceptual · C3; individual; F · 6 h · F4-D04 p. 10
 | Controlador propuesto | Fabricación |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | Retirado el 14 de diciembre de 2026: Weather2 sale del servidor por consumo de recursos. Publicación prohibida. |
 
 ## CTR-63 · Tras la tormenta
 
-Ratificado conceptual · C3; individual; V · 60 min · F4-D04 p. 10
+RETIRADO · C3; individual; V · 60 min · F4-D04 p. 10
 
 | Campo | Detalle |
 | --- | --- |
@@ -1136,7 +1136,7 @@ Ratificado conceptual · C3; individual; V · 60 min · F4-D04 p. 10
 | Controlador propuesto | Clima |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | Retirado el 14 de diciembre de 2026: Weather2 sale del servidor por consumo de recursos. Publicación prohibida. |
 
 ## CTR-64 · Un pequeño paso para MistralCraft
 

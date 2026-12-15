@@ -8,6 +8,10 @@ function mc8Receipt(pub, uuid, now, cc, pg, source) {
 
 function mc8Progress(pub, uuid) {
     let p = pub.participants[uuid] || {}
+    if (pub.rule.id === 'CTR-01') {
+        return pub.rule.biome + ' · ganadores ' + Object.keys(pub.receipts).length + '/' + pub.rule.winners + ' · ' +
+            (pub.tied ? 'empate en revisión: ' + pub.tied.map(person => person.name).join(', ') + ' · ' : '')
+    }
     if (pub.rule.id === 'CTR-12') return 'Global ' + (pub.total || 0) + '/200 · tú ' + (p.units || 0) + '/40 · '
     if (pub.rule.id === 'CTR-21') return 'Fabricados ' + (p.units || 0) + '/64 · '
     if (pub.rule.id === 'MAG-I-04') {
@@ -70,6 +74,7 @@ function mc8ServerPlayer(actor) {
 EntityEvents.death('minecraft:zombie', event => {
     let actor = event.getSource().getPlayer()
     if (!mc8ServerPlayer(actor)) return
+    if (!mc8Labs['CTR-12'].accepts(event.getServer().getPersistentData(), Date.now(), String(actor.getUuid()))) return
     let message = mc8CountKill(event.getServer().getPersistentData(), Date.now(),
         String(actor.getUuid()), String(event.getEntity().getUuid()))
     if (message) event.getServer().tell(message)
@@ -78,6 +83,7 @@ EntityEvents.death('minecraft:zombie', event => {
 ItemEvents.crafted('create:cogwheel', event => {
     let actor = event.getEntity()
     if (!mc8ServerPlayer(actor)) return
+    if (!mc8Labs['CTR-21'].accepts(event.getServer().getPersistentData(), Date.now(), String(actor.getUuid()))) return
     let message = mc8CountCraft(event.getServer().getPersistentData(), Date.now(), String(actor.getUuid()),
         Number(event.getItem().getCount()))
     if (message) actor.tell(message)

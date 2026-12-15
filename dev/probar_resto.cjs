@@ -7,7 +7,7 @@ const {randomUUID} = require('node:crypto')
 const source = fs.readFileSync(path.join(__dirname, '../kubejs/server_scripts/mistral_dev.js'), 'utf8')
 let now = 100
 const values = new Map()
-const storage = {getString: key => values.get(key) || '', putString: (key,value) => values.set(key,value)}
+const storage = {contains: key => values.has(key), getString: key => values.get(key) || '', putString: (key,value) => values.set(key,value)}
 const server = {getPersistentData: () => storage, tell() {}}
 const level = {isClientSide: () => false}
 function player(uuid, op = false) {
@@ -26,12 +26,13 @@ function load() {
         executes(fn) {this.fn = fn; return this}, then(child) {this.children[child.name] = child; return this}})
     const arg = {create() {}, getResult: (ctx, key) => ctx.input[key]}
     let root
-    const context = vm.createContext({
+    const context = vm.createContext({BlockEvents: {placed() {}, rightClicked() {}, leftClicked() {}, broken() {}},
         Date: {now: () => now}, console,
         EntityEvents: {beforeHurt: subscriptions('pre'), afterHurt: subscriptions('post'), death: subscriptions('death')},
-        ItemEvents: {crafted: subscriptions('crafted')}, Java: {loadClass: n => n === 'java.util.UUID' ? {randomUUID} : n},
-        NativeEvents: {onEvent(...args) {subscriptions('native')(...args.slice(-2))}},
-        ServerEvents: {commandRegistry(cb) {cb({commands: {literal: node, argument: node},
+        ItemEvents: {crafted: subscriptions('crafted'), entityInteracted() {}}, Java: {loadClass: n => n === 'java.util.UUID' ? {randomUUID} : n},
+        // Los libros también escuchan los lanzamientos: esta prueba conserva el primer registro, el de P06.
+        NativeEvents: {onEvent(...args) { const [target, cb] = args.slice(-2); if (!events.has('native:' + target)) events.set('native:' + target, cb) }},
+        ServerEvents: {tick() {}, commandRegistry(cb) {cb({commands: {literal: node, argument: node},
             arguments: {STRING: arg, GREEDY_STRING: arg}, register(tree) {assert(!root); root = tree}})}}
     })
     vm.runInContext(source, context)
@@ -100,6 +101,7 @@ assert.match(stage(1,{alice:[14000,0]}),/sumar/)
 assert.match(stage(1,{alice:[10000,0],bob:[3000,0]}),/aceptado/)
 assert.match(stage(1,{alice:[13000,0]}),/orden/)
 assert.match(act(admin,'abandono',{nota:'Relevo'}),/conservados/)
+assert.match(act({...alice,op:true},'adjudicar',{...award,solicitud:'bob'}),/no haya participado/)
 act(bob,'postular',{nota:'Completar la obra'})
 act(admin,'adjudicar',{...award,solicitud:'bob'})
 stage(2); stage(3)

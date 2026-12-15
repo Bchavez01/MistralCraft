@@ -1,0 +1,844 @@
+{
+	default_quest_shape: "circle"
+	filename: "construccion"
+	group: ""
+	icon: { id: "minecraft:bricks" }
+	id: "4D4303000000FFFF"
+	order_index: 2
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: []
+			icon: { id: "minecraft:writable_book" }
+			id: "4D43030000000000"
+			rewards: [
+			]
+			size: 1.5d
+			tasks: [
+				{
+					icon: { id: "minecraft:writable_book" }
+					id: "4D43030000000001"
+					type: "checkmark"
+				}
+			]
+			x: 0.00d
+			y: 0.00d
+		}
+		{
+			dependencies: ["4D43030000000000"]
+			icon: { id: "minecraft:stone_bricks" }
+			id: "4D43030100010000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430301000100C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430301000100C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:stone_bricks" }
+					id: "4D43030100010001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:oak_planks" }
+					id: "4D43030100010002"
+					type: "custom"
+				}
+			]
+			x: 3.00d
+			y: -2.25d
+		}
+		{
+			dependencies: ["4D43030000000000"]
+			icon: { id: "minecraft:crafting_table" }
+			id: "4D43030100020000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430301000200C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430301000200C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:stonecutter" }
+					id: "4D43030100020001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:crafting_table" }
+					id: "4D43030100020002"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:furnace" }
+					id: "4D43030100020003"
+					type: "custom"
+				}
+			]
+			x: 3.00d
+			y: -0.75d
+		}
+		{
+			dependencies: ["4D43030000000000"]
+			icon: { id: "minecraft:oak_door" }
+			id: "4D43030100030000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430301000300C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430301000300C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:oak_door" }
+					id: "4D43030100030001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:oak_trapdoor" }
+					id: "4D43030100030002"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:glass_pane" }
+					id: "4D43030100030003"
+					type: "custom"
+				}
+			]
+			x: 3.00d
+			y: 0.75d
+		}
+		{
+			dependencies: ["4D43030000000000"]
+			icon: { id: "minecraft:oak_fence" }
+			id: "4D43030100040000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430301000400C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430301000400C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:oak_fence" }
+					id: "4D43030100040001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:cobblestone_wall" }
+					id: "4D43030100040002"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:oak_fence_gate" }
+					id: "4D43030100040003"
+					type: "custom"
+				}
+			]
+			x: 3.00d
+			y: 2.25d
+		}
+		{
+			dependencies: ["4D43030100010000", "4D43030100020000", "4D43030100030000", "4D43030100040000"]
+			icon: { id: "minecraft:golden_apple" }
+			id: "4D430301000F0000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430301000F00C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430301000F00C2"
+					type: "custom"
+				}
+			]
+			size: 1.5d
+			tasks: [
+				{
+					icon: { id: "minecraft:gold_ingot" }
+					id: "4D430301000F0001"
+					type: "custom"
+				}
+			]
+			x: 6.00d
+			y: 0.00d
+		}
+		{
+			dependencies: ["4D430301000F0000"]
+			icon: { id: "minecraft:cyan_concrete" }
+			id: "4D43030200010000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430302000100C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430302000100C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:cyan_concrete" }
+					id: "4D43030200010001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430302000100F0"
+					type: "custom"
+				}
+			]
+			x: 9.00d
+			y: -2.25d
+		}
+		{
+			dependencies: ["4D430301000F0000"]
+			icon: { id: "refurbished_furniture:oak_chair" }
+			id: "4D43030200020000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430302000200C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430302000200C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "refurbished_furniture:oak_chair" }
+					id: "4D43030200020001"
+					type: "custom"
+				}
+				{
+					icon: { id: "refurbished_furniture:oak_table" }
+					id: "4D43030200020002"
+					type: "custom"
+				}
+				{
+					icon: { id: "refurbished_furniture:oak_drawer" }
+					id: "4D43030200020003"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430302000200F0"
+					type: "custom"
+				}
+			]
+			x: 9.00d
+			y: -0.75d
+		}
+		{
+			dependencies: ["4D430301000F0000"]
+			icon: { id: "minecraft:flower_pot" }
+			id: "4D43030200030000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430302000300C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430302000300C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:flower_pot" }
+					id: "4D43030200030001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:red_carpet" }
+					id: "4D43030200030002"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:blue_banner" }
+					id: "4D43030200030003"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430302000300F0"
+					type: "custom"
+				}
+			]
+			x: 9.00d
+			y: 0.75d
+		}
+		{
+			dependencies: ["4D430301000F0000"]
+			icon: { id: "chipped:carpenters_table" }
+			id: "4D43030200040000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430302000400C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430302000400C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "chipped:carpenters_table" }
+					id: "4D43030200040001"
+					type: "custom"
+				}
+				{
+					icon: { id: "chipped:mason_table" }
+					id: "4D43030200040002"
+					type: "custom"
+				}
+				{
+					icon: { id: "chipped:glassblower" }
+					id: "4D43030200040003"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430302000400F0"
+					type: "custom"
+				}
+			]
+			x: 9.00d
+			y: 2.25d
+		}
+		{
+			dependencies: ["4D43030200010000", "4D43030200020000", "4D43030200030000", "4D43030200040000"]
+			icon: { id: "minecraft:golden_apple" }
+			id: "4D430302000F0000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430302000F00C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430302000F00C2"
+					type: "custom"
+				}
+			]
+			size: 1.5d
+			tasks: [
+				{
+					icon: { id: "minecraft:gold_ingot" }
+					id: "4D430302000F0001"
+					type: "custom"
+				}
+			]
+			x: 12.00d
+			y: 0.00d
+		}
+		{
+			dependencies: ["4D430302000F0000"]
+			icon: { id: "mcwroofs:oak_roof" }
+			id: "4D43030300010000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430303000100C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430303000100C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "mcwroofs:oak_roof" }
+					id: "4D43030300010001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430303000100F0"
+					type: "custom"
+				}
+			]
+			x: 15.00d
+			y: -2.25d
+		}
+		{
+			dependencies: ["4D430302000F0000"]
+			icon: { id: "refurbished_furniture:red_sofa" }
+			id: "4D43030300020000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430303000200C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430303000200C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "refurbished_furniture:red_sofa" }
+					id: "4D43030300020001"
+					type: "custom"
+				}
+				{
+					icon: { id: "refurbished_furniture:oak_desk" }
+					id: "4D43030300020002"
+					type: "custom"
+				}
+				{
+					icon: { id: "refurbished_furniture:oak_drawer" }
+					id: "4D43030300020003"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430303000200F0"
+					type: "custom"
+				}
+			]
+			x: 15.00d
+			y: -0.75d
+		}
+		{
+			dependencies: ["4D430302000F0000"]
+			icon: { id: "chipped:carved_stone" }
+			id: "4D43030300030000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430303000300C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430303000300C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "chipped:carved_stone" }
+					id: "4D43030300030001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430303000300F0"
+					type: "custom"
+				}
+			]
+			x: 15.00d
+			y: 0.75d
+		}
+		{
+			dependencies: ["4D430302000F0000"]
+			icon: { id: "minecraft:orange_glazed_terracotta" }
+			id: "4D43030300040000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430303000400C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430303000400C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:bricks" }
+					id: "4D43030300040001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:orange_glazed_terracotta" }
+					id: "4D43030300040002"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430303000400F0"
+					type: "custom"
+				}
+			]
+			x: 15.00d
+			y: 2.25d
+		}
+		{
+			dependencies: ["4D43030300010000", "4D43030300020000", "4D43030300030000", "4D43030300040000"]
+			icon: { id: "minecraft:golden_apple" }
+			id: "4D430303000F0000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430303000F00C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430303000F00C2"
+					type: "custom"
+				}
+			]
+			size: 1.5d
+			tasks: [
+				{
+					icon: { id: "minecraft:gold_ingot" }
+					id: "4D430303000F0001"
+					type: "custom"
+				}
+			]
+			x: 18.00d
+			y: 0.00d
+		}
+		{
+			dependencies: ["4D430303000F0000"]
+			icon: { id: "mcwbridges:oak_log_bridge_middle" }
+			id: "4D43030400010000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430304000100C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430304000100C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "mcwbridges:oak_log_bridge_middle" }
+					id: "4D43030400010001"
+					type: "custom"
+				}
+				{
+					icon: { id: "mcwbridges:stone_brick_bridge" }
+					id: "4D43030400010002"
+					type: "custom"
+				}
+				{
+					icon: { id: "mcwbridges:iron_bridge" }
+					id: "4D43030400010003"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430304000100F0"
+					type: "custom"
+				}
+			]
+			x: 21.00d
+			y: -2.25d
+		}
+		{
+			dependencies: ["4D430303000F0000"]
+			icon: { id: "refurbished_furniture:television" }
+			id: "4D43030400020000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430304000200C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430304000200C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "refurbished_furniture:television" }
+					id: "4D43030400020001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:red_bed" }
+					id: "4D43030400020002"
+					type: "custom"
+				}
+				{
+					icon: { id: "refurbished_furniture:red_sofa" }
+					id: "4D43030400020003"
+					type: "custom"
+				}
+				{
+					icon: { id: "refurbished_furniture:light_stove" }
+					id: "4D43030400020004"
+					type: "custom"
+				}
+				{
+					icon: { id: "refurbished_furniture:white_toilet" }
+					id: "4D43030400020005"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430304000200F0"
+					type: "custom"
+				}
+			]
+			x: 21.00d
+			y: -0.75d
+		}
+		{
+			dependencies: ["4D430303000F0000"]
+			icon: { id: "mcwroofs:oak_steep_roof" }
+			id: "4D43030400030000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430304000300C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430304000300C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "mcwroofs:oak_roof" }
+					id: "4D43030400030001"
+					type: "custom"
+				}
+				{
+					icon: { id: "mcwroofs:oak_steep_roof" }
+					id: "4D43030400030002"
+					type: "custom"
+				}
+				{
+					icon: { id: "mcwroofs:oak_top_roof" }
+					id: "4D43030400030003"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430304000300F0"
+					type: "custom"
+				}
+			]
+			x: 21.00d
+			y: 0.75d
+		}
+		{
+			dependencies: ["4D430303000F0000"]
+			icon: { id: "minecraft:chiseled_quartz_block" }
+			id: "4D43030400040000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430304000400C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430304000400C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:chiseled_quartz_block" }
+					id: "4D43030400040001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:polished_blackstone_bricks" }
+					id: "4D43030400040002"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:waxed_cut_copper" }
+					id: "4D43030400040003"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:white_glazed_terracotta" }
+					id: "4D43030400040004"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430304000400F0"
+					type: "custom"
+				}
+			]
+			x: 21.00d
+			y: 2.25d
+		}
+		{
+			dependencies: ["4D43030400010000", "4D43030400020000", "4D43030400030000", "4D43030400040000"]
+			icon: { id: "minecraft:golden_apple" }
+			id: "4D430304000F0000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430304000F00C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430304000F00C2"
+					type: "custom"
+				}
+			]
+			size: 1.5d
+			tasks: [
+				{
+					icon: { id: "minecraft:gold_ingot" }
+					id: "4D430304000F0001"
+					type: "custom"
+				}
+			]
+			x: 24.00d
+			y: 0.00d
+		}
+		{
+			dependencies: ["4D430304000F0000"]
+			icon: { id: "minecraft:nether_star" }
+			id: "4D430305000F0000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430305000F00C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430305000F00C2"
+					type: "custom"
+				}
+			]
+			size: 2.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:nether_star" }
+					id: "4D430305000F0001"
+					type: "custom"
+				}
+			]
+			x: 27.00d
+			y: 0.00d
+		}
+	]
+}
