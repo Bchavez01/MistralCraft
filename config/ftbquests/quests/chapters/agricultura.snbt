@@ -1,0 +1,709 @@
+{
+	default_quest_shape: "circle"
+	filename: "agricultura"
+	group: ""
+	icon: { id: "minecraft:wheat" }
+	id: "4D430E000000FFFF"
+	order_index: 15
+	quest_links: [ ]
+	quests: [
+		{
+			dependencies: []
+			icon: { id: "minecraft:writable_book" }
+			id: "4D430E0000000000"
+			rewards: [
+			]
+			size: 1.5d
+			tasks: [
+				{
+					icon: { id: "minecraft:writable_book" }
+					id: "4D430E0000000001"
+					type: "checkmark"
+				}
+			]
+			x: 0.00d
+			y: 0.00d
+		}
+		{
+			dependencies: ["4D430E0000000000"]
+			icon: { id: "minecraft:wheat" }
+			id: "4D430E0100010000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E01000100C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E01000100C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:wheat" }
+					id: "4D430E0100010001"
+					type: "custom"
+				}
+			]
+			x: 3.00d
+			y: -2.25d
+		}
+		{
+			dependencies: ["4D430E0000000000"]
+			icon: { id: "minecraft:carrot" }
+			id: "4D430E0100020000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E01000200C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E01000200C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:carrot" }
+					id: "4D430E0100020001"
+					type: "custom"
+				}
+			]
+			x: 3.00d
+			y: -0.75d
+		}
+		{
+			dependencies: ["4D430E0000000000"]
+			icon: { id: "minecraft:potato" }
+			id: "4D430E0100030000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E01000300C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E01000300C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:potato" }
+					id: "4D430E0100030001"
+					type: "custom"
+				}
+			]
+			x: 3.00d
+			y: 0.75d
+		}
+		{
+			dependencies: ["4D430E0000000000"]
+			icon: { id: "minecraft:egg" }
+			id: "4D430E0100040000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E01000400C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E01000400C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:egg" }
+					id: "4D430E0100040001"
+					type: "custom"
+				}
+			]
+			x: 3.00d
+			y: 2.25d
+		}
+		{
+			dependencies: ["4D430E0100010000", "4D430E0100020000", "4D430E0100030000", "4D430E0100040000"]
+			icon: { id: "minecraft:golden_apple" }
+			id: "4D430E01000F0000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E01000F00C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E01000F00C2"
+					type: "custom"
+				}
+			]
+			size: 1.5d
+			tasks: [
+				{
+					icon: { id: "minecraft:gold_ingot" }
+					id: "4D430E01000F0001"
+					type: "custom"
+				}
+			]
+			x: 6.00d
+			y: 0.00d
+		}
+		{
+			dependencies: ["4D430E01000F0000"]
+			icon: { id: "minecraft:beetroot" }
+			id: "4D430E0200010000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E02000100C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E02000100C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:beetroot" }
+					id: "4D430E0200010001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430E02000100F0"
+					type: "custom"
+				}
+			]
+			x: 9.00d
+			y: -2.25d
+		}
+		{
+			dependencies: ["4D430E01000F0000"]
+			icon: { id: "minecraft:pumpkin" }
+			id: "4D430E0200020000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E02000200C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E02000200C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:pumpkin" }
+					id: "4D430E0200020001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430E02000200F0"
+					type: "custom"
+				}
+			]
+			x: 9.00d
+			y: -0.75d
+		}
+		{
+			dependencies: ["4D430E01000F0000"]
+			icon: { id: "farmersdelight:cabbage" }
+			id: "4D430E0200030000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E02000300C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E02000300C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "farmersdelight:cabbage" }
+					id: "4D430E0200030001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430E02000300F0"
+					type: "custom"
+				}
+			]
+			x: 9.00d
+			y: 0.75d
+		}
+		{
+			dependencies: ["4D430E01000F0000"]
+			icon: { id: "minecraft:hay_block" }
+			id: "4D430E0200040000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E02000400C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E02000400C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:hay_block" }
+					id: "4D430E0200040001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430E02000400F0"
+					type: "custom"
+				}
+			]
+			x: 9.00d
+			y: 2.25d
+		}
+		{
+			dependencies: ["4D430E0200010000", "4D430E0200020000", "4D430E0200030000", "4D430E0200040000"]
+			icon: { id: "minecraft:golden_apple" }
+			id: "4D430E02000F0000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E02000F00C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E02000F00C2"
+					type: "custom"
+				}
+			]
+			size: 1.5d
+			tasks: [
+				{
+					icon: { id: "minecraft:gold_ingot" }
+					id: "4D430E02000F0001"
+					type: "custom"
+				}
+			]
+			x: 12.00d
+			y: 0.00d
+		}
+		{
+			dependencies: ["4D430E02000F0000"]
+			icon: { id: "minecraft:iron_hoe" }
+			id: "4D430E0300010000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E03000100C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E03000100C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:iron_hoe" }
+					id: "4D430E0300010001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430E03000100F0"
+					type: "custom"
+				}
+			]
+			x: 15.00d
+			y: -2.25d
+		}
+		{
+			dependencies: ["4D430E02000F0000"]
+			icon: { id: "minecraft:golden_carrot" }
+			id: "4D430E0300020000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E03000200C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E03000200C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:golden_carrot" }
+					id: "4D430E0300020001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430E03000200F0"
+					type: "custom"
+				}
+			]
+			x: 15.00d
+			y: -0.75d
+		}
+		{
+			dependencies: ["4D430E02000F0000"]
+			icon: { id: "minecraft:wheat_seeds" }
+			id: "4D430E0300030000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E03000300C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E03000300C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:wheat_seeds" }
+					id: "4D430E0300030001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430E03000300F0"
+					type: "custom"
+				}
+			]
+			x: 15.00d
+			y: 0.75d
+		}
+		{
+			dependencies: ["4D430E02000F0000"]
+			icon: { id: "farmersdelight:tomato" }
+			id: "4D430E0300040000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E03000400C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E03000400C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "farmersdelight:tomato" }
+					id: "4D430E0300040001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430E03000400F0"
+					type: "custom"
+				}
+			]
+			x: 15.00d
+			y: 2.25d
+		}
+		{
+			dependencies: ["4D430E0300010000", "4D430E0300020000", "4D430E0300030000", "4D430E0300040000"]
+			icon: { id: "minecraft:golden_apple" }
+			id: "4D430E03000F0000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E03000F00C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E03000F00C2"
+					type: "custom"
+				}
+			]
+			size: 1.5d
+			tasks: [
+				{
+					icon: { id: "minecraft:gold_ingot" }
+					id: "4D430E03000F0001"
+					type: "custom"
+				}
+			]
+			x: 18.00d
+			y: 0.00d
+		}
+		{
+			dependencies: ["4D430E03000F0000"]
+			icon: { id: "minecraft:diamond_hoe" }
+			id: "4D430E0400010000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E04000100C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E04000100C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:diamond_hoe" }
+					id: "4D430E0400010001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430E04000100F0"
+					type: "custom"
+				}
+			]
+			x: 21.00d
+			y: -2.25d
+		}
+		{
+			dependencies: ["4D430E03000F0000"]
+			icon: { id: "minecraft:lead" }
+			id: "4D430E0400020000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E04000200C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E04000200C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:lead" }
+					id: "4D430E0400020001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430E04000200F0"
+					type: "custom"
+				}
+			]
+			x: 21.00d
+			y: -0.75d
+		}
+		{
+			dependencies: ["4D430E03000F0000"]
+			icon: { id: "minecraft:melon_seeds" }
+			id: "4D430E0400030000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E04000300C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E04000300C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:melon_seeds" }
+					id: "4D430E0400030001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430E04000300F0"
+					type: "custom"
+				}
+			]
+			x: 21.00d
+			y: 0.75d
+		}
+		{
+			dependencies: ["4D430E03000F0000"]
+			icon: { id: "farmersdelight:onion" }
+			id: "4D430E0400040000"
+			progression_mode: "flexible"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E04000400C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E04000400C2"
+					type: "custom"
+				}
+			]
+			size: 1.0d
+			tasks: [
+				{
+					icon: { id: "farmersdelight:onion" }
+					id: "4D430E0400040001"
+					type: "custom"
+				}
+				{
+					icon: { id: "minecraft:golden_apple" }
+					id: "4D430E04000400F0"
+					type: "custom"
+				}
+			]
+			x: 21.00d
+			y: 2.25d
+		}
+		{
+			dependencies: ["4D430E0400010000", "4D430E0400020000", "4D430E0400030000", "4D430E0400040000"]
+			icon: { id: "minecraft:golden_apple" }
+			id: "4D430E04000F0000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E04000F00C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E04000F00C2"
+					type: "custom"
+				}
+			]
+			size: 1.5d
+			tasks: [
+				{
+					icon: { id: "minecraft:gold_ingot" }
+					id: "4D430E04000F0001"
+					type: "custom"
+				}
+			]
+			x: 24.00d
+			y: 0.00d
+		}
+		{
+			dependencies: ["4D430E04000F0000"]
+			icon: { id: "minecraft:nether_star" }
+			id: "4D430E05000F0000"
+			rewards: [
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:gold_nugget" }
+					id: "4D430E05000F00C1"
+					type: "custom"
+				}
+				{
+					auto: "no_toast"
+					icon: { id: "minecraft:experience_bottle" }
+					id: "4D430E05000F00C2"
+					type: "custom"
+				}
+			]
+			size: 2.0d
+			tasks: [
+				{
+					icon: { id: "minecraft:nether_star" }
+					id: "4D430E05000F0001"
+					type: "custom"
+				}
+			]
+			x: 27.00d
+			y: 0.00d
+		}
+	]
+}

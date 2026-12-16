@@ -304,6 +304,24 @@ function mc8Watch(entry) {
     mc8Watches.push(entry)
 }
 
+// Una calabaza, un melón o un fruto parecido creció ahí si un tallo vecino sigue unido a él. Uno colocado no lo tiene.
+function mc8Grown(id, level, x, y, z) {
+    let stem = mc8Stems[id]
+    if (!stem) return false
+    let sides = {west: [1, 0], east: [-1, 0], north: [0, 1], south: [0, -1]}
+    return Object.keys(sides).some(facing => {
+        let block = level.getBlock(x + sides[facing][0], y, z + sides[facing][1])
+        if (String(block.getId()) !== stem) return false
+        let state = block.getBlockState()
+        let properties = state.getProperties().iterator()
+        while (properties.hasNext()) {
+            let property = properties.next()
+            if (String(property.getName()) === 'facing') return String(state.getValue(property)) === facing
+        }
+        return false
+    })
+}
+
 // Edad de un cultivo: {age, max}. Sin propiedad age: null.
 function mc8Age(state) {
     let properties = state.getProperties().iterator()
@@ -342,7 +360,7 @@ function mc8ResolveWatch(server, watch) {
     let id = String(block.getId())
     if (watch.kind === 'harvest') {
         let age = id === watch.id ? mc8Age(block.getBlockState()) : null
-        if (id !== watch.id || (age && age.age < watch.age)) mc8Tell(player, {on: 'harvest', id: watch.id, key: watch.id})
+        if (id !== watch.id || (age && age.age < watch.age)) mc8Tell(player, {on: 'harvest', id: watch.id, key: watch.id, crop: mc8CropOf[watch.id] || watch.id})
         return true
     }
     if (watch.kind === 'convert') {
@@ -389,7 +407,9 @@ function mc8ClickWatch(player, block, held, kinds) {
         tick: player.getServer().getTickCount(), id: id}
     if (kinds.harvest && mc8Wants(storage, uuid, 'event:harvest')) {
         let age = mc8Age(block.getBlockState())
-        if (age && age.age >= age.max) mc8Watch(Object.assign({}, base, {kind: 'harvest', age: age.age}))
+        if (age ? age.age >= age.max : kinds.fruit && mc8Grown(id, base.level, base.x, base.y, base.z)) {
+            mc8Watch(Object.assign({}, base, {kind: 'harvest', age: age ? age.age : 0}))
+        }
     }
     if (kinds.convert && mc8Reinforcer.test(held) && mc8Wants(storage, uuid, 'place')) {
         mc8Watch(Object.assign({}, base, {kind: 'convert'}))
@@ -418,7 +438,8 @@ BlockEvents.rightClicked(event => {
 BlockEvents.broken(event => {
     try {
         let player = event.getEntity()
-        if (mc8ServerPlayer(player)) mc8ClickWatch(player, event.getBlock(), '', {harvest: true})
+        mc8MineBlock(player, event.getBlock())
+        if (mc8ServerPlayer(player)) mc8ClickWatch(player, event.getBlock(), '', {harvest: true, fruit: true})
     } catch (error) {
         mc8Report('Libros', 'Falló un bloque roto: ' + error)
     }
@@ -536,6 +557,54 @@ function mc8AnvilTick(player) {
     }
 }
 
+// Adornos: la mesa de herrería tampoco avisa. Cuenta si se gastó la plantilla y la pieza adornada llegó al jugador.
+let mc8Smiths = {}
+
+function mc8TrimOf(stack) {
+    if (stack.isEmpty()) return null
+    let trim = stack['get(net.minecraft.core.component.DataComponentType)'](Java.loadClass('net.minecraft.core.component.DataComponents').TRIM)
+    return trim ? {pattern: String(trim.pattern().getRegisteredName()), material: String(trim.material().getRegisteredName())} : null
+}
+
+function mc8TrimTick(player) {
+    let uuid = String(player.getUuid())
+    let menu = player.containerMenu
+    let old = mc8Smiths[uuid]
+    let open = !!menu && menu instanceof Java.loadClass('net.minecraft.world.inventory.SmithingMenu') &&
+        mc8Wants(player.getServer().getPersistentData(), uuid, 'event:trim')
+    if (!open && !old) return
+    let view = mc8CutterView(player, open ? menu : null)
+    view.have = {}
+    let add = stack => {
+        let trim = mc8TrimOf(stack)
+        if (trim) view.have[trim.pattern] = (view.have[trim.pattern] || 0) + 1
+    }
+    let inventory = player.getInventory()
+    for (let slot = 0; slot < inventory.getContainerSize(); slot++) add(inventory.getItem(slot))
+    if (open) {
+        add(menu.getCarried())
+        let base = mc8TrimOf(menu.getSlot(1).getItem())
+        let made = mc8TrimOf(menu.getSlot(3).getItem())
+        // Mejorar a netherita una pieza ya adornada conserva su adorno: no es uno nuevo.
+        view.made = made && !(base && base.pattern === made.pattern && base.material === made.material) ? made.pattern : ''
+        mc8Smiths[uuid] = view
+    } else {
+        delete mc8Smiths[uuid]
+    }
+    if (!old || !old.made || !old.input) return
+    if ((view.totals[old.input] || 0) < old.totals[old.input] && (view.have[old.made] || 0) > (old.have[old.made] || 0)) {
+        mc8Tell(player, {on: 'trim', id: old.made, key: old.made})
+    }
+}
+
+// Reparación en el yunque: herramienta o arma que recupera durabilidad. Renombrar o encantar no la recupera.
+// Equipable reúne armaduras, escudos y élitros. Al sacar con Mayús el resultado llega vacío: se mira si el material repara.
+function mc8Repaired(left, right, output) {
+    if (left.isEmpty() || !left.isDamaged() || left.getItem() instanceof Java.loadClass('net.minecraft.world.item.Equipable')) return false
+    if (!output.isEmpty()) return output.getDamageValue() < left.getDamageValue()
+    return !right.isEmpty() && (String(right.getId()) === String(left.getId()) || left.getItem().isValidRepairItem(left, right))
+}
+
 // Eventos de NeoForge y de los mods. Cada uno por separado: si falta un mod, el resto sigue.
 let mc8Hooks = {
     // MCA consume el clic en interactAt: EntityInteract, el que usa KubeJS, nunca llega.
@@ -588,6 +657,34 @@ let mc8Hooks = {
         let id = String(stack.getId())
         mc8Tell(player, {on: 'relic', id: id, key: id, amount: level})
     }),
+    // Nacimiento atribuido por el juego a quien dio de comer. La cría sale de los progenitores: un huevo generador no pasa por aquí.
+    crianza: () => NativeEvents.onEvent('lowest', Java.loadClass('net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent'), event => {
+        let player = event.getCausedByPlayer()
+        if (event.isCanceled() || !mc8ServerPlayer(player)) return
+        let species = mc8EntityId(event.getParentA())
+        mc8Tell(player, {on: 'breed', id: species, key: species, species: species})
+    }),
+    // Llega al terminar de comer, con el alimento antes de gastarse.
+    comida: () => NativeEvents.onEvent(Java.loadClass('net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent$Finish'), event => {
+        let player = event.getEntity()
+        if (!player.isPlayer() || !mc8ServerPlayer(player)) return
+        let stack = event.getItem()
+        if (!stack['get(net.minecraft.core.component.DataComponentType)'](Java.loadClass('net.minecraft.core.component.DataComponents').FOOD)) return
+        mc8Tell(player, {on: 'eat', id: String(stack.getId()), key: String(stack.getId())})
+    }),
+    encantamientos: () => NativeEvents.onEvent(Java.loadClass('net.neoforged.neoforge.event.entity.player.PlayerEnchantItemEvent'), event => {
+        let player = event.getEntity()
+        if (mc8ServerPlayer(player)) mc8Tell(player, {on: 'enchant', id: String(event.getEnchantedItem().getId())})
+    }),
+    reparaciones: () => NativeEvents.onEvent(Java.loadClass('net.neoforged.neoforge.event.entity.player.AnvilRepairEvent'), event => {
+        let player = event.getEntity()
+        if (!mc8ServerPlayer(player) || !mc8Repaired(event.getLeft(), event.getRight(), event.getOutput())) return
+        mc8Tell(player, {on: 'repair', id: String(event.getLeft().getId())})
+    }),
+    pistones: () => {
+        NativeEvents.onEvent('lowest', Java.loadClass('net.neoforged.neoforge.event.level.PistonEvent$Pre'), mc8PistonStart)
+        NativeEvents.onEvent(Java.loadClass('net.neoforged.neoforge.event.level.PistonEvent$Post'), mc8PistonEnd)
+    },
     comercio: () => NativeEvents.onEvent(Java.loadClass('net.neoforged.neoforge.event.entity.player.TradeWithVillagerEvent'), event => {
         let player = event.getEntity()
         if (!mc8ServerPlayer(player)) return

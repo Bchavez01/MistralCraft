@@ -120,12 +120,29 @@ function mc8Crafted(player, item) {
         Java.loadClass('net.minecraft.stats.Stats').ITEM_CRAFTED, item))
 }
 
-// Minecraft no suma a la estadística lo que se saca del cortapiedras con Mayús + clic. Mientras está abierto se compara
-// cada tick: solo se acredita lo obtenido si a la vez se gastó el material puesto en el cortapiedras.
+// Minecraft no suma a la estadística lo que se saca con Mayús + clic del cortapiedras, de la mesa de herrería ni de la
+// Cooking Pot. Mientras están abiertos se compara cada tick: solo se acredita lo obtenido si a la vez se gastó el
+// material puesto (cortapiedras), la plantilla (herrería) o el plato servido en la olla (dish).
 let mc8Cutters = {}
+let mc8Stations = null
+
+function mc8Station(menu) {
+    if (!mc8Stations) {
+        mc8Stations = []
+        for (let station of [{menu: 'net.minecraft.world.inventory.StonecutterMenu'}, {menu: 'net.minecraft.world.inventory.SmithingMenu'},
+            {menu: 'vectorwing.farmersdelight.common.block.entity.container.CookingPotMenu', dish: 8}]) {
+            try {
+                mc8Stations.push({type: Java.loadClass(station.menu), dish: station.dish || 0})
+            } catch (error) {
+                console.error('[Mistral Libros] No se reconoce ' + station.menu + ': ' + error)
+            }
+        }
+    }
+    return menu ? mc8Stations.filter(station => menu instanceof station.type)[0] || null : null
+}
 
 // Cantidades en el inventario, el cursor y la ranura de entrada. El resultado sin recoger no cuenta.
-function mc8CutterView(player, menu) {
+function mc8CutterView(player, menu, dish) {
     let view = {input: '', totals: {}}
     let add = stack => {
         if (stack.isEmpty()) return ''
@@ -137,9 +154,23 @@ function mc8CutterView(player, menu) {
     for (let slot = 0; slot < inventory.getContainerSize(); slot++) add(inventory.getItem(slot))
     if (menu) {
         add(menu.getCarried())
-        view.input = add(menu.getSlot(0).getItem())
+        if (dish) view.dish = mc8Served(menu, dish)
+        else view.input = add(menu.getSlot(0).getItem())
     }
     return view
+}
+
+// Herrería: un adorno entrega la misma pieza que se puso. Devuelve su id, o '' si la mesa la transforma en otra.
+function mc8SamePiece(menu) {
+    if (!(menu instanceof Java.loadClass('net.minecraft.world.inventory.SmithingMenu'))) return ''
+    let base = menu.getSlot(1).getItem(), made = menu.getSlot(3).getItem()
+    return !base.isEmpty() && !made.isEmpty() && String(base.getId()) === String(made.getId()) ? String(made.getId()) : ''
+}
+
+// Plato servido en la olla, todavía sin recoger.
+function mc8Served(menu, slot) {
+    let stack = menu.getSlot(slot).getItem()
+    return stack.isEmpty() ? null : {id: String(stack.getId()), count: Number(stack.getCount())}
 }
 
 // Objetos que el jugador tiene pendiente fabricar: {id: item}.
@@ -158,19 +189,46 @@ function mc8CutterGoals(player) {
 function mc8CutterTick(player) {
     let uuid = String(player.getUuid())
     let menu = player.containerMenu
-    let open = !!menu && menu instanceof Java.loadClass('net.minecraft.world.inventory.StonecutterMenu')
+    let station = mc8Station(menu)
+    let open = !!station
     let old = mc8Cutters[uuid]
+    // Al pasar de una estación a otra no hay nada que comparar.
+    if (old && open && old.menu !== menu) old = null
     if (!open && !old) return
-    let view = mc8CutterView(player, open ? menu : null)
+    let view = mc8CutterView(player, open ? menu : null, open ? station.dish : 0)
+    view.menu = menu
+    view.slot = open ? station.dish : 0
+    view.same = open ? mc8SamePiece(menu) : ''
+    // La olla conserva su contenido al cerrarla: se lee lo que quedó.
+    if (!open && old.slot) view.dish = mc8Served(old.menu, old.slot)
     view.wanted = old ? old.wanted : mc8CutterGoals(player)
     view.stats = {}
     for (let id in view.wanted) view.stats[id] = mc8Crafted(player, view.wanted[id])
     if (open) mc8Cutters[uuid] = view
     else delete mc8Cutters[uuid]
+    if (old && old.slot) {
+        let dish = old.dish
+        if (!dish || !view.wanted[dish.id]) return
+        let spent = dish.count - (view.dish && view.dish.id === dish.id ? view.dish.count : 0)
+        let missing = Math.min(spent, (view.totals[dish.id] || 0) - (old.totals[dish.id] || 0)) - (view.stats[dish.id] - old.stats[dish.id])
+        if (missing <= 0) return
+        Item.of(dish.id).onCraftedBy(player.getLevel(), player, missing)
+        view.stats[dish.id] += missing
+        return
+    }
     // También vale la pieza puesta y gastada por completo entre dos lecturas.
     let input = old && (old.input || view.input)
     if (!input || (old.totals[input] || 0) <= (view.totals[input] || 0)) return
     for (let id in view.wanted) {
+        if (id === old.same) {
+            // Adornar no es fabricar, pero el juego lo suma a la estadística con clic normal: se descuenta.
+            let extra = view.stats[id] - old.stats[id]
+            if (extra > 0) {
+                Item.of(id).onCraftedBy(player.getLevel(), player, -extra)
+                view.stats[id] -= extra
+            }
+            continue
+        }
         let missing = (view.totals[id] || 0) - (old.totals[id] || 0) - (view.stats[id] - old.stats[id])
         if (id === input || missing <= 0) continue
         Item.of(id).onCraftedBy(player.getLevel(), player, missing)
@@ -285,11 +343,12 @@ function mc8KillFits(code, book, goal, kill) {
     if ((goal.arrow && !kill.arrow) || (goal.magic && (!kill.magic || mc8WrongMagic(code, book, kill.magic)))) return false
     if (goal.afterLevel && !book.receipts[code + '-' + goal.afterLevel + '-bono']) return false
     if (goal.other && goal.other.some(id => ((book.victims || {})[id] || []).indexOf(kill.victim) >= 0)) return false
+    if ((goal.bow && !kill.bow()) || (goal.wild && kill.owned())) return false
     if (goal.holding && !kill.held().some(id => goal.holding.indexOf(id) >= 0 && !mc8WrongMagic(code, book, id.split(':')[0]))) return false
     return !goal.village || kill.village()
 }
 
-// kill: {type, dimension, monster, arrow, magic (mod del hechizo o vacío), victim, helper, held(), village()}. Devuelve los contadores que avanzaron.
+// kill: {type, dimension, monster, arrow, magic (mod del hechizo o vacío), victim, helper, held(), village(), bow(), owned()}. Devuelve los contadores que avanzaron.
 // helper: dañó a la víctima sin darle el golpe final. Solo vale para los objetivos con assist.
 function mc8BookKill(storage, uuid, kill) {
     let counters = []
@@ -344,6 +403,13 @@ function mc8EntityId(entity) {
     return id.indexOf('entity.') === 0 ? id.substring(7).replace('.', ':') : id
 }
 
+// El proyectil recuerda el arma que lo disparó: tener un arco en la mano no basta.
+function mc8FromBow(direct) {
+    if (!direct || direct.isPlayer()) return false
+    let weapon = direct.getWeaponItem()
+    return !!weapon && !weapon.isEmpty() && weapon.getItem() instanceof Java.loadClass('net.minecraft.world.item.ProjectileWeaponItem')
+}
+
 EntityEvents.death(event => {
     try {
         let source = event.getSource()
@@ -359,6 +425,8 @@ EntityEvents.death(event => {
         let kill = {type: mc8EntityId(victim), dimension: String(victim.getLevel().getDimension()), monster: !!victim.isMonster(),
             arrow: !!direct && /arrow$/.test(mc8EntityId(direct)), magic: mc8MagicDamage(source), victim: id,
             held: mc8Once(() => player ? mc8Held(actor) : []),
+            bow: mc8Once(() => mc8FromBow(direct)),
+            owned: mc8Once(() => typeof victim.getOwnerUUID === 'function' && !!victim.getOwnerUUID()),
             village: mc8Once(() => player && mc8FakeOf(actor, 'inVillage') !== undefined ? mc8FakeOf(actor, 'inVillage') : mc8InVillage(victim))}
         let server = victim.getServer()
         if (player) mc8ShowCounters(actor, mc8BookKill(server.getPersistentData(), String(actor.getUuid()), kill))
@@ -375,6 +443,7 @@ EntityEvents.death(event => {
 
 BlockEvents.placed(event => {
     try {
+        mc8MarkPlaced(event.getBlock())
         let actor = event.getEntity()
         if (!actor || !actor.isPlayer() || !mc8ServerPlayer(actor)) return
         let block = event.getBlock()

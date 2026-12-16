@@ -5,7 +5,8 @@
 // Avances: los concede. No demuestra que Create conceda sus avances ni que una receta funcione.
 // Hechos de mods (pociones, hechizos, comercio...): los entrega al motor como lo haría su evento. Lecturas de mods
 // (nivel de Vampirism, Curios, escoba, aldea de MCA): las sustituye con mc8Fake mientras dura el paso. Comprueba el
-// cómputo del libro, no que el mod avise. En Magia y Noche recorre la ruta elegida. En Vida, la A, o la B con /mcdev verificar VID B.
+// cómputo del libro, no que el mod avise. Minería, cosecha y cría sí pasan por el juego: rompe bloques reales y hace nacer
+// crías. Cada resultado indica si fue [REAL], [SIMULADO] o una parte de cada. En Magia y Noche recorre la ruta elegida. En Vida, la A, o la B con /mcdev verificar VID B.
 let mc8Tour = null
 let mc8TourServer = null
 
@@ -91,8 +92,8 @@ function mc8TourMagic() {
     return magic ? magic[mc8Tour.route][0] : 'irons_spellbooks'
 }
 
-// Crea las criaturas que faltan, hasta diez, y las derrota en el mismo instante. Con each, de tipos distintos.
-function mc8TourKill(server, uuid, goal, missing, done) {
+// Crea las criaturas que faltan, hasta diez, y las derrota en el mismo instante. mobs: con each, los tipos que el objetivo aún no tiene.
+function mc8TourKill(server, uuid, goal, missing, mobs) {
     let run = text => server.runCommandSilent(text)
     // generic_kill atraviesa el límite de daño y el sueño de los jefes de Cataclysm, y conserva al jugador como autor.
     let mod = mc8TourMagic()
@@ -101,11 +102,11 @@ function mc8TourKill(server, uuid, goal, missing, done) {
     // La aldea se da por pisada: su detección es la misma de Exploración, que tiene su propio ensayo.
     if (goal.village) mc8TourFake(uuid).inVillage = true
     for (let count = 0; count < Math.min(10, missing); count++) {
-        run('execute at ' + uuid + ' run summon ' + goal.mobs[goal.each ? (done + count) % goal.mobs.length : 0] +
+        run('execute at ' + uuid + ' run summon ' + mobs[goal.each ? count % mobs.length : 0] +
             ' ~ ~2 ~ {Tags:["mc8_prueba"],NoAI:1b,Silent:1b,Health:1f,DeathLootTable:"minecraft:empty"}')
     }
-    if (goal.arrow) {
-        run('execute at ' + uuid + ' run summon minecraft:arrow ~ ~6 ~ {Tags:["mc8_flecha"],NoGravity:1b,pickup:0b}')
+    if (goal.arrow || goal.bow) {
+        run('execute at ' + uuid + ' run summon minecraft:arrow ~ ~6 ~ {Tags:["mc8_flecha"],NoGravity:1b,pickup:0b,weapon:{id:"minecraft:bow",count:1}}')
         source = 'minecraft:arrow by @e[tag=mc8_flecha,limit=1] from ' + uuid
     }
     run('execute as @e[tag=mc8_prueba] run damage @s 100000 ' + source)
@@ -135,7 +136,9 @@ function mc8TourGoal(server, player, step, book) {
         return
     }
     if (goal.kind === 'kill') {
-        if (missing > 0) mc8TourKill(server, uuid, goal, missing, goal.count - missing)
+        let tally = (book.tally || {})[step.challenge.id + ' ' + goal.name] || {}
+        let fresh = goal.each ? goal.mobs.filter(mob => (tally[mob] || 0) < goal.each) : goal.mobs
+        if (missing > 0) mc8TourKill(server, uuid, goal, missing, fresh.length ? fresh : goal.mobs)
         return
     }
     if (goal.kind === 'ride') {
@@ -146,7 +149,9 @@ function mc8TourGoal(server, player, step, book) {
     if (step.acted) return
     step.acted = true
     if (goal.kind === 'event') {
-        mc8TourEvents(server, uuid, goal)
+        let real = mc8TourReal(server, player, goal)
+        step.real = real
+        mc8TourEvents(server, uuid, goal, real)
         return
     }
     if (goal.kind === 'stat') {
@@ -207,14 +212,74 @@ function mc8TourFake(uuid) {
 }
 
 // Hechos de un objetivo event: los necesarios para completarlo, con claves distintas cuando las exige.
-function mc8TourEvents(server, uuid, goal) {
+function mc8TourEvents(server, uuid, goal, done) {
     let ids = (goal.ids || [goal.on === 'cast' ? mc8TourMagic() : 'minecraft:prueba']).filter(entry => entry.charAt(0) !== '^')
     if (!ids.length) ids = [goal.ids[0].substring(1).replace(/[^a-z0-9_:\/]/g, '') + 'prueba']
-    for (let index = 0; index < goal.count; index++) {
+    // Sin variedad basta un hecho con la cantidad que falta.
+    if (!goal.each && done < goal.count) {
+        mc8BookEvent(server.getPersistentData(), uuid, {on: goal.on, id: ids[0], tags: goal.tag ? [goal.tag] : [], amount: goal.count - done,
+            key: 'prueba', villager: 'prueba', profession: 'prueba'})
+        return
+    }
+    for (let index = done; index < goal.count; index++) {
         let key = 'prueba-' + Date.now() + '-' + index
         mc8BookEvent(server.getPersistentData(), uuid, {on: goal.on, id: ids[index % ids.length], tags: goal.tag ? [goal.tag] : [],
             amount: goal.each || 1, key: key, villager: key, profession: key})
     }
+}
+
+// Minería, cosecha y cría pasan por el juego: hasta diez unidades, o todas las variedades pedidas. Devuelve cuántas provocó.
+// Varias unidades de cada variedad, como en Brujería, se entregan simuladas.
+function mc8TourReal(server, player, goal) {
+    let groups = {mine: mc8MineralOf, harvest: mc8CropOf}[goal.on]
+    if ((!groups && goal.on !== 'breed') || goal.each > 1) return 0
+    let ids = goal.ids || ['minecraft:cow', 'minecraft:pig', 'minecraft:sheep', 'minecraft:chicken', 'minecraft:rabbit']
+    // Con variedad, un bloque de cada grupo.
+    if (goal.each && groups) ids = ids.filter((id, index) => ids.findIndex(other => groups[other] === groups[id]) === index)
+    let amount = goal.each ? Math.min(goal.count, ids.length) : Math.min(10, goal.count)
+    let level = player.getLevel()
+    let BlockPos = Java.loadClass('net.minecraft.core.BlockPos')
+    for (let index = 0; index < amount; index++) {
+        let id = ids[index % ids.length]
+        let x = Math.floor(player.getX()) + 3 * (index % 5), y = Math.floor(player.getY()) + 10, z = Math.floor(player.getZ()) + 3 * Math.floor(index / 5)
+        let at = x + ' ' + y + ' ' + z
+        if (goal.on === 'breed') {
+            mc8TourBreed(server, player, level, id, [x + 0.5, y, z + 0.5])
+            continue
+        }
+        server.runCommandSilent('setblock ' + at + ' ' + id)
+        if (mc8Stems[id]) {
+            server.runCommandSilent('setblock ' + (x + 1) + ' ' + y + ' ' + z + ' ' + mc8Stems[id] + '[facing=west]')
+            mc8Tour.clean.push('setblock ' + (x + 1) + ' ' + y + ' ' + z + ' minecraft:air')
+        } else if (goal.on === 'harvest') {
+            server.runCommandSilent('setblock ' + at + ' ' + id + '[age=' + mc8Age(level.getBlock(x, y, z).getBlockState()).max + ']')
+        }
+        mc8Tour.clean.push('setblock ' + at + ' minecraft:air')
+        player.gameMode.destroyBlock(new BlockPos(x, y, z))
+    }
+    return amount
+}
+
+// Dos animales criados por el jugador. La cría nace por el camino normal del juego y se retira enseguida.
+function mc8TourBreed(server, player, level, id, at) {
+    let type = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries').ENTITY_TYPE['get(net.minecraft.resources.ResourceLocation)'](
+        Java.loadClass('net.minecraft.resources.ResourceLocation').parse(id))
+    let parents = [type.create(level), type.create(level)]
+    for (let parent of parents) {
+        parent.setPos(at[0], at[1], at[2])
+        parent.setInLove(player)
+    }
+    parents[0].spawnChildFromBreeding(level, parents[1])
+    server.runCommandSilent('execute positioned ' + at.join(' ') + ' run kill @e[type=' + id + ',distance=..1]')
+}
+
+// Qué demuestra un paso: lo que pasó por el juego o lo que se entregó al motor.
+function mc8TourProof(step) {
+    let goal = step.goal
+    if (!goal || goal.kind === 'hold') return '[REAL]'
+    if (goal.kind === 'kill') return goal.holding || goal.village ? '[REAL con lectura simulada]' : '[REAL]'
+    if (!step.real) return '[SIMULADO]'
+    return step.real >= goal.count ? '[REAL]' : '[REAL ' + step.real + ', SIMULADO ' + (goal.count - step.real) + ']'
 }
 
 // Escoba simulada: avanza 390 bloques cada 200 ticks y cambia de bioma en cada paso.
@@ -266,6 +331,10 @@ function mc8StartTour(storage, now, text, uuid, player) {
     if (steps.some(step => step.goal && step.goal.kind === 'hold') && mc8FreeSlots(player) < 10) {
         return 'Deja al menos 10 huecos libres en el inventario y repite la orden'
     }
+    // En creativo no se rompen bloques con una espada en la mano.
+    if (steps.some(step => step.goal && ['mine', 'harvest'].indexOf(step.goal.on) >= 0) && !player.getMainHandItem().isEmpty()) {
+        return 'Vacía la mano principal y repite la orden'
+    }
     mc8Tour = {uuid: uuid, code: code, route: route, steps: steps, fake: mc8Fake[uuid] ? Object.assign({}, mc8Fake[uuid]) : null, total: steps.length, step: null, point: null, wait: 0, good: 0, bad: [], clean: [],
         home: [player.getX(), player.getY(), player.getZ()]}
     return 'Verificación de ' + steps.length + ' objetivos. El juego puede congelarse unos segundos. No te muevas.'
@@ -299,7 +368,7 @@ function mc8TourTick(server) {
     if (mc8Tour.step) {
         if (mc8TourDone(mc8Tour.step, book)) {
             mc8Tour.good++
-            mc8TourReport(player, '§a[OK]§r ' + mc8Tour.step.challenge.name + ' · ' + mc8Tour.step.name)
+            mc8TourReport(player, '§a[OK]§r ' + mc8Tour.step.challenge.name + ' · ' + mc8Tour.step.name + ' §7' + mc8TourProof(mc8Tour.step))
             mc8Tour.step = null
             mc8TourClean(server)
         } else if (++mc8Tour.wait > 12) {

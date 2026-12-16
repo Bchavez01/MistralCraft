@@ -36,7 +36,7 @@ Motor mínimo y P02 disponibles para ensayo. El paquete privado, comandos vigent
 
 **Decisión de participación.** En las carreras y contratos que publica un administrador, los jugadores participan automáticamente. Cuenta solo lo ocurrido después de publicar. Se aplica por ahora a CTR-01. Los contratos CTR-12, CTR-15 y CTR-21 conservan `/mcdev activar` hasta adaptarlos. Los libros se activan por jugador y las obras mantienen la postulación.
 
-**Siguiente paso.** Ensayar en Minecraft los bloques B y L de la [lista de chequeos](docs/F5_Chequeos_P00-P06.md). Los libros de Exploración, Lucha, Construcción e Ingeniería ya tienen sus cuatro niveles programados, detallados en [F5_Libros](docs/F5_Libros.md). Los siete libros con mods (Magia y Alquimia, Señor de la Brujería, Cazador de Reliquias, Maestro de la Seguridad, Señor de la Noche, Cazador de Jefes Dimensionales y Vida, Sociedad y Familia) quedaron programados según el *Libro de Maestrías v0.2*; falta ensayarlos en el juego. Cazatormentas queda fuera sin Weather2. Luego, saldo de CC, histórico y PG simulados.
+**Siguiente paso.** Ensayar en Minecraft los bloques B y L de la [lista de chequeos](docs/F5_Chequeos_P00-P06.md). Los libros de Exploración, Lucha, Construcción e Ingeniería ya tienen sus cuatro niveles programados, detallados en [F5_Libros](docs/F5_Libros.md). Los siete libros con mods (Magia y Alquimia, Señor de la Brujería, Cazador de Reliquias, Maestro de la Seguridad, Señor de la Noche, Cazador de Jefes Dimensionales y Vida, Sociedad y Familia) quedaron programados según el *Libro de Maestrías v0.2*; falta ensayarlos en el juego. Cazatormentas queda fuera sin Weather2. El 15 de diciembre se sumaron cinco oficios del documento v0.4 (Cazador de Bestias, Maestro Minero, Agricultura y Ganadería, Maestro de la Gastronomía y Maestro Herrero): 80 desafíos, 1.360.000 CC y 1.600 PG, detallados en [F5_Matriz_Maestrias](docs/F5_Matriz_Maestrias.md). Falta ensayarlos en el juego. Luego, saldo de CC, histórico y PG simulados.
 
 **Decisiones abiertas**
 - Desempate cuando llegan más jugadores que plazas en la misma comprobación. El motor retiene el caso.
@@ -47,9 +47,10 @@ Motor mínimo y P02 disponibles para ensayo. El paquete privado, comandos vigent
 - Textos de 96 de los 176 desafíos vigentes. El fundador recuperó los 28 que faltaban de Lucha y Construcción el 14 de diciembre.
 - Ratificar los reemplazos de Ice and Fire en Lucha: LCH-III-04 acepta un Kobolediator o un Aptrgangr y LCH-IV-02 pide a Ignis, los tres de Cataclysm. Falta el segundo fundador.
 - Interpretaciones de los libros por ratificar, en F5_Libros.
+- Capítulo de los cinco oficios: el documento v0.4 propone el 1, pero los libros no tienen control de capítulo y varios desafíos altos exigen el Nether u otras dimensiones.
 
 **Mods retirados · decisión del 14 de diciembre de 2026.** Comunicada en la sesión de desarrollo. Falta registrar la ratificación de ambos fundadores. Los PDF de F4 conservan el diseño anterior.
 
 - **Blue Skies.** Salen Everbright, su licencia de 50.000 CC, Everdawn y su apertura global.
-- **Weather2.** Salen la rama Cazatormentas, su élite Dominador de la Tempestad, CTR-62 y CTR-63. Quedan 11 ramas, 176 desafíos, 13 élites y 60 contratos publicables.
-- **Economía.** Ramas ordinarias: 3.320.000 CC y 3.534 PG, tras restar 280.000 CC y 318 PG. Élites: 215.000 CC y 66 PG, tras restar 20.000 CC y 6 PG.
+- **Weather2.** Salen la rama Cazatormentas, su élite Dominador de la Tempestad, CTR-62 y CTR-63. Quedaban 11 ramas, 176 desafíos, 13 élites y 60 contratos publicables. Con los cinco oficios: 16 ramas y 256 desafíos.
+- **Economía.** Ramas ordinarias: 3.320.000 CC y 3.534 PG, tras restar 280.000 CC y 318 PG. Con los oficios: 4.680.000 CC y 5.134 PG. Élites: 215.000 CC y 66 PG, tras restar 20.000 CC y 6 PG.

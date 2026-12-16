@@ -1,10 +1,12 @@
 # Libros de maestría programados
 
-Referencia de los once libros programados. El servidor usa `dev/src/25_catalogo_libros.js` para los cuatro primeros y `dev/src/25_catalogo_mods.js` para los siete con mods. Todos los CC y PG son simulados.
+Referencia de los dieciséis libros programados. El servidor usa `dev/src/25_catalogo_libros.js` para los cuatro primeros, `dev/src/25_catalogo_mods.js` para los siete con mods y `dev/src/25_catalogo_oficios.js` para los cinco oficios. Todos los CC y PG son simulados.
 
 **Origen.** Exploración e Ingeniería: F4-D03 §§2 y 5. Lucha y Construcción: cierres de las maestrías 02 y 03, que F4-D03 daba por no recuperados. El fundador los aportó en dos capturas el 14 de diciembre de 2026. Premios: F4-D02 §2. Falta la ratificación del segundo fundador sobre los textos recuperados.
 
 **Libros con mods.** MAG, BRU, REL, SEG, NOC, DIM y VID salen del *Libro de Maestrías v0.2*, que el fundador entregó el 14 de diciembre de 2026, con sus premios. Cazatormentas (TOR) queda fuera porque Weather2 se retiró ese día. Las tablas de estos siete libros se generan desde el catálogo. Los nombres de objetivo con «A ·» o «B ·» pertenecen a una ruta.
+
+**Oficios.** CAZ, MIN, AGR, GAS y HER salen del documento v0.4, que el fundador entregó y aprobó por plan el 15 de diciembre de 2026. Listas, detectores y estado de cada desafío: [F5_Matriz_Maestrias](F5_Matriz_Maestrias.md).
 
 ## Exploración y Aventura · EXP
 
@@ -298,11 +300,141 @@ Rutas: A familia, B comunidad. Basta una ruta en cada desafío; se pueden mezcla
 | VID-IV-bono | Nivel IV completo | Los cuatro desafíos | 17290 | 20 |
 | VID-bono | Maestría completa | Los cuatro niveles | 17250 | 40 |
 
+## Cazador de Bestias · CAZ
+
+| Código | Desafío | Objetivos | CC | PG |
+| --- | --- | --- | ---: | ---: |
+| CAZ-I-01 | El ganado salvaje | vacas ×15 | 3900 | 3 |
+| CAZ-I-02 | El rastro del cerdo | cerdos ×15 | 3900 | 3 |
+| CAZ-I-03 | La caza menor | gallinas ×20 | 3900 | 3 |
+| CAZ-I-04 | El cazador de praderas | ovejas ×15 | 3900 | 3 |
+| CAZ-I-bono | Nivel I completo | Los cuatro desafíos | 4000 | 5 |
+| CAZ-II-01 | La presa veloz | conejos ×10 | 9520 | 10 |
+| CAZ-II-02 | El jabalí del bosque | Brutes u Hoglins ×10 | 9520 | 10 |
+| CAZ-II-03 | La caza acuática | animales acuáticos ×10 | 9520 | 10 |
+| CAZ-II-04 | Fauna del nuevo mundo | animales salvajes de mods ×5 | 9520 | 10 |
+| CAZ-II-bono | Nivel II completo | Los cuatro desafíos | 9520 | 10 |
+| CAZ-III-01 | Los depredadores | depredadores de mods ×5 | 16150 | 21 |
+| CAZ-III-02 | La caza del hielo | bestias de climas fríos ×5 | 12920 | 15 |
+| CAZ-III-03 | La caza tropical | bestias de jungla ×5 | 12920 | 15 |
+| CAZ-III-04 | La gran diversidad | especies distintas ×12 | 16150 | 21 |
+| CAZ-III-bono | Nivel III completo | Los cuatro desafíos. Requiere Exploración y Aventura II | 14660 | 15 |
+| CAZ-IV-01 | Las bestias temibles | bestias peligrosas ×5 | 25750 | 28 |
+| CAZ-IV-02 | Las presas legendarias | criaturas raras ×3 | 25750 | 28 |
+| CAZ-IV-03 | El arquero de los bosques | animales con arco o ballesta ×20 | 20600 | 20 |
+| CAZ-IV-04 | El cazador del reino | especies distintas ×20 | 25750 | 28 |
+| CAZ-IV-bono | Nivel IV completo | Los cuatro desafíos | 21150 | 20 |
+| CAZ-bono | Maestría completa | Los cuatro niveles | 21000 | 40 |
+
+## Maestro Minero · MIN
+
+| Código | Desafío | Objetivos | CC | PG |
+| --- | --- | --- | ---: | ---: |
+| MIN-I-01 | La veta de carbón | menas de carbón ×64 | 3600 | 3 |
+| MIN-I-02 | El hierro del reino | menas de hierro ×32 | 4800 | 5 |
+| MIN-I-03 | La era del cobre | menas de cobre ×32 | 4800 | 5 |
+| MIN-I-04 | La primera cantera | bloques de piedra ×256 | 3600 | 3 |
+| MIN-I-bono | Nivel I completo | Los cuatro desafíos | 4200 | 5 |
+| MIN-II-01 | El metal precioso | menas de oro ×32 | 10200 | 10 |
+| MIN-II-02 | El mineral de la energía | menas de redstone ×64 | 10200 | 10 |
+| MIN-II-03 | El azul profundo | menas de lapislázuli ×16 | 10200 | 10 |
+| MIN-II-04 | El primer diamante | menas de diamante ×8 | 10200 | 10 |
+| MIN-II-bono | Nivel II completo | Los cuatro desafíos | 10200 | 10 |
+| MIN-III-01 | El tesoro de las cavernas | menas de diamante ×32 | 17300 | 21 |
+| MIN-III-02 | La riqueza esmeralda | menas de esmeralda ×8 | 17300 | 21 |
+| MIN-III-03 | La cantera profunda | bloques de pizarra profunda ×512 | 13840 | 15 |
+| MIN-III-04 | Los minerales del reino | minerales de mods distintos ×4 | 13840 | 15 |
+| MIN-III-bono | Nivel III completo | Los cuatro desafíos | 15720 | 15 |
+| MIN-IV-01 | Los restos ancestrales | escombros ancestrales ×16 | 27600 | 28 |
+| MIN-IV-02 | La mina de diamantes | menas de diamante ×64 | 27600 | 28 |
+| MIN-IV-03 | El cuarzo infernal | menas de cuarzo ×128 | 22080 | 20 |
+| MIN-IV-04 | El maestro de las vetas | menas naturales ×2000 | 27600 | 28 |
+| MIN-IV-bono | Nivel IV completo | Los cuatro desafíos | 22620 | 20 |
+| MIN-bono | Maestría completa | Los cuatro niveles | 22500 | 40 |
+
+## Agricultura y Ganadería · AGR
+
+| Código | Desafío | Objetivos | CC | PG |
+| --- | --- | --- | ---: | ---: |
+| AGR-I-01 | El primer trigo | trigo maduro ×64 | 3210 | 3 |
+| AGR-I-02 | La huerta naranja | zanahorias maduras ×64 | 3210 | 3 |
+| AGR-I-03 | La cosecha de papas | papas maduras ×64 | 3210 | 3 |
+| AGR-I-04 | El primer rebaño | crías nacidas ×10 | 4280 | 5 |
+| AGR-I-bono | Nivel I completo | Los cuatro desafíos | 3590 | 5 |
+| AGR-II-01 | La huerta roja | remolachas maduras ×128 | 8480 | 10 |
+| AGR-II-02 | La temporada de calabazas | calabazas cultivadas ×64 | 8480 | 10 |
+| AGR-II-03 | Semillas del reino | cultivos de mods distintos ×4 | 8480 | 10 |
+| AGR-II-04 | El criador | crías nacidas ×25 | 8480 | 10 |
+| AGR-II-bono | Nivel II completo | Los cuatro desafíos | 8580 | 10 |
+| AGR-III-01 | La gran cosecha | cultivos maduros ×512 | 12200 | 15 |
+| AGR-III-02 | La granja diversa | especies criadas ×5 | 12200 | 15 |
+| AGR-III-03 | La variedad de semillas | cultivos distintos ×10 | 15250 | 21 |
+| AGR-III-04 | La huerta especial | cultivos de mods ×128 | 12200 | 15 |
+| AGR-III-bono | Nivel III completo | Los cuatro desafíos | 13150 | 15 |
+| AGR-IV-01 | El gran productor | cultivos maduros ×2000 | 21850 | 28 |
+| AGR-IV-02 | El señor de los rebaños | crías nacidas ×100 | 21850 | 28 |
+| AGR-IV-03 | El jardín de las veinte semillas | cultivos distintos ×20 | 21850 | 28 |
+| AGR-IV-04 | El sustento del reino | cultivos de mods ×512 | 21850 | 28 |
+| AGR-IV-bono | Nivel IV completo | Los cuatro desafíos | 18850 | 20 |
+| AGR-bono | Maestría completa | Los cuatro niveles | 18750 | 40 |
+
+## Maestro de la Gastronomía · GAS
+
+| Código | Desafío | Objetivos | CC | PG |
+| --- | --- | --- | ---: | ---: |
+| GAS-I-01 | El pan del pueblo | panes ×64 | 3210 | 3 |
+| GAS-I-02 | El pequeño pastelero | galletas ×16 | 3210 | 3 |
+| GAS-I-03 | El equipo de cocina | cuchillo; Cooking Pot | 4280 | 5 |
+| GAS-I-04 | El primer menú | alimentos distintos ×4 | 3210 | 3 |
+| GAS-I-bono | Nivel I completo | Los cuatro desafíos | 3590 | 5 |
+| GAS-II-01 | La carta del cocinero | platos distintos ×8 | 8480 | 10 |
+| GAS-II-02 | La mesa de los viajeros | sándwiches ×16 | 8480 | 10 |
+| GAS-II-03 | La comida saludable | ensaladas ×16 | 8480 | 10 |
+| GAS-II-04 | La celebración | pasteles ×8 | 8480 | 10 |
+| GAS-II-bono | Nivel II completo | Los cuatro desafíos | 8580 | 10 |
+| GAS-III-01 | La cocina variada | platos distintos ×15 | 12200 | 15 |
+| GAS-III-02 | El cocinero profesional | comidas elaboradas ×64 | 12200 | 15 |
+| GAS-III-03 | El degustador | alimentos distintos consumidos ×20 | 12200 | 15 |
+| GAS-III-04 | Los banquetes | platos de banquete ×8 | 15250 | 21 |
+| GAS-III-bono | Nivel III completo | Los cuatro desafíos. Requiere Agricultura y Ganadería II | 13150 | 15 |
+| GAS-IV-01 | La carta real | platos distintos ×25 | 23000 | 28 |
+| GAS-IV-02 | La gran cocina | comidas elaboradas ×256 | 23000 | 28 |
+| GAS-IV-03 | El paladar del reino | alimentos distintos consumidos ×40 | 18400 | 20 |
+| GAS-IV-04 | El festín del maestro | Squid Ink Pasta ×4; Ratatouille ×4; Baked Cod Stew ×4; Pasta with Meatballs ×4; Grilled Salmon ×4 | 23000 | 28 |
+| GAS-IV-bono | Nivel IV completo | Los cuatro desafíos | 18850 | 20 |
+| GAS-bono | Maestría completa | Los cuatro niveles | 18750 | 40 |
+
+## Maestro Herrero · HER
+
+| Código | Desafío | Objetivos | CC | PG |
+| --- | --- | --- | ---: | ---: |
+| HER-I-01 | La primera forja | pico de hierro; hacha de hierro; pala de hierro; azada de hierro | 4480 | 5 |
+| HER-I-02 | La armadura de hierro | casco de hierro; peto de hierro; grebas de hierro; botas de hierro | 4480 | 5 |
+| HER-I-03 | El yunque del aprendiz | yunque | 3360 | 3 |
+| HER-I-04 | El fuego de la forja | alto horno | 3360 | 3 |
+| HER-I-bono | Nivel I completo | Los cuatro desafíos | 3920 | 5 |
+| HER-II-01 | Las herramientas de diamante | pico de diamante; hacha de diamante; pala de diamante; azada de diamante | 9520 | 10 |
+| HER-II-02 | La armadura brillante | casco de diamante; peto de diamante; grebas de diamante; botas de diamante | 9520 | 10 |
+| HER-II-03 | La primera mejora | objetos encantados ×5 | 9520 | 10 |
+| HER-II-04 | La defensa de los caballeros | escudos ×5 | 9520 | 10 |
+| HER-II-bono | Nivel II completo | Los cuatro desafíos | 9520 | 10 |
+| HER-III-01 | Los adornos del reino | patrones de adorno distintos ×4 | 17100 | 21 |
+| HER-III-02 | El arsenal de los artesanos | armas de mods distintas ×5 | 13680 | 15 |
+| HER-III-03 | La reparación del equipo | herramientas reparadas ×10 | 13680 | 15 |
+| HER-III-04 | La forja encantada | objetos encantados ×15 | 13680 | 15 |
+| HER-III-bono | Nivel III completo | Los cuatro desafíos. Requiere Maestro Minero II | 14660 | 15 |
+| HER-IV-01 | La armadura ancestral | casco de netherita; peto de netherita; grebas de netherita; botas de netherita | 24500 | 28 |
+| HER-IV-02 | Las herramientas ancestrales | pico de netherita; hacha de netherita; pala de netherita; azada de netherita | 24500 | 28 |
+| HER-IV-03 | El maestro de los adornos | patrones de adorno distintos ×8 | 24500 | 28 |
+| HER-IV-04 | El arsenal legendario | armas avanzadas distintas ×10 | 24500 | 28 |
+| HER-IV-bono | Nivel IV completo | Los cuatro desafíos | 21000 | 20 |
+| HER-bono | Maestría completa | Los cuatro niveles | 21000 | 40 |
+
 ## Cómo se comprueba cada objetivo
 
 | Objetivo | Fuente en el servidor | Límite conocido |
 | --- | --- | --- |
-| Fabricar | Estadística personal de objetos fabricados, desde la activación. | Minecraft no suma lo sacado del cortapiedras con Mayús + clic. El motor lo compensa comparando material gastado y piezas obtenidas. |
+| Fabricar | Estadística personal de objetos fabricados, desde la activación. Incluye horno, mesa de herrería y Cooking Pot. | Minecraft no suma lo sacado con Mayús + clic del cortapiedras, la herrería ni la Cooking Pot. El motor lo compensa comparando lo gastado y lo obtenido. |
 | Obtener o reunir | Máximo en el inventario desde la activación, descontando lo que ya tenía. | No distingue si otro jugador entregó los objetos. |
 | Instalar | Bloques colocados por el jugador que siguen en su sitio. | Se revisan al colocar el siguiente. |
 | Derrotar | Golpe final del jugador. | Ayudar sin dar el golpe final no cuenta, tampoco con jefes. |
@@ -312,7 +444,14 @@ Rutas: A familia, B comunidad. Basta una ruta en cada desafío; se pueden mezcla
 | Inscripciones | Evento de la mesa de inscripción de Iron's. | |
 | Arcane Anvil | Con su menú abierto, la pieza de entrada se gasta y el jugador obtiene el mismo hechizo con más nivel. | Tirar al suelo el resultado directamente desde la ranura no cuenta. |
 | Rituales | Tablilla de ritual de Ars puesta en el brasero por el jugador. | No confirma que el ritual termine. |
-| Cosechas | Planta madura de Hexerei rota o recogida con clic. | Se lee la edad del bloque; las plantas sin edad no cuentan. |
+| Cosechas | Planta madura rota o recogida con clic. Calabazas, melones y similares: rotos mientras siguen unidos a su tallo. | Se lee la edad del bloque; las plantas sin edad no cuentan. Si el arroz cae al romper su base, no cuenta: hay que romper la espiga. |
+| Caza | Golpe final del jugador sobre una especie de la lista. Con arco: el proyectil recuerda el arma que lo disparó. | Los domados con dueño no cuentan. Un cohete de ballesta no registra su arma y no vale para CAZ-IV-03. |
+| Minería | Bloque roto por el jugador y confirmado al tick siguiente. No se cuenta si alguien lo colocó. | No se conocen los bloques colocados antes de instalar esto, por comandos o por máquinas que no avisan. Las contraptions de Create mueven una mena sin trasladar su marca. La piedra de un generador de lava cuenta. |
+| Cría | Nacimiento que NeoForge atribuye al jugador. | Si dos jugadores dan de comer a la pareja, cuenta para el que indique el juego. Tortugas, ranas y sniffers ponen huevos y no cuentan. |
+| Comer | Fin del consumo de un objeto con valor de comida. | Las porciones comidas de un bloque no pasan por ahí. |
+| Encantar | Mesa de encantamientos. | El yunque no cuenta. |
+| Reparar | Operación del yunque que baja el daño de una herramienta o un arma. | Armaduras, escudos y élitros no cuentan. |
+| Adornos | Con la mesa de herrería abierta: se gasta la plantilla y el jugador recibe la pieza con el patrón nuevo. | Tirar la pieza al suelo desde la ranura no cuenta. |
 | Cuervo | El cuervo con el que interactuó el jugador queda domado a su nombre en el tick siguiente. | |
 | Cofres y descubrimientos | Contenedor natural con tabla de botín abierto por primera vez. Lo que aparece al abrirlo es un descubrimiento. | Un mismo contenedor cuenta una vez. |
 | Reliquias | Nivel ganado por una reliquia de Relics. | |
@@ -351,8 +490,17 @@ Libros con mods (decisiones de esta sesión, pendientes de ratificar):
 - Velas de colores: las de Minecraft.
 - Jefes: cuentan para todos los que los dañaron. DIM-IV-04 empieza a contar después de cobrar el bono del nivel III.
 
+Oficios (decisiones del fundador, 15 de diciembre de 2026):
+
+- Jabalí: Brute de Undergarden u Hoglin. Ningún mod instalado trae un jabalí.
+- Encantar: solo la mesa de encantamientos.
+- Caza: cuentan animales de granja y crías; no los domados con dueño.
+- Reparar: herramientas y armas en el yunque, sin armaduras.
+- Aprobado con el plan: listas cerradas de fauna, menas, cultivos, platos y armas; menas por bloque; calabazas unidas a su tallo; el total de 2.000 menas excluye piedra y pizarra; los cinco platos avanzados.
+
 ## Verificar
 
-- Sin el juego: `node dev/probar_libros.cjs LCH`. Sin argumento, prueba los once.
+- Sin el juego: `node dev/probar_libros.cjs LCH`. Sin argumento, prueba los dieciséis.
 - En un mundo desechable, como OP en creativo: `/mcdev libro LCH`, `/mcdev verificar LCH` y `/mcdev reiniciar LCH` para dejarlo en cero. En libros con rutas, `/mcdev verificar VID B` prueba la ruta B. En MAG y NOC la ruta se elige al activar: `/mcdev libro MAG B` y luego `/mcdev verificar MAG`. Para probar la otra, reiniciar antes.
+- Cada resultado del verificador indica si el hecho pasó por el juego (`[REAL]`), se entregó al motor (`[SIMULADO]`) o una parte de cada. Minería y cosecha piden la mano principal vacía.
 - El verificador del juego provoca los objetivos. No demuestra las recetas ni que Create conceda sus avances: ensayar a mano al menos una fabricación, un mueble y una máquina.

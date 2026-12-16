@@ -1,4 +1,4 @@
-// Verifica cada libro completo con el servidor simulado. Uso: node dev/probar_libros.cjs [EXP|LCH|CON|ING|MAG|BRU|REL|SEG|NOC|DIM|VID]
+// Verifica cada libro completo con el servidor simulado. Uso: node dev/probar_libros.cjs [EXP|LCH|CON|ING|MAG|BRU|REL|SEG|NOC|DIM|VID|CAZ|MIN|AGR|GAS|HER]
 // Comprueba premios, niveles, tareas de FTB Quests, reinicio y el comando /mcdev verificar. No carga Minecraft.
 const assert = require('node:assert/strict')
 const vm = require('node:vm')
@@ -7,11 +7,12 @@ const path = require('node:path')
 const root = path.join(__dirname, '..')
 const source = fs.readFileSync(path.join(root, 'kubejs/server_scripts/mistral_dev.js'), 'utf8')
 const snbt = file => fs.readFileSync(path.join(root, 'config/ftbquests/quests', file), 'utf8')
-// Totales de F4-D02 §1 y §2 por rama. Los libros con mods, del Libro de Maestrías v0.2.
+// Totales de F4-D02 §1 y §2 por rama. Los libros con mods, del Libro de Maestrías v0.2. Los cinco últimos, del documento v0.4.
 const totals = {EXP: [230000, 318], LCH: [300000, 332], CON: [210000, 310], ING: [360000, 326], MAG: [320000, 328], BRU: [360000, 334],
-    REL: [305000, 328], SEG: [320000, 312], NOC: [295000, 316], DIM: [390000, 322], VID: [230000, 308]}
+    REL: [305000, 328], SEG: [320000, 312], NOC: [295000, 316], DIM: [390000, 322], VID: [230000, 308],
+    CAZ: [280000, 318], MIN: [300000, 322], AGR: [250000, 322], GAS: [250000, 314], HER: [280000, 324]}
 const files = {EXP: 'exploracion', LCH: 'lucha', CON: 'construccion', ING: 'ingenieria', MAG: 'magia_ars', BRU: 'brujeria', REL: 'reliquias',
-    SEG: 'seguridad', NOC: 'noche_vampiro', DIM: 'jefes', VID: 'vida'}
+    SEG: 'seguridad', NOC: 'noche_vampiro', DIM: 'jefes', VID: 'vida', CAZ: 'caza', MIN: 'mineria', AGR: 'agricultura', GAS: 'gastronomia', HER: 'herreria'}
 // Capítulo de la ruta B en los libros de ruta única.
 const filesB = {MAG: 'magia_iron', NOC: 'noche_cazador'}
 
@@ -45,7 +46,7 @@ const items = new Set([...Object.values(tags).flat().map(i => 'minecraft:' + i),
 function run(code) {
     let now = 1000, tick = 0
     const values = new Map(), online = [], errors = [], logs = [], said = []
-    const storage = {contains: k => values.has(k), getString: k => values.get(k) || '', putString: (k, v) => values.set(k, v)}
+    const storage = {contains: k => values.has(k), getString: k => values.get(k) || '', putString: (k, v) => values.set(k, v), remove: k => values.delete(k)}
     const chapter = snbt(`chapters/${files[code]}.snbt`) + (filesB[code] ? snbt(`chapters/${filesB[code]}.snbt`) : '')
     const openA = filesB[code] ? code + ' A' : code, openB = filesB[code] ? code + ' B' : code
     const ids = new Set([...chapter.matchAll(/id: "([0-9A-F]{16})"/g)].map(m => m[1]))
@@ -62,22 +63,41 @@ function run(code) {
         'io.redspace.ironsspellbooks.api.spells.ISpellContainer': {isSpellContainer: s => !!s.spells, get: s => ({isImproved: () => !!s.improved,
             getActiveSpells: () => ({size: () => Object.keys(s.spells).length, get: i => ({spellData: () => ({getLevel: () => Object.values(s.spells)[i],
                 getSpell: () => ({getSpellId: () => Object.keys(s.spells)[i]})})})})})},
+        'net.minecraft.world.inventory.SmithingMenu': Smithing, 'vectorwing.farmersdelight.common.block.entity.container.CookingPotMenu': Pot,
+        'net.minecraft.world.item.ProjectileWeaponItem': Bow, 'net.minecraft.world.item.Equipable': Armor,
+        'net.minecraft.core.BlockPos': class { constructor(...at) { this.at = at } }, 'net.minecraft.core.component.DataComponents': {TRIM: 'trim', FOOD: 'food'},
         'net.minecraft.world.inventory.StonecutterMenu': Cutter, 'net.minecraft.core.registries.Registries': {ITEM: 'item', BLOCK: 'block', STRUCTURE: 'structure', BIOME: 'biome'},
-        'net.minecraft.core.registries.BuiltInRegistries': {ITEM: registry, BLOCK: registry, ENTITY_TYPE: {'containsKey(net.minecraft.resources.ResourceLocation)': () => true}},
+        'net.minecraft.core.registries.BuiltInRegistries': {ITEM: registry, BLOCK: registry, ENTITY_TYPE: {'containsKey(net.minecraft.resources.ResourceLocation)': () => true,
+            'get(net.minecraft.resources.ResourceLocation)': id => ({create: () => beast(id)})}},
         'net.minecraft.stats.Stats': {ITEM_CRAFTED: 'crafted'}, 'java.util.Collections': {max: list => Math.max(...list)},
         'net.minecraft.resources.ResourceLocation': {parse: x => x}, 'net.minecraft.tags.TagKey': {create: (r, id) => id}}
     const blocks = new Map()
+    // Animal de la prueba de cría: el juego atribuye el nacimiento a quien lo puso en celo.
+    const beast = id => ({getType: () => id, setPos() {}, setInLove(p) { this.lover = p }, spawnChildFromBreeding(_, mate) { breed(this.lover, id) }})
+    const breed = (p, id, canceled = false) => native['net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent']({getCausedByPlayer: () => p,
+        isCanceled: () => canceled, getParentA: () => ({getType: () => id})})
+    // Bloque del mundo simulado: 'mod:bloque' o 'mod:bloque[age=3]'. Los cultivos tienen age de 0 a 3.
+    const blockOf = (level, x, y, z) => {
+        const text = blocks.get([x, y, z].join()) || 'minecraft:air', id = text.split('[')[0]
+        const own = Object.fromEntries((text.match(/\[(.*)\]/) || ['', ''])[1].split(',').filter(Boolean).map(p => p.split('=')))
+        if (api('mc8CropOf')[id] && !api('mc8Stems')[id]) own.age = own.age || 0
+        return {getId: () => id, getPos: () => ({getX: () => x, getY: () => y, getZ: () => z}), getLevel: () => level, getEntity: () => null,
+            getBlockState: () => ({getProperties: () => ({iterator: () => iterator(Object.keys(own).map(name => ({getName: () => name, getPossibleValues: () => [0, 1, 2, 3]})))}),
+                getValue: property => own[property.getName()]})}
+    }
+    let native = {}
     let api, commands, ticks, handlers, completed, totalsById
     const server = {getPersistentData: () => storage, tell: m => said.push(m), getTickCount: () => tick,
         getPlayerList: () => ({getPlayers: () => ({size: () => online.length, get: i => online[i]})}), runCommandSilent: execute}
     function player(name) {
         const p = {name, uuid: 'id-' + name, dim: 'minecraft:overworld', biome: 'minecraft:badlands', spot: null, inbox: [], crafted: {}, bag: {}, done: new Set(), creative: true, task: new Map()}
         const level = {isClientSide: () => false, getDimension: () => p.dim, dimension: p.dim, hasChunk: () => true,
-            getBlock: (x, y, z) => ({getId: () => blocks.get([x, y, z].join()) || 'minecraft:air'}),
+            getBlock: (x, y, z) => blockOf(level, x, y, z), getServer: () => server,
             registryAccess: () => ({registryOrThrow: () => registry}),
             structureManager: () => ({hasAnyStructureAt: () => !!p.spot, ...Object.fromEntries(['net.minecraft.tags.TagKey', 'net.minecraft.world.level.levelgen.structure.Structure']
                 .map(t => [`getStructureWithPieceAt(net.minecraft.core.BlockPos,${t})`, (_, id) => ({isValid: () => !!p.spot && p.spot[0] === id.replace('#', ''), getChunkPos: () => ({x: p.spot[1], z: 0})})]))})}
-        Object.assign(p, {getUuid: () => p.uuid, getServer: () => server, getLevel: () => level, isSpectator: () => false, isPlayer: () => true, isFake: () => false,
+        p.gameMode = {destroyBlock: pos => { handlers.broken({getEntity: () => p, getBlock: () => blockOf(level, ...pos.at)}); blocks.delete(pos.at.join()) }}
+        Object.assign(p, {getMainHandItem: () => NONE, getUuid: () => p.uuid, getServer: () => server, getLevel: () => level, isSpectator: () => false, isPlayer: () => true, isFake: () => false,
             isCreative: () => p.creative, tell: m => p.inbox.push(String(m)), setStatusMessage: m => { p.bar = String(m) }, getBlock: () => ({getBiomeId: () => p.biome}), getGameProfile: () => ({getName: () => name}),
             blockPosition: () => 0, getX: () => 0.5, getY: () => 64, getZ: () => 0.5, isAdvancementDone: id => p.done.has(id),
             getStats: () => ({getItemsCrafted: id => p.crafted[id] || 0}),
@@ -87,12 +107,13 @@ function run(code) {
     }
     // KubeJS: getDirectEntity() no existe, se llama getImmediate(). La víctima tiene un UUID nuevo en cada baja.
     let victims = 0
-    const died = (p, type, dim = p.dim, direct = 'minecraft:player', monster = true, damage = 'minecraft:player_attack', id = 'victima-' + ++victims) =>
-        handlers.death({getSource: () => ({getPlayer: () => p, getImmediate: () => ({getType: () => direct}), typeHolder: () => ({getRegisteredName: () => damage})}),
-            getEntity: () => ({getType: () => type, getUuid: () => id, getServer: () => server, isMonster: () => monster,
+    const died = (p, type, dim = p.dim, direct = 'minecraft:player', monster = true, damage = 'minecraft:player_attack', id = 'victima-' + ++victims, more = {}) =>
+        handlers.death({getSource: () => ({getPlayer: () => p, getImmediate: () => ({getType: () => direct, isPlayer: () => direct === 'minecraft:player',
+                getWeaponItem: () => more.weapon || null}), typeHolder: () => ({getRegisteredName: () => damage})}),
+            getEntity: () => ({getType: () => type, getUuid: () => id, getServer: () => server, getOwnerUUID: () => more.owner || null, isMonster: () => monster,
                 getLevel: () => ({getDimension: () => dim, structureManager: () => ({hasAnyStructureAt: () => false})}), blockPosition: () => 0})})
     const put = (p, id, x) => { blocks.set([x, 70, 0].join(), id)
-        handlers.placed({getEntity: () => p, getLevel: p.getLevel, getBlock: () => ({getId: () => id, getPos: () => ({getX: () => x, getY: () => 70, getZ: () => 0})})}) }
+        handlers.placed({getEntity: () => p, getLevel: p.getLevel, getBlock: () => blockOf(p.getLevel(), x, 70, 0)}) }
     // Como el juego, rechaza advancement, give y clear con un UUID: hace falta @s.
     // Interpreta solo los comandos que usa el motor. Cualquier otro hace fallar la prueba.
     let mobs = [], arrow = false
@@ -105,12 +126,13 @@ function run(code) {
         if ((m = text.match(/^setblock (-?\d+) (-?\d+) (-?\d+) (\S+)$/))) return void blocks.set(m.slice(1, 4).join(), m[4])
         if ((m = text.match(/^execute in (\S+) run tp \S+ \S+ \S+ \S+$/))) return void (who.dim = m[1])
         if ((m = text.match(/^execute at \S+ run summon (\S+) .*Tags:\["(\w+)"\]/))) return void (m[2] === 'mc8_flecha' ? arrow = true : mobs.push(m[1]))
+        if (/^execute positioned \S+ \S+ \S+ run kill @e\[type=minecraft:\w+,distance=\.\.1\]$/.test(text)) return
         if (text === 'kill @e[tag=mc8_prueba]') return void (mobs = [])
         if (/^kill @e\[tag=mc8_flecha\]$/.test(text)) return void (arrow = false)
         if ((m = text.match(/^execute as @e\[tag=mc8_prueba\] run damage @s 100000 (minecraft:generic_kill by|minecraft:arrow by \S+ from|irons_spellbooks:fire_magic by|ars_nouveau:spell by) \S+$/))) {
             const bow = m[1].includes('arrow')
             assert.equal(arrow, bow)
-            for (const mob of mobs.splice(0)) died(who, mob, who.dim, bow ? 'minecraft:arrow' : 'minecraft:player', true, m[1].split(' ')[0])
+            for (const mob of mobs.splice(0)) died(who, mob, who.dim, bow ? 'minecraft:arrow' : 'minecraft:player', true, m[1].split(' ')[0], undefined, {weapon: bow && BOW})
             return
         }
         throw Error('Comando no previsto: ' + text)
@@ -121,13 +143,13 @@ function run(code) {
         reset: id => { assert(ids.has(id), 'capítulo inexistente ' + id); for (const task of [...p.task.keys()]) if (task.startsWith(id.slice(0, 6))) p.task.delete(task) }})}
     let hurt
     function load() {
-        ticks = []; handlers = {}; completed = {}; totalsById = new Map(); hurt = {}
+        ticks = []; handlers = {}; native = {}; completed = {}; totalsById = new Map(); hurt = {}
         const node = name => ({name, children: {}, requires(f) { this.check = f; return this }, executes(f) { this.fn = f; return this }, then(c) { this.children[c.name] = c; return this }})
         const arg = {create() {}, getResult: (ctx, key) => ctx.input[key]}
         const context = vm.createContext({Date: {now: () => now}, console: {error: e => errors.push(e), info: e => logs.push(e)},
             EntityEvents: {beforeHurt() {}, afterHurt: (type, f) => { if (f) hurt[type] = f }, death: (a, b) => { if (!b) handlers.death = a }},
             BlockEvents: Object.fromEntries(['placed', 'rightClicked', 'broken'].map(n => [n, f => { handlers[n] = f }])),
-            ItemEvents: {crafted() {}, entityInteracted: f => { handlers.interacted = f }}, NativeEvents: {onEvent: (...a) => { const f = a.pop(), type = a.pop(); if (/LeftClickBlock$/.test(type)) { assert.equal(a[0], 'highest'); handlers.hit = f } if (/EntityInteractSpecific$/.test(type)) handlers.villager = f }}, Java: {loadClass: n => classes[n] || n}, FTBQuests,
+            ItemEvents: {crafted() {}, entityInteracted: f => { handlers.interacted = f }}, NativeEvents: {onEvent: (...a) => { const f = a.pop(), type = a.pop(); native[type] = f; if (/LeftClickBlock$/.test(type)) { assert.equal(a[0], 'highest'); handlers.hit = f } if (/EntityInteractSpecific$/.test(type)) handlers.villager = f }}, Java: {loadClass: n => classes[n] || n}, FTBQuests,
             Item: {of: id => ({onCraftedBy: (_, p, n) => { p.crafted[id] = (p.crafted[id] || 0) + n }})},
             FTBQuestsEvents: {completed: (id, f) => { completed[id] = f }, customTask: (id, f) => f({setMaxProgress: n => { if ([...ids].some(i => i.slice(0, 6) === id.slice(0, 6))) assert(ids.has(id), 'total de una tarea inexistente ' + id); totalsById.set(id, n) }})},
             ServerEvents: {tick: f => ticks.push(f), commandRegistry: f => f({commands: {literal: node, argument: node}, arguments: {STRING: Object.assign({}, arg, {getResult: (...a) => { const v = arg.getResult(...a); assert.doesNotMatch(String(v), /\s/, 'STRING acepta una sola palabra'); return v }}), GREEDY_STRING: arg}, register: t => { commands = t }})}})
@@ -180,7 +202,7 @@ function run(code) {
     const eventFor = (g, n) => {
         const ids = (g.ids || [g.on === 'cast' ? 'ars_nouveau' : 'minecraft:prueba']).map(i => i.replace(/^\^/, ''))
         return {on: g.on, id: g.by === 'id' ? ids[n % ids.length] : ids[0], tags: g.tag ? [g.tag] : [], amount: g.each || 1,
-            key: 'k' + n, villager: 'v' + n, profession: 'p' + n}
+            key: 'k' + n, villager: 'v' + n, profession: 'p' + n, crop: 'c' + n, mineral: 'm' + n, species: 's' + n}
     }
     const kept = g => ((api('mc8ReadBooks')(storage, ana.uuid).books[code].count || {})[g.c] || {})[g.name] || 0
     function ride(c, g, full) {
@@ -224,8 +246,12 @@ function run(code) {
                     // Con each, un tipo o una dimensión que el objetivo aún no tenga.
                     const next = kept({c: c.id, name: g.name})
                     const dim = g.by === 'dim' ? ['minecraft:overworld', 'aether:the_aether', 'minecraft:the_end'][next % 3] : g.dims ? g.dims[0] : 'minecraft:overworld'
-                    const mob = g.each && g.by !== 'dim' ? g.mobs[next % g.mobs.length] : g.mobs[0]
+                    const had = (api('mc8ReadBooks')(storage, ana.uuid).books[code].tally || {})[c.id + ' ' + g.name] || {}
+                    const mob = g.each && g.by !== 'dim' ? g.mobs.find(m => !had[m]) || g.mobs[0] : g.mobs[0]
                     const damage = g.magic ? 'ars_nouveau:spell' : 'minecraft:player_attack'
+                    // Mascotas con dueño, cuerpo a cuerpo y un tridente no valen donde se piden fauna libre o arco.
+                    if (g.wild) died(ana, mob, dim, 'minecraft:player', false, damage, undefined, {owner: 'alguien'})
+                    if (g.bow) { died(ana, mob, dim); died(ana, mob, dim, 'minecraft:trident', false, damage, undefined, {weapon: TRIDENT}) }
                     if (g.dims) died(ana, mob, 'minecraft:the_end', 'minecraft:player', true, damage)
                     if (g.arrow) { died(ana, mob, dim); died(ana, 'minecraft:cow', dim, 'minecraft:arrow', false) }
                     // Sin magia, sin el objeto exigido o fuera de la aldea no cuenta.
@@ -248,8 +274,12 @@ function run(code) {
                     }
                     const before = kept({c: c.id, name: g.name})
                     if (before < g.count) ana.bar = ''
-                    died(ana, 'entity.' + mob.replace(':', '.'), dim, g.arrow ? 'minecraft:arrow' : 'minecraft:player', true, damage)
-                    if (before < g.count) assert(ana.bar.includes(`${g.name} ${before + 1}/${g.count}`), `${c.id} contador: ${ana.bar}`)
+                    died(ana, 'entity.' + mob.replace(':', '.'), dim, g.arrow || g.bow ? 'minecraft:arrow' : 'minecraft:player', !g.wild, damage, undefined, {weapon: g.bow && BOW})
+                    if (before < g.count) {
+                        assert.equal(kept({c: c.id, name: g.name}), before + 1, `${c.id} ${g.name} no avanzó de uno en uno`)
+                        // La barra muestra tres contadores como máximo.
+                        assert(ana.bar.split(' §7· ').length === 3 || ana.bar.includes(`${g.name} ${before + 1}/${g.count}`), `${c.id} contador: ${ana.bar}`)
+                    }
                 } else if (g.kind === 'event') {
                     if (g.on === 'cast') api('mc8Tell')(ana, {...eventFor(g, n), id: 'irons_spellbooks', key: 'ajeno' + n})
                     api('mc8Tell')(ana, eventFor(g, n))
@@ -297,6 +327,24 @@ function run(code) {
         const option = needs[0].needs[0].split('|')[0].split(':').pop()
         assert.equal(api('mc8MissingNeeds')({books: {[option.split('-')[0]]: {receipts: {[option + '-bono']: {}}}}}, needs[0], {route: 'A'}).length, 0)
         assert.equal(api('mc8MissingNeeds')({books: {}}, needs[0], {route: 'A'}).length, 1)
+        // El aviso nombra lo que falta de verdad: primero el nivel anterior; si está completo, el otro libro.
+        const depth = book.levels.indexOf(needs[0]), held = needs[0].challenges[0], before = `${code}-${(book.levels[depth - 1] || {}).name}-bono`
+        const why = receipts => api('mc8WaitsFor')(code, {receipts, route: 'A'}, {books: {}}, held)
+        if (depth) assert.equal(why({}), 'el nivel anterior')
+        assert.equal(why({[before]: {}}), needs[0].needs.map(n => api('mc8NeedName')(n.split('|').filter(o => !o.includes(':') || o[0] === 'A').join('|'), book)).join(' y '))
+        // Lo retenido se paga entero, y una sola vez, al cumplir los requisitos.
+        if (!deferred.length && !pending.length) {
+            const held = JSON.parse(JSON.stringify(api('mc8ReadBooks')(storage, ana.uuid))), mine = held.books[code]
+            assert.equal(api('mc8Award')(code, mine, 1, held).length, 0)
+            const exact = needs.flatMap(l => l.needs).map(n => n.split('|')[0].split(':').pop())
+            for (const id of exact) held.books[id.split('-')[0]] = {receipts: {}}
+            assert.equal(api('mc8Award')(code, mine, 1, held).length, 0, 'basta con activar el otro libro')
+            for (const id of exact) held.books[id.split('-')[0]].receipts[id + '-bono'] = {}
+            const paid = api('mc8Award')(code, mine, 1, held)
+            assert.equal(prize()[0] + paid.reduce((n, r) => n + r.cc, 0), totals[code][0])
+            assert.equal(prize()[1] + paid.reduce((n, r) => n + r.pg, 0), totals[code][1])
+            assert.equal(api('mc8Award')(code, mine, 1, held).length, 0, 'pagó dos veces')
+        }
         api('mc8RealNeeds = mc8MissingNeeds; mc8MissingNeeds = () => []')
         wait()
     }
@@ -326,6 +374,11 @@ function run(code) {
     if (filesB[code]) assert.equal(api('mc8ReadBooks')(storage, beto.uuid).books[code].route, 'A')
     if (code !== 'EXP') {
         online.splice(0, 1)
+        if (code === 'MIN' || code === 'AGR') {
+            beto.getMainHandItem = () => BOW
+            assert.match(command(beto, 'verificar', code), /mano principal/)
+            beto.getMainHandItem = () => NONE
+        }
         if (book.levels.some(l => l.challenges.some(c => (c.goals || []).some(g => g.kind === 'hold')))) {
             const full = Array.from({length: 27}, (_, i) => 'prueba:relleno_' + i)
             for (const id of full) beto.bag[id] = 1
@@ -408,6 +461,11 @@ function run(code) {
         command(beto, 'reiniciar', code); command(beto, 'libro', code); wait()
     }
     assert.match(command(beto, 'libro', code), /Ganado: 0 CC/)
+    if (OFFICES[code]) {
+        wait(); beto.inbox.length = 0
+        OFFICES[code]({beto, ana, storage, values, api, died, breed, blocks, blockOf, server, reload: load, put, native: () => native, broken: e => handlers.broken(e),
+            clicked: e => handlers.rightClicked(e), wait, step: () => { tick++; now += 50; ticks.forEach(f => f({server})) }})
+    }
     hooks(code, {beto, ana, storage, api, handlers, hurt, died, server, ticks, iterator, next: () => { tick++; ticks.forEach(f => f({server})) }})
     assert.deepEqual(errors, [])
     console.log(`OK · ${code} · ${book.name}: 16 desafíos, ${totals[code].join(' CC y ')} PG` +
@@ -418,6 +476,217 @@ class Anvil { constructor() { this.slots = [null, null, null]; this.hand = null 
     getCarried() { return this.hand || NONE }
     getSlot(i) { return {getItem: () => this.slots[i] || NONE} } }
 const NONE = {isEmpty: () => true}
+class Bow {}
+class Armor {}
+const BOW = {isEmpty: () => false, getId: () => 'minecraft:bow', getItem: () => new Bow()}, TRIDENT = {isEmpty: () => false, getItem: () => ({})}
+// Pila con componentes para los menús y el yunque.
+const pile = (id, n = 1, more = {}) => ({isEmpty: () => n <= 0, getId: () => id, getCount: () => n, isDamaged: () => (more.damage || 0) > 0,
+    getDamageValue: () => more.damage || 0, getItem: () => more.armor ? new Armor() : {isValidRepairItem: (_, with_) => with_.getId() === more.fix},
+    'get(net.minecraft.core.component.DataComponentType)': name => name === 'food' ? more.food || null
+        : more.trim ? {pattern: () => ({getRegisteredName: () => more.trim[0]}), material: () => ({getRegisteredName: () => more.trim[1]})} : null})
+class Menu { constructor(size) { this.slots = Array(size).fill(NONE); this.hand = NONE }
+    getCarried() { return this.hand }
+    getSlot(i) { return {getItem: () => this.slots[i]} } }
+class Smithing extends Menu { constructor() { super(4) } }
+class Pot extends Menu { constructor() { super(9) } }
+
+// Oficios: del hecho real simulado por el juego hasta el contador del libro.
+const counter = (t, p, id, name) => (((t.api('mc8ReadBooks')(t.storage, p.uuid).books[id.slice(0, 3)] || {}).count || {})[id] || {})[name] || 0
+const bagged = (p, list) => { p.getInventory = () => ({getContainerSize: () => list.length, getItem: i => list[i]}) }
+const OFFICES = {
+    CAZ(t) {
+        const cows = () => counter(t, t.beto, 'CAZ-I-01', 'vacas')
+        t.died(null, 'minecraft:cow', 'minecraft:overworld')
+        t.died(t.ana, 'minecraft:cow')
+        t.died(t.beto, 'minecraft:zombie')
+        assert.equal(cows(), 0, 'contó una muerte ajena o ambiental')
+        t.died(t.beto, 'minecraft:cow', undefined, 'minecraft:player', false)
+        assert.equal(cows(), 1)
+        const kinds = () => counter(t, t.beto, 'CAZ-III-04', 'especies distintas')
+        assert.equal(kinds(), 1)
+        t.died(t.beto, 'minecraft:cow', undefined, 'minecraft:player', false)
+        assert.equal(kinds(), 1, 'repetir especie sumó variedad')
+        t.died(t.beto, 'minecraft:arrow', undefined, 'minecraft:player', false)
+        t.died(t.beto, 'minecraft:parrot', undefined, 'minecraft:arrow', false, undefined, undefined, {weapon: BOW})
+        assert.equal(counter(t, t.beto, 'CAZ-IV-03', 'animales con arco o ballesta'), 1)
+    },
+    MIN(t) {
+        const {beto, ana, blocks, storage} = t
+        const level = beto.getLevel(), coal = () => counter(t, beto, 'MIN-I-01', 'menas de carbón')
+        const spot = (x, id) => { if (id) blocks.set([x, 70, 0].join(), id); return t.blockOf(level, x, 70, 0) }
+        const dig = (x, p = beto, real = true) => { t.broken({getEntity: () => p, getBlock: () => spot(x)}); if (real) blocks.delete([x, 70, 0].join()) }
+        const marks = () => [...t.values.keys()].filter(k => k.includes('_puestos_')).length
+        const ore = 'minecraft:coal_ore'
+        assert.equal(marks(), 0)
+        // Natural: cuenta una vez y se guarda al segundo. Cancelada por otro mod: no cuenta.
+        spot(-900, ore); dig(-900); t.wait(40)
+        assert.equal(coal(), 1)
+        spot(-901, ore); dig(-901, beto, false); t.wait(40)
+        assert.equal(coal(), 1, 'contó una rotura cancelada')
+        dig(-901); t.wait(40)
+        assert.equal(coal(), 2)
+        // Colocada por él o por otro jugador: no cuenta, tampoco tras reiniciar el servidor. La marca se borra al romper.
+        t.put(beto, ore, -902); t.put(ana, ore, -903)
+        assert.equal(marks(), 1)
+        t.reload()
+        dig(-902); dig(-903); t.wait(40)
+        assert.equal(coal(), 2, 'contó menas colocadas')
+        assert.equal(marks(), 0, 'quedaron marcas')
+        spot(-902, ore); dig(-902); t.wait(40)
+        assert.equal(coal(), 3, 'una posición limpia vuelve a contar')
+        // Variante de mod y pizarra. La máquina en nombre de un jugador no suma, pero borra la marca.
+        spot(-904, 'undergarden:depthrock_coal_ore'); dig(-904)
+        spot(-905, 'minecraft:deepslate'); dig(-905); t.wait(40)
+        assert.equal(coal(), 4)
+        assert.equal(counter(t, beto, 'MIN-III-03', 'bloques de pizarra profunda'), 1)
+        assert.equal(counter(t, beto, 'MIN-IV-04', 'menas naturales'), 4, 'la pizarra no suma en el total de menas')
+        t.put(beto, ore, -906); dig(-906, {...beto, isFake: () => true}); t.wait(40)
+        assert.equal(marks(), 0)
+        // Dos variantes del mismo mineral son un solo tipo.
+        for (const [x, id] of [[-910, 'create:zinc_ore'], [-911, 'create:deepslate_zinc_ore'], [-912, 'occultism:silver_ore']]) { spot(x, id); dig(x) }
+        t.wait(40)
+        assert.equal(counter(t, beto, 'MIN-III-04', 'minerales de mods distintos'), 2)
+        // Pistón: empuja dos menas, la segunda colocada. La marca viaja; si no hay movimiento, se queda.
+        const at = x => ({getX: () => x, getY: () => 70, getZ: () => 0, toShortString: () => x + ', 70, 0'})
+        const push = (list, move) => {
+            const event = {getLevel: () => ({...level, isClientSide: () => false}), isCanceled: () => false, getPos: () => at(-921),
+                getStructureHelper: () => ({resolve: () => true, getPushDirection: () => ({getStepX: () => 1, getStepY: () => 0, getStepZ: () => 0}),
+                    getToPush: () => ({size: () => list.length, get: i => at(list[i])})})}
+            const fire = name => t.native()['net.neoforged.neoforge.event.level.PistonEvent$' + name](event)
+            fire('Pre'); if (move) move(); fire('Post')
+        }
+        const placed = x => t.api('mc8IsPlaced')(storage, t.api('mc8Spot')('minecraft:overworld', x, 70, 0))
+        spot(-920, ore); t.put(beto, ore, -919)
+        push([-920, -919])
+        assert(placed(-919) && !placed(-918), 'un pistón que no arrastra movió la marca')
+        push([-920, -919], () => { blocks.delete('-920,70,0'); spot(-918, ore) })
+        assert(!placed(-919) && placed(-918), 'la marca no siguió al bloque')
+        const before = coal()
+        dig(-919); dig(-918); t.wait(40)
+        assert.equal(coal(), before + 1, 'solo cuenta la natural')
+        assert.equal(marks(), 0)
+        // Posiciones negativas y alturas extremas no chocan dentro del chunk.
+        const seen = new Set()
+        for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++) for (const y of [-64, 0, 319]) seen.add(t.api('mc8Spot')('a', x - 16, y, z - 16).mark)
+        assert.equal(seen.size, 768)
+    },
+    AGR(t) {
+        const {beto, ana, blocks} = t, level = beto.getLevel()
+        const count = (id, name) => counter(t, beto, id, name)
+        const cut = (x, id) => { blocks.set([x, 70, 0].join(), id); t.broken({getEntity: () => beto, getBlock: () => t.blockOf(level, x, 70, 0)}); blocks.delete([x, 70, 0].join()); t.wait(2) }
+        cut(-800, 'minecraft:wheat[age=3]'); cut(-801, 'minecraft:wheat[age=2]')
+        assert.equal(count('AGR-I-01', 'trigo maduro'), 1, 'contó trigo inmaduro')
+        // Clic derecho que cosecha y deja la planta: una sola vez. Un clic sin efecto no cuenta.
+        blocks.set('-802,70,0', 'farmersdelight:tomatoes[age=3]')
+        const click = () => t.clicked({getEntity: () => beto, getItem: () => pile('minecraft:air', 0), getBlock: () => t.blockOf(level, -802, 70, 0)})
+        click(); t.wait(2)
+        assert.equal(count('AGR-III-04', 'cultivos de mods'), 0)
+        click(); click(); blocks.set('-802,70,0', 'farmersdelight:tomatoes[age=0]'); t.wait(2)
+        assert.equal(count('AGR-III-04', 'cultivos de mods'), 1)
+        // El tomate de cuerda es la misma especie.
+        cut(-803, 'farmersdelight:tomatoes_on_rope[age=3]'); cut(-804, 'farmersdelight:onions[age=3]')
+        assert.equal(count('AGR-II-03', 'cultivos de mods distintos'), 2)
+        // Calabaza: colocada, junto a un tallo que mira a otro lado y unida al suyo.
+        const pumpkins = () => count('AGR-II-02', 'calabazas cultivadas')
+        cut(-805, 'minecraft:pumpkin')
+        blocks.set('-807,70,0', 'minecraft:attached_pumpkin_stem[facing=west]'); cut(-806, 'minecraft:pumpkin')
+        blocks.set('-807,70,0', 'minecraft:pumpkin_stem[age=3]'); cut(-806, 'minecraft:pumpkin')
+        assert.equal(pumpkins(), 0, 'contó una calabaza colocada')
+        blocks.set('-807,70,0', 'minecraft:attached_pumpkin_stem[facing=east]'); cut(-806, 'minecraft:pumpkin')
+        assert.equal(pumpkins(), 1)
+        // Cría: ajena, sin autor o cancelada no cuenta.
+        t.breed(null, 'minecraft:cow'); t.breed(ana, 'minecraft:cow'); t.breed(beto, 'minecraft:cow', true)
+        assert.equal(count('AGR-I-04', 'crías nacidas'), 0)
+        for (const id of ['minecraft:cow', 'minecraft:cow', 'minecraft:pig']) t.breed(beto, id)
+        assert.equal(count('AGR-I-04', 'crías nacidas'), 3)
+        assert.equal(count('AGR-III-02', 'especies criadas'), 2)
+    },
+    GAS(t) {
+        const {beto} = t, foods = () => counter(t, beto, 'GAS-III-03', 'alimentos distintos consumidos')
+        const eat = (p, stack) => t.native()['net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent$Finish']({getEntity: () => p, getItem: () => stack})
+        eat({isPlayer: () => false}, pile('minecraft:apple', 1, {food: {}}))
+        eat(beto, pile('minecraft:potion'))
+        assert.equal(foods(), 0, 'contó una poción o un animal')
+        for (const id of ['apple', 'apple', 'bread']) eat(beto, pile('minecraft:' + id, 1, {food: {}}))
+        assert.equal(foods(), 2)
+        // Olla: con clic normal suma la estadística; con Mayús la completa el motor. Lo que saca una tolva o llega de otro no cuenta.
+        const stew = 'farmersdelight:beef_stew', old = beto.getInventory, start = beto.crafted[stew] || 0, made = () => (beto.crafted[stew] || 0) - start
+        const bag = []; bagged(beto, bag)
+        const pot = beto.containerMenu = new Pot()
+        pot.slots[8] = pile(stew, 9); t.step()
+        pot.slots[8] = pile(stew, 8); pot.hand = pile(stew, 1); beto.crafted[stew] = start + 1; t.step()
+        assert.equal(made(), 1, 'duplicó el clic normal')
+        bag.push(pile(stew, 1)); pot.hand = NONE; t.step()
+        assert.equal(made(), 1)
+        pot.slots[8] = pile(stew, 5); t.step()
+        assert.equal(made(), 1, 'contó lo que sacó una tolva')
+        bag.push(pile(stew, 2)); t.step()
+        assert.equal(made(), 1, 'contó un plato recibido')
+        pot.slots[8] = pile(stew, 2); bag.push(pile(stew, 3)); t.step()
+        assert.equal(made(), 4)
+        // Saca lo último y cierra en el mismo instante.
+        pot.slots[8] = NONE; bag.push(pile(stew, 2)); beto.containerMenu = null; t.step(); t.step()
+        assert.equal(made(), 6)
+        beto.getInventory = old
+    },
+    HER(t) {
+        const {beto} = t, count = (id, name) => counter(t, beto, id, name)
+        t.native()['net.neoforged.neoforge.event.entity.player.PlayerEnchantItemEvent']({getEntity: () => beto, getEnchantedItem: () => pile('minecraft:book')})
+        assert.equal(count('HER-II-03', 'objetos encantados'), 1)
+        const anvil = (left, right, output) => t.native()['net.neoforged.neoforge.event.entity.player.AnvilRepairEvent']({getEntity: () => beto,
+            getLeft: () => left, getRight: () => right, getOutput: () => output})
+        const pick = damage => pile('minecraft:iron_pickaxe', 1, {damage, fix: 'minecraft:iron_ingot'}), ingot = pile('minecraft:iron_ingot')
+        const fixed = () => count('HER-III-03', 'herramientas reparadas')
+        anvil(pick(50), NONE, pick(50)); anvil(pick(50), NONE, NONE)
+        anvil(pick(50), pile('minecraft:enchanted_book'), pick(50)); anvil(pick(50), pile('minecraft:enchanted_book'), NONE)
+        anvil(pile('minecraft:iron_helmet', 1, {damage: 50, armor: true}), ingot, pile('minecraft:iron_helmet'))
+        anvil(pick(0), pick(50), pick(0))
+        assert.equal(fixed(), 0, 'contó renombrar, encantar o reparar armadura')
+        anvil(pick(50), ingot, pick(10)); anvil(pick(50), ingot, NONE); anvil(pick(50), pick(80), NONE)
+        assert.equal(fixed(), 3, 'reparar, con clic o con Mayús')
+        // Herrería: adorno y mejora a netherita sacados con Mayús, que el juego no suma.
+        const old = beto.getInventory, bag = [], trims = () => count('HER-III-01', 'patrones de adorno distintos')
+        bagged(beto, bag)
+        const menu = beto.containerMenu = new Smithing()
+        const set = (...slots) => { menu.slots = slots; t.step() }, chest = (...trim) => pile('minecraft:iron_chestplate', 1, trim.length ? {trim} : {})
+        const coast = pile('minecraft:coast_armor_trim_smithing_template'), gold = pile('minecraft:gold_ingot')
+        set(coast, chest(), gold, chest('minecraft:coast', 'minecraft:gold'))
+        set(NONE, NONE, NONE, NONE)
+        assert.equal(trims(), 0, 'retirar la plantilla sin aplicarla no cuenta')
+        set(coast, chest(), gold, chest('minecraft:coast', 'minecraft:gold'))
+        bag.push(chest('minecraft:coast', 'minecraft:gold')); set(NONE, NONE, NONE, NONE)
+        assert.equal(trims(), 1)
+        set(coast, chest(), gold, chest('minecraft:coast', 'minecraft:iron'))
+        menu.hand = chest('minecraft:coast', 'minecraft:iron'); set(NONE, NONE, NONE, NONE); menu.hand = NONE
+        assert.equal(trims(), 1, 'el mismo patrón con otro material no suma')
+        // Subir a netherita una pieza adornada con otro patrón no aplica un adorno nuevo. Sí cuenta la mejora.
+        const netherite = 'minecraft:netherite_chestplate', start = beto.crafted[netherite] || 0
+        const upgrade = pile('minecraft:netherite_upgrade_smithing_template'), worn = id => pile(id, 1, {trim: ['minecraft:wild', 'minecraft:gold']})
+        set(upgrade, worn('minecraft:diamond_chestplate'), pile('minecraft:netherite_ingot'), worn(netherite))
+        bag.push(worn(netherite)); set(NONE, NONE, NONE, NONE)
+        assert.equal(trims(), 1, 'la mejora contó como adorno')
+        assert.equal((beto.crafted[netherite] || 0) - start, 1)
+        // Recibir una pieza de netherita con la mesa abierta no cuenta.
+        bag.push(worn(netherite)); t.step()
+        assert.equal(beto.crafted[netherite] - start, 1)
+        set(coast, chest(), gold, pile('minecraft:iron_chestplate', 1, {trim: ['minecraft:wild', 'minecraft:gold']}))
+        bag.push(chest('minecraft:wild', 'minecraft:gold')); menu.slots = [NONE, NONE, NONE, NONE]; beto.containerMenu = null; t.step(); t.step()
+        assert.equal(trims(), 2, 'sacar y cerrar en el mismo instante')
+        // Adornar una pieza ya hecha no la fabrica: con clic el juego la suma y se descuenta; con Mayús no se acredita.
+        const made = beto.crafted[netherite], plain = pile(netherite), trimmed = pile(netherite, 1, {trim: ['minecraft:coast', 'minecraft:gold']})
+        beto.containerMenu = menu
+        set(coast, plain, gold, trimmed)
+        beto.crafted[netherite]++; menu.hand = trimmed; set(NONE, NONE, NONE, NONE); menu.hand = NONE
+        assert.equal(beto.crafted[netherite], made, 'adornar con clic contó como fabricar')
+        set(coast, plain, gold, trimmed)
+        bag.push(trimmed); set(NONE, NONE, NONE, NONE)
+        assert.equal(beto.crafted[netherite], made, 'adornar con Mayús contó como fabricar')
+        beto.containerMenu = null; t.step()
+        beto.getInventory = old
+        t.wait()
+        assert.equal(count('HER-IV-01', 'peto de netherita'), 1)
+    }
+}
 const scroll = (id, level, n = 1, more = {}) => ({isEmpty: () => n <= 0, getId: () => 'irons_spellbooks:scroll', getCount: () => n, spells: {['irons_spellbooks:' + id]: level}, ...more})
 function hooks(code, {beto, ana, storage, api, handlers, hurt, died, server, iterator, next}) {
     const world = new Map()

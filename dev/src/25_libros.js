@@ -1,6 +1,6 @@
 // Libros de maestría. Cada jugador tiene su propia clave. El progreso cuenta desde que activa el libro.
 // Lo hecho en un nivel bloqueado queda registrado y su premio se libera al completar el nivel anterior (F4-D01 §2).
-// Los datos de cada libro están en 25_catalogo_libros.js.
+// Los datos de cada libro están en 25_catalogo_libros.js, 25_catalogo_mods.js y 25_catalogo_oficios.js.
 
 // ID fijo de cada objeto en FTB Quests. dev/generar_libros.cjs escribe el libro con los mismos.
 // Nivel 0: activación; desafío 1, elección de ruta. Un libro de ruta única tiene un capítulo por ruta, con los mismos
@@ -223,6 +223,14 @@ function mc8Award(code, book, now, state) {
     return rewards
 }
 
+// Lo que falta para cobrar un desafío ya hecho: el nivel anterior o, si está completo, el nivel de otro libro.
+function mc8WaitsFor(code, book, state, challenge) {
+    let guide = mc8Books[code]
+    let depth = guide.levels.findIndex(level => level.challenges.some(c => c.id === challenge.id))
+    if (depth && !book.receipts[code + '-' + guide.levels[depth - 1].name + '-bono']) return 'el nivel anterior'
+    return mc8MissingNeeds(state, guide.levels[depth], book).map(need => mc8NeedName(need, guide)).join(' y ') || 'el nivel anterior'
+}
+
 // place: {biome, places: {nombre: origen}}. Devuelve objetivos nuevos, premios y desafíos con premio pendiente.
 function mc8BookVisit(storage, now, uuid, state, place) {
     let news = {found: [], rewards: [], waiting: []}
@@ -240,7 +248,7 @@ function mc8BookVisit(storage, now, uuid, state, place) {
         }
         news.rewards = news.rewards.concat(mc8Award(code, book, now, state))
         for (let challenge of finished) {
-            if (!book.receipts[challenge.id]) news.waiting.push(challenge.name)
+            if (!book.receipts[challenge.id]) news.waiting.push(challenge.name + '. Recibirás el premio al completar ' + mc8WaitsFor(code, book, state, challenge) + '.')
         }
     }
     if (news.found.length || news.rewards.length) mc8Save(storage, mc8BookKey(uuid), JSON.stringify(state))
@@ -367,7 +375,7 @@ function mc8BooksTick(server, refresh, sample) {
                 if (reward.level) server.tell('§6[MistralCraft] §a' + name + '§f completó ' + reward.name)
             }
             for (let waiting of news.waiting) {
-                player.tell('§e[Hecho] §f' + waiting + '. Recibirás el premio al completar el nivel anterior.')
+                player.tell('§e[Hecho] §f' + waiting)
             }
             if (refresh || moved || news.found.length || news.rewards.length) mc8SyncBook(player, state)
         } catch (error) {
@@ -396,6 +404,11 @@ ServerEvents.tick(event => {
             mc8AnvilTick(players.get(index))
         } catch (error) {
             mc8Report('Libros', 'Falló el Arcane Anvil: ' + error)
+        }
+        try {
+            mc8TrimTick(players.get(index))
+        } catch (error) {
+            mc8Report('Libros', 'Falló la mesa de herrería: ' + error)
         }
     }
     // Cada 5 s se repasa el libro visible: cubre reconexiones y recargas de FTB Quests.
