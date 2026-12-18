@@ -95,3 +95,7 @@ Preparación: copiar el mundo, ejecutar `./dev/compilar.ps1`, instalar `mistral_
 - [ ] **L25, requisitos de los oficios.** Cazador III pide Exploración II, Gastronomía III pide Agricultura II y Herrero III pide Minería II. El premio llega una sola vez al cumplirlo. (16 de diciembre de 2026, local: GAS con AGR II, correcto. HER con MIN II, correcto. Falta CAZ con EXP II.)
 - [ ] **L26, multijugador.** Un jugador coloca una mena y otro la rompe: no cuenta para ninguno. Dos jugadores con el mismo libro llevan progresos independientes.
 - [ ] **L20, multijugador.** Dos jugadores dañan al Slider y uno lo remata: DIM cuenta para los dos.
+
+- [ ] **L27, monedero y TAB.** Reiniciar y activar HER. Fabricar un yunque: `/mcdev saldo` muestra 3.360 CC y 3 PG. `/mcdev titulo HER` y TAB: `Nombre [HER-0] 3 PG`. Reiniciar y repetir: el saldo no cambia. Tras salir y volver a entrar, el TAB y el saldo se conservan.
+
+- [ ] **L28, fichas del casino.** Con saldo de un libro completo: `/mcdev fichas 15000` entrega 1 roja y 1 azul y descuenta 15.000; pedir más que el saldo se rechaza. En una ruleta, apostar fichas funciona y un lingote se rechaza. `/mcdev cobrar` cambia todas las fichas por CC, también las ganadas.

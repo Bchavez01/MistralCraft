@@ -28,7 +28,7 @@ function player(name, op = false) {
     const at = (_, id) => ({isValid: () => !!p.spot && p.spot[0] === id, getChunkPos: () => ({x: p.spot[1], z: p.spot[2]})})
     Object.assign(p, {getUuid: () => 'id-' + name, getServer: () => server, getLevel: () => level, blockPosition: () => 0,
         isSpectator: () => p.spectator, isPlayer: () => true, isFake: () => false, tell: m => p.inbox.push(m),
-        getBlock: () => ({getBiomeId: () => p.biome}), getGameProfile: () => ({getName: () => name})})
+        getBlock: () => ({getBiomeId: () => p.biome}), getGameProfile: () => ({getName: () => name}), refreshTabListName() {}})
     return p
 }
 let root, api, ticks = [], onBook = {}

@@ -28,6 +28,18 @@ ServerEvents.commandRegistry(event => {
     register('reiniciar', 'rama', true, mc8ResetBook)
     register('activar', 'publicacion', false, (store, now, id, actor) => mc8ByPublication(id).activate(store, now, id, actor))
     register('estado', 'publicacion', false, (store, now, id, actor) => mc8ByPublication(id).status(store, now, id, actor))
+    register('titulo', 'rama', false, mc8ChooseTitle)
+    register('fichas', 'cc', false, mc8BuyChips, args.GREEDY_STRING)
+    root.then(commands.literal('cobrar').executes(ctx => {
+        let player = ctx.source.getPlayerOrException()
+        player.tell('[Mistral DEV] ' + mc8CashChips(player.getServer().getPersistentData(), Date.now(), String(player.getUuid()), player))
+        return 1
+    }))
+    root.then(commands.literal('saldo').executes(ctx => {
+        let player = ctx.source.getPlayerOrException()
+        player.tell(mc8Balance(player.getServer().getPersistentData(), String(player.getUuid())))
+        return 1
+    }))
     function registerWork(operation) {
         let node = commands.literal(operation)
         if (['postular','adherir'].indexOf(operation) < 0) node = node.requires(source => source.hasPermission(2))

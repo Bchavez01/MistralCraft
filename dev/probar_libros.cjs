@@ -63,7 +63,7 @@ function run(code) {
         'io.redspace.ironsspellbooks.api.spells.ISpellContainer': {isSpellContainer: s => !!s.spells, get: s => ({isImproved: () => !!s.improved,
             getActiveSpells: () => ({size: () => Object.keys(s.spells).length, get: i => ({spellData: () => ({getLevel: () => Object.values(s.spells)[i],
                 getSpell: () => ({getSpellId: () => Object.keys(s.spells)[i]})})})})})},
-        'net.minecraft.world.inventory.SmithingMenu': Smithing, 'vectorwing.farmersdelight.common.block.entity.container.CookingPotMenu': Pot,
+        'net.minecraft.network.chat.Component': {literal: text => text}, 'net.minecraft.world.inventory.SmithingMenu': Smithing, 'vectorwing.farmersdelight.common.block.entity.container.CookingPotMenu': Pot,
         'net.minecraft.world.item.ProjectileWeaponItem': Bow, 'net.minecraft.world.item.Equipable': Armor,
         'net.minecraft.core.BlockPos': class { constructor(...at) { this.at = at } }, 'net.minecraft.core.component.DataComponents': {TRIM: 'trim', FOOD: 'food'},
         'net.minecraft.world.inventory.StonecutterMenu': Cutter, 'net.minecraft.core.registries.Registries': {ITEM: 'item', BLOCK: 'block', STRUCTURE: 'structure', BIOME: 'biome'},
@@ -86,9 +86,11 @@ function run(code) {
                 getValue: property => own[property.getName()]})}
     }
     let native = {}
+    // Como en Minecraft 1.21, un comando lanzado desde otro comando espera a que este termine.
+    let queued = null
     let api, commands, ticks, handlers, completed, totalsById
     const server = {getPersistentData: () => storage, tell: m => said.push(m), getTickCount: () => tick,
-        getPlayerList: () => ({getPlayers: () => ({size: () => online.length, get: i => online[i]})}), runCommandSilent: execute}
+        getPlayerList: () => ({getPlayers: () => ({size: () => online.length, get: i => online[i]})}), runCommandSilent: text => queued ? queued.push(text) : execute(text)}
     function player(name) {
         const p = {name, uuid: 'id-' + name, dim: 'minecraft:overworld', biome: 'minecraft:badlands', spot: null, inbox: [], crafted: {}, bag: {}, done: new Set(), creative: true, task: new Map()}
         const level = {isClientSide: () => false, getDimension: () => p.dim, dimension: p.dim, hasChunk: () => true,
@@ -100,9 +102,13 @@ function run(code) {
         Object.assign(p, {getMainHandItem: () => NONE, getUuid: () => p.uuid, getServer: () => server, getLevel: () => level, isSpectator: () => false, isPlayer: () => true, isFake: () => false,
             isCreative: () => p.creative, tell: m => p.inbox.push(String(m)), setStatusMessage: m => { p.bar = String(m) }, getBlock: () => ({getBiomeId: () => p.biome}), getGameProfile: () => ({getName: () => name}),
             blockPosition: () => 0, getX: () => 0.5, getY: () => 64, getZ: () => 0.5, isAdvancementDone: id => p.done.has(id),
-            getStats: () => ({getItemsCrafted: id => p.crafted[id] || 0}),
+            getStats: () => ({getItemsCrafted: id => p.crafted[id] || 0}), refreshTabListName() { p.tabs = (p.tabs || 0) + 1 },
             getInventory: () => { const list = Object.entries(p.bag).filter(([, n]) => n > 0)
-                return {getContainerSize: () => 41, getItem: i => ({isEmpty: () => !list[i], getId: () => list[i][0], getCount: () => list[i][1]})} }})
+                return {getContainerSize: () => 41, setChanged() {},
+                    add: stack => { if (Object.keys(p.bag).filter(k => p.bag[k] > 0).length >= 36) return false
+                        p.bag[stack.getId()] = (p.bag[stack.getId()] || 0) + stack.getCount(); stack.shrink(stack.getCount()); return true },
+                    getItem: i => ({isEmpty: () => !list[i], getId: () => list[i][0], getCount: () => list[i][1],
+                        shrink: n => { assert(n <= list[i][1]); p.bag[list[i][0]] -= n; list[i][1] -= n }})} }})
         return p
     }
     // KubeJS: getDirectEntity() no existe, se llama getImmediate(). La víctima tiene un UUID nuevo en cada baja.
@@ -150,7 +156,8 @@ function run(code) {
             EntityEvents: {beforeHurt() {}, afterHurt: (type, f) => { if (f) hurt[type] = f }, death: (a, b) => { if (!b) handlers.death = a }},
             BlockEvents: Object.fromEntries(['placed', 'rightClicked', 'broken'].map(n => [n, f => { handlers[n] = f }])),
             ItemEvents: {crafted() {}, entityInteracted: f => { handlers.interacted = f }}, NativeEvents: {onEvent: (...a) => { const f = a.pop(), type = a.pop(); native[type] = f; if (/LeftClickBlock$/.test(type)) { assert.equal(a[0], 'highest'); handlers.hit = f } if (/EntityInteractSpecific$/.test(type)) handlers.villager = f }}, Java: {loadClass: n => classes[n] || n}, FTBQuests,
-            Item: {of: id => ({onCraftedBy: (_, p, n) => { p.crafted[id] = (p.crafted[id] || 0) + n }})},
+            Item: {of: (id, count = 1) => ({getId: () => id, getCount: () => count, isEmpty: () => count <= 0, shrink(n) { count -= n },
+                onCraftedBy: (_, p, n) => { p.crafted[id] = (p.crafted[id] || 0) + n }})},
             FTBQuestsEvents: {completed: (id, f) => { completed[id] = f }, customTask: (id, f) => f({setMaxProgress: n => { if ([...ids].some(i => i.slice(0, 6) === id.slice(0, 6))) assert(ids.has(id), 'total de una tarea inexistente ' + id); totalsById.set(id, n) }})},
             ServerEvents: {tick: f => ticks.push(f), commandRegistry: f => f({commands: {literal: node, argument: node}, arguments: {STRING: Object.assign({}, arg, {getResult: (...a) => { const v = arg.getResult(...a); assert.doesNotMatch(String(v), /\s/, 'STRING acepta una sola palabra'); return v }}), GREEDY_STRING: arg}, register: t => { commands = t }})}})
         vm.runInContext(source, context)
@@ -158,8 +165,11 @@ function run(code) {
         // Las lecturas de mods no existen fuera del juego: se sustituyen por jugador, como hace el verificador.
         Object.assign(api('mc8Fake'), fake)
     }
-    const command = (p, verb, text) => { const leaf = Object.values(commands.children[verb].children)[0]
-        leaf.fn({source: {getPlayerOrException: () => p}, input: {[leaf.name]: text}}); return p.inbox.at(-1) }
+    const command = (p, verb, text) => { const own = commands.children[verb]
+        const run = fn => { queued = []; try { fn() } finally { const later = queued; queued = null; later.forEach(execute) } }
+        if (own.fn && !Object.keys(own.children).length) { run(() => own.fn({source: {getPlayerOrException: () => p}})); return p.inbox.at(-1) }
+        const leaf = Object.values(own.children)[0]
+        run(() => leaf.fn({source: {getPlayerOrException: () => p}, input: {[leaf.name]: text}})); return p.inbox.at(-1) }
     const wait = (n = 80) => { for (let i = 0; i < n; i++) { tick++; now += 50; ticks.forEach(f => f({server})) } }
     load()
     const book = api('mc8Books')[code]
@@ -368,6 +378,51 @@ function run(code) {
     assert.equal(ana.task.size, tasks.length)
     assert.equal(beto.task.size, 0)
 
+    // Monedero: recibió cada premio una vez y un recibo repetido no suma, aunque se reinicie el libro.
+    const wallet = p => api('mc8ReadWallet')(storage, p.uuid)
+    assert.deepEqual([wallet(ana).cc, wallet(ana).pg], totals[code])
+    for (const id of Object.keys(wallet(ana).paid)) assert.equal(api('mc8Credit')(storage, ana.uuid, id, 5, 5), false, 'pagó dos veces ' + id)
+    assert.match(command(ana, 'titulo', 'ninguno'), /ya no muestra/)
+    assert.equal(api('mc8TabName')(storage, ana.uuid, 'ana'), 'ana §b' + totals[code][1] + ' PG')
+    assert.match(command(ana, 'titulo', code.toLowerCase()), /se muestra/)
+    assert.equal(api('mc8TabName')(storage, ana.uuid, 'ana'), 'ana §6[' + code + '-4] §b' + totals[code][1] + ' PG')
+    assert.match(command(beto, 'titulo', code), /que tengas activa/)
+    assert(ana.tabs > 0)
+    // Casino: cupo, colores, inventario lleno y cobro limitado a lo que el jugador puso.
+    if (code === 'HER') {
+        const chips = ['roja', 'azul', 'verde', 'morada'].map(c => 'kubejs:ficha_' + c)
+        for (const id of chips) items.add(id)
+        const bagOf = id => ana.bag[id] || 0
+        assert.equal(api('mc8ChipRoom')(storage, wallet(ana)), totals[code][0], 'todo el saldo')
+        assert.match(command(ana, 'fichas', String(totals[code][0] + 1000)), new RegExp('alcanza para ' + totals[code][0]))
+        assert.match(command(ana, 'fichas', '15500'), /múltiplo de 1000/)
+        assert.match(command(ana, 'fichas', '4000 azul'), /múltiplo de 5000/)
+        assert.match(command(ana, 'fichas', '1000 dorada'), /Colores/)
+        const full = Array.from({length: 36}, (_, i) => 'prueba:lleno_' + i)
+        for (const id of full) ana.bag[id] = 1
+        assert.match(command(ana, 'fichas', '1000'), /huecos libres/)
+        for (const id of full) delete ana.bag[id]
+        assert.equal(wallet(ana).cc, totals[code][0], 'cobró sin entregar fichas')
+        assert.match(command(ana, 'fichas', '15000'), /1 roja, 1 azul/)
+        assert.match(command(ana, 'fichas', '3000 morada'), /3 morada/)
+        assert.deepEqual(chips.map(bagOf), [1, 1, 0, 3])
+        assert.equal(wallet(ana).cc, totals[code][0] - 18000)
+        assert.equal(api('mc8ChipRoom')(storage, wallet(ana)), totals[code][0] - 18000)
+        // Ganancias del casino: por ahora también se cobran. El monedero anota lo que entra y sale.
+        ana.bag['kubejs:ficha_roja'] += 2
+        assert.match(command(ana, 'cobrar', ''), /Cobraste §e38000 CC/)
+        assert.deepEqual(chips.map(bagOf), [0, 0, 0, 0])
+        assert.equal(wallet(ana).cc, totals[code][0] + 20000)
+        assert.match(command(ana, 'cobrar', ''), /No llevas fichas/)
+        assert.equal(wallet(ana).earned, totals[code][0], 'el casino sumó al histórico')
+        assert.equal(wallet(ana).pg, totals[code][1])
+        assert.match(command(ana, 'fichas', '2000 verde'), /1 verde/)
+        assert.match(command(beto, 'cobrar', ''), /No llevas fichas/)
+        assert.match(api('mc8Balance')(storage, ana.uuid), /cambiaste 20000 CC a fichas y cobraste 38000/)
+        assert.equal(wallet(ana).log.length, 4)
+        for (const id of chips) delete ana.bag[id]
+    }
+
     // 4. Activación con un clic, verificador del juego y reinicio.
     completed[prefix + '0000000000']({getPlayer: () => beto})
     assert.match(beto.inbox.at(-1), /Libro activado/)
@@ -389,6 +444,7 @@ function run(code) {
         wait(6000)
         assert(beto.inbox.some(m => /Sin fallos/.test(m)), beto.inbox.slice(-4).join('\n'))
         assert(Object.values(beto.bag).every(n => n === 0), 'el verificador dejó objetos')
+        assert.deepEqual([wallet(beto).cc, wallet(beto).pg], [0, 0], 'el verificador pagó al monedero')
         assert.equal(beto.dim, 'minecraft:overworld')
         const goalsOf = route => book.levels.flatMap(l => l.challenges.flatMap(c => c.goals || [])).filter(g => !g.route || g.route === route)
         assert.equal(beto.inbox.filter(m => /PENDIENTE/.test(m)).length, pending.length + goalsOf('A').filter(g => g.pending).length)

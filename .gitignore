@@ -15,6 +15,7 @@
 !/dev/compilar.ps1
 !/dev/probar*.cjs
 !/dev/generar_libros.cjs
+!/dev/generar_fichas.cjs
 !/config/
 !/config/ftbquests/
 !/config/ftbquests/quests/
@@ -23,3 +24,11 @@
 !/kubejs/server_scripts/
 !/kubejs/server_scripts/mistral_p00_test.js
 !/kubejs/server_scripts/mistral_p01_biomes.js
+!/config/kirriscasino.json
+!/kubejs/startup_scripts/
+!/kubejs/startup_scripts/mistral_fichas.js
+!/kubejs/assets/
+!/kubejs/assets/kubejs/
+!/kubejs/assets/kubejs/textures/
+!/kubejs/assets/kubejs/textures/item/
+!/kubejs/assets/kubejs/textures/item/ficha_*.png

@@ -504,3 +504,24 @@ Oficios (decisiones del fundador, 15 de diciembre de 2026):
 - En un mundo desechable, como OP en creativo: `/mcdev libro LCH`, `/mcdev verificar LCH` y `/mcdev reiniciar LCH` para dejarlo en cero. En libros con rutas, `/mcdev verificar VID B` prueba la ruta B. En MAG y NOC la ruta se elige al activar: `/mcdev libro MAG B` y luego `/mcdev verificar MAG`. Para probar la otra, reiniciar antes.
 - Cada resultado del verificador indica si el hecho pasó por el juego (`[REAL]`), se entregó al motor (`[SIMULADO]`) o una parte de cada. Minería y cosecha piden la mano principal vacía.
 - El verificador del juego provoca los objetivos. No demuestra las recetas ni que Create conceda sus avances: ensayar a mano al menos una fabricación, un mueble y una máquina.
+
+## Monedero y TAB
+
+Decisión del fundador, 16 de diciembre de 2026. Código en `dev/src/27_monedero.js`.
+
+- Cada premio de maestría suma sus CC y PG al monedero una sola vez por jugador, aunque se reinicie el libro. Los CC se gastarán en la tienda; los PG son de ranking y no se gastan.
+- El monedero empieza en 0: lo cobrado antes de instalarlo no se importa. Un libro pasado por `/mcdev verificar` es de prueba y no paga hasta reiniciarlo.
+- `/mcdev saldo` muestra el saldo propio. `/mcdev titulo <código>` elige la maestría que se ve en el TAB; `ninguno` la quita.
+- En el TAB: `Nombre [MAG-3] · PG`. El número es el último nivel cobrado, de 0 a 4.
+- Los contratos todavía no pagan al monedero. Falta la tienda.
+
+## Fichas del casino
+
+Decisión del fundador, 18 de diciembre de 2026, según F4-D02 §06. Código en `dev/src/27_monedero.js`; objetos en `kubejs/startup_scripts/mistral_fichas.js`; dibujos con `node dev/generar_fichas.cjs`.
+
+- Fichas: morada 1.000, verde 2.000, azul 5.000 y roja 10.000 CC. Son objetos sin receta: Kirri's Casino apuesta lo que el jugador tiene en la mano. `config/kirriscasino.json` solo acepta estas cuatro, también en las tragamonedas.
+- `/mcdev fichas <CC> [color]` descuenta el saldo y entrega las fichas, desde 1.000 y en múltiplos de la ficha. Sin color, las más grandes posibles. Exige huecos libres y acredita solo lo que llegó al inventario.
+- Sin cupo: se puede cambiar todo el saldo. Decisión del fundador del 18 de diciembre de 2026, que reemplaza los límites de F4-D02 §06 (10 % de lo ganado, 30.000 por capítulo y 150.000 por temporada).
+- `/mcdev cobrar` cambia por CC todas las fichas del inventario, también las ganadas. Decisión del fundador del 18 de diciembre de 2026, provisional: reemplaza el tope de capital de F4-D02 §06 hasta definir normas contra la inflación. El casino puede crear CC, y quien tenga fichas en creativo también. No suma PG ni al histórico. `/mcdev saldo` muestra lo cambiado y lo cobrado por cada jugador.
+- Cada compra y cobro queda en el registro del monedero y en `server.log` como `[Mistral Casino]`.
+- Límites: un administrador con el configurador del casino puede poner otro material en una mesa; no hacerlo. La apertura en C3 no la controla el código. Los jugadores necesitan el script de inicio y las texturas en su instancia.

@@ -335,6 +335,9 @@ function mc8StartTour(storage, now, text, uuid, player) {
     if (steps.some(step => step.goal && ['mine', 'harvest'].indexOf(step.goal.on) >= 0) && !player.getMainHandItem().isEmpty()) {
         return 'Vacía la mano principal y repite la orden'
     }
+    let state = mc8ReadBooks(storage, uuid)
+    state.books[code].tested = true
+    mc8Save(storage, mc8BookKey(uuid), JSON.stringify(state))
     mc8Tour = {uuid: uuid, code: code, route: route, steps: steps, fake: mc8Fake[uuid] ? Object.assign({}, mc8Fake[uuid]) : null, total: steps.length, step: null, point: null, wait: 0, good: 0, bad: [], clean: [],
         home: [player.getX(), player.getY(), player.getZ()]}
     return 'Verificación de ' + steps.length + ' objetivos. El juego puede congelarse unos segundos. No te muevas.'

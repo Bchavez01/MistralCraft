@@ -127,7 +127,7 @@ function mc8BookStatus(code, book, state) {
         cc += book.receipts[id].ccSim
         pg += book.receipts[id].pgSim
     }
-    lines.push('Ganado: ' + cc + ' CC y ' + pg + ' PG simulados')
+    lines.push('Ganado: ' + cc + ' CC y ' + pg + ' PG en este libro')
     return lines.join('\n')
 }
 
@@ -209,7 +209,7 @@ function mc8Award(code, book, now, state) {
     let give = (id, name, prize, level) => {
         if (book.receipts[id]) return
         book.receipts[id] = {at: now, ccSim: prize.cc, pgSim: prize.pg, type: 'simulated'}
-        rewards.push({name: name, cc: prize.cc, pg: prize.pg, level: level})
+        rewards.push({id: id, name: name, cc: prize.cc, pg: prize.pg, level: level})
     }
     for (let level of guide.levels) {
         if (mc8MissingNeeds(state, level, book).length) return rewards
@@ -246,7 +246,11 @@ function mc8BookVisit(storage, now, uuid, state, place) {
                 if (found.length && mc8Done(book, challenge)) finished.push(challenge)
             }
         }
-        news.rewards = news.rewards.concat(mc8Award(code, book, now, state))
+        // Un libro pasado por el verificador es de prueba: sus premios no entran al monedero.
+        for (let reward of mc8Award(code, book, now, state)) {
+            reward.paid = !book.tested && mc8Credit(storage, uuid, reward.id, reward.cc, reward.pg)
+            news.rewards.push(reward)
+        }
         for (let challenge of finished) {
             if (!book.receipts[challenge.id]) news.waiting.push(challenge.name + '. Recibirás el premio al completar ' + mc8WaitsFor(code, book, state, challenge) + '.')
         }
@@ -371,13 +375,16 @@ function mc8BooksTick(server, refresh, sample) {
             let name = String(player.getGameProfile().getName())
             for (let found of news.found) console.info('[Mistral Libros] ' + name + ' · ' + found + ' · ' + place.biome)
             for (let reward of news.rewards) {
-                player.tell('§a[Completado] §f' + reward.name + ': ' + reward.cc + ' CC y ' + reward.pg + ' PG simulados')
+                player.tell('§a[Completado] §f' + reward.name + ': ' + reward.cc + ' CC y ' + reward.pg + ' PG' + (reward.paid ? ' · en tu monedero' : ' (no suma al monedero)'))
                 if (reward.level) server.tell('§6[MistralCraft] §a' + name + '§f completó ' + reward.name)
             }
             for (let waiting of news.waiting) {
                 player.tell('§e[Hecho] §f' + waiting)
             }
-            if (refresh || moved || news.found.length || news.rewards.length) mc8SyncBook(player, state)
+            if (refresh || moved || news.found.length || news.rewards.length) {
+                mc8SyncBook(player, state)
+                player.refreshTabListName()
+            }
         } catch (error) {
             mc8Report('Libros', uuid + ': ' + error)
         }
