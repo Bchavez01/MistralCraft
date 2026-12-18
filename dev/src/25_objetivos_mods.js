@@ -689,6 +689,10 @@ let mc8Hooks = {
         let player = event.getEntity()
         if (!mc8ServerPlayer(player)) return
         let trader = event.getAbstractVillager()
+        if (/^mca:(male|female)_villager$/.test(mc8EntityId(trader))) {
+            mc8ContractCredit(player.getServer().getPersistentData(), Date.now(), String(player.getUuid()), 'trade',
+                'trade', 1, {villager:String(trader.getUuid())})
+        }
         let profession = typeof trader.getVillagerData === 'function' ? String(trader.getVillagerData().getProfession().name()) : mc8EntityId(trader)
         mc8Tell(player, {on: 'trade', id: profession, profession: profession, villager: String(trader.getUuid())})
     })

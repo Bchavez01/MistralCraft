@@ -65,3 +65,6 @@ El fundador confirmó que P02 (CTR-15, Wither) funcionó en el servidor integrad
 | P06 · MAG-I-04 | Dos rutas, tres variantes, exclusión de fuente COMMAND, múltiples impactos Ars y un solo recibo. | Cancelación, utilidad, proyectiles demorados y recasts de los mods. |
 
 El bytecode local de Ars sitúa SpellCastEvent antes del resultado. El adaptador marca el contexto y cuenta una resolución posterior por lanzamiento. Iron’s Spells expone SpellOnCastEvent y su fuente. El prototipo usa suscripciones nativas en el script de servidor. Se comprobó la compilación con Rhino instalado y se ejercitaron las transiciones con almacenamiento simulado. [Prueba en MistralCraft DEV](F5_Chequeos_P00-P06.md)
+
+## Cobertura de contratos DEV · 17 de diciembre de 2026
+Los 34 controladores disponibles superaron la simulación de su recibo. El compilador incorpora 64 fichas desde la matriz. Las 26 plantillas pendientes exponen el motivo por ID y las cuatro inactivas conservan su veto. Se inspeccionaron las recetas de alarma y cinco platos convencionales, y las firmas de FrameAddedEvent, Frame y CameraHolder en Exposure instalado. Falta verificar en el juego la entrega del evento, su autoría y su bioma. CTR-37 interpreta provisionalmente «muros piedra labrada» como minecraft:cobblestone_wall en DEV. Verificar la identificación durante la prueba.

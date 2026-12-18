@@ -69,7 +69,8 @@ function mc8CreateMotor(template, key, prefix) {
         let publication = state.publications[state.active]
         let expired = publication && publication.endsAt !== null && now >= publication.endsAt
         if (expired) {
-            publication.status = 'expired'
+            if (publication.rule.kind === 'ranking') mc8SettleRanking(state,publication,publication.endsAt,null,true)
+            else publication.status = 'expired'
             publication.closedAt = publication.endsAt
             state.active = ''
             publication = null
@@ -89,11 +90,25 @@ function mc8CreateMotor(template, key, prefix) {
             if (requested !== template) return reply('Plantilla no habilitada en DEV.')
             if (rule.chapter !== state.chapter) return reply('Capítulo no habilitado.')
             if (active) return reply('Ya está activa ' + active.id)
+            if (rule.kind === 'ranking' || template === 'CTR-01') {
+                for (let candidate in mc8Labs) {
+                    if (candidate !== 'CTR-01' && mc8Catalog[candidate].kind !== 'ranking') continue
+                    let history = candidate === template ? state : mc8Labs[candidate].read(storage)
+                    let latest = history.publications['DEV-' + candidate + '-' + history.sequence]
+                    if (latest && now - latest.startsAt < 48 * 3600000) return reply('Deben pasar 48 h entre carreras.')
+                }
+            }
             if (rule.limit && state.sequence >= rule.limit) return reply('Límite de publicaciones del capítulo.')
             if (rule.kind === 'obra' && Object.keys(state.publications).some(k => state.publications[k].work)) {
                 return reply('Obra adjudicada anteriormente. Revisar el trabajo restante.')
             }
-            if (variant) {
+            if (rule.signal === 'point') {
+                if (!variant || !variant.point) return reply('Publica el destino con /mcdev frontera aqui.')
+                rule.point = variant.point
+            } else if (rule.kind === 'consejo') {
+                if (!variant || !variant.biome) return reply('Publica el bioma con /mcdev consejo aqui.')
+                rule.biome = variant.biome
+            } else if (variant) {
                 rule.biome = variant.biome
                 rule.hours = variant.minutes / 60
             }
@@ -125,8 +140,12 @@ function mc8CreateMotor(template, key, prefix) {
     function recordHit(storage, now, hit) {
         return transition(storage, now, function (state, active) {
             if (!active || active.id !== hit.publication || hit.target !== active.rule.target ||
-                !active.participants[hit.actor] || active.receipts[hit.actor] ||
+                (!active.rule.auto && !active.participants[hit.actor]) || active.receipts[hit.actor] ||
                 !(hit.amount > 0 && Number.isFinite(hit.amount))) return reply('')
+            if (active.rule.auto && !active.participants[hit.actor]) {
+                if (Object.keys(state.publications).some(k => !!state.publications[k].receipts[hit.actor])) return reply('')
+                active.participants[hit.actor] = {at:now}
+            }
             let fight = active.encounters[hit.victim]
             if (!fight) {
                 fight = {damage: {}, openedAt: now}

@@ -386,6 +386,9 @@ function mc8BooksTick(server, refresh, sample) {
 
 ServerEvents.tick(event => {
     let tick = event.server.getTickCount()
+    if (tick % 20 === 7) {
+        try { mc8ContractVisits(event.server) } catch (error) { mc8Report('Contratos',error) }
+    }
     if (tick % 10 === 0) {
         try {
             mc8RaceTick(event.server)

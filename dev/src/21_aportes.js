@@ -20,7 +20,16 @@ function mc8Progress(pub, uuid) {
             return route + ' ' + track.casts + '/20 (' + Object.keys(track.spells).length + '/3 distintos)'
         }).join(' · ') + ' · '
     }
-    if (pub.rule.id === 'CTR-52') {
+    if (pub.rule.signal === 'boss') return 'Daño efectivo mínimo 15 %, radio 64 · '
+    if (pub.rule.signal && pub.rule.kind !== 'obra') {
+        if (pub.rule.kind === 'consejo') return pub.rule.biome + ' · ' + Object.keys(pub.rule.goals).map(k =>
+            k + ' ' + ((pub.categories || {})[k] || 0) + '/4').join(', ') + ' · tus aportes ' + (p.units || 0) + '/5 · '
+        if (pub.rule.kind === 'global') return 'Global ' + (pub.total || 0) + '/' + pub.rule.goal + ' · tú ' + (p.units || 0) + '/' + pub.rule.cap + ' · '
+        return (pub.status === 'held' ? 'Empate en revisión · ' : '') + Object.keys(Object.assign({},pub.rule.partial || {},pub.rule.goals)).map(k =>
+            k + ' ' + ((p.counts || {})[k] || 0) + '/' + (pub.rule.goals[k] || pub.rule.partial[k])).join(', ') +
+            (pub.rule.villagers ? ' · aldeanos ' + Object.keys(p.seen || {}).length + '/' + pub.rule.villagers : '') + ' · '
+    }
+    if (pub.rule.kind === 'obra') {
         let work = pub.work || {stages: [], owner: ''}
         return 'Tu UUID ' + uuid + ' · postulaciones ' + Object.keys(pub.bids || {}).join(', ') +
             ' · responsable ' + (work.owner || 'pendiente') + ' · hitos ' + work.stages.length + '/4 · '

@@ -147,14 +147,18 @@ assert.equal(said.filter(m => /encontró el bioma/.test(m)).length, 3)
 
 // Cuatro llegadas en el mismo muestreo quedan retenidas sin premio.
 for (const p of online) p.biome = 'minecraft:desert'
+assert.match(command(admin,'bioma','cherry_grove 5'), /48 h/)
+now += 48 * 3600000
 const second = race(); wait()
 for (const p of online) p.biome = cherry
 wait()
 assert.match(command(ana, 'estado', second), /held.*0\/3.*empate en revisión: ana, beto, caro, dani.*sin premio/)
 // Vencimiento y cancelación.
+now += 48 * 3600000
 const third = race(); now += 300000; wait()
 assert.match(said.at(-1), /terminó por tiempo/)
 assert.match(command(ana, 'estado', third), /expired/)
+now += 48 * 3600000
 const fourth = race()
 assert.equal(command(ana, 'cancelar', fourth), 'denegado')
 assert.match(command(admin, 'cancelar', fourth), /cancelada/)
