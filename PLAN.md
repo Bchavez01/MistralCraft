@@ -40,7 +40,7 @@ Motor mínimo y P02 disponibles para ensayo. El paquete privado, comandos vigent
 
 **Decisiones abiertas**
 - Desempate cuando llegan más jugadores que plazas en la misma comprobación. El motor retiene el caso.
-- Puntos intermedios de CTR-01. Sin implementar. La separación de 48 h entre carreras sí, desde los contratos del colaborador.
+- Puntos intermedios de CTR-01 pendientes. El motor DEV bloquea otra carrera durante 48 h desde la última publicación, incluso entre plantillas diferentes (contratos del colaborador).
 - Biomas de Oh The Biomes We've Gone: el libro acepta solo las variantes vanilla de cada bioma.
 - Contenido de los capítulos 4 y 6 tras retirar Everbright y Everdawn.
 - Uso de los contratos REC del capítulo 4, creados para costear la licencia de Everbright.
@@ -58,3 +58,5 @@ Motor mínimo y P02 disponibles para ensayo. El paquete privado, comandos vigent
 - **Blue Skies.** Salen Everbright, su licencia de 50.000 CC, Everdawn y su apertura global.
 - **Weather2.** Salen la rama Cazatormentas, su élite Dominador de la Tempestad, CTR-62 y CTR-63. Quedaban 11 ramas, 176 desafíos, 13 élites y 60 contratos publicables. Con los cinco oficios: 16 ramas y 256 desafíos.
 - **Economía.** Ramas ordinarias: 3.320.000 CC y 3.534 PG, tras restar 280.000 CC y 318 PG. Con los oficios: 4.680.000 CC y 5.134 PG. Élites: 215.000 CC y 66 PG, tras restar 20.000 CC y 6 PG.
+
+Validar los 34 controladores DEV por familias en MistralCraft DEV. Priorizar los 26 contratos restantes según los bloqueos de su ficha. CTR-02, CTR-42, CTR-62 y CTR-63 se mantienen inactivos. La matriz alimenta el catálogo al compilar con dev/compilar.ps1.

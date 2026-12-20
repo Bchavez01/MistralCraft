@@ -49,9 +49,19 @@ function load() {
         leaf.fn({source: src, input})
         return actor.last
     }
-    return {command, events}
+    return {command, events, credit:vm.runInContext('mc8ContractCredit', context)}
 }
 let {command,events} = load()
+const initial = Array.from(values)
+assert.equal(command(alice,'contratos','probar'),'denegado')
+let summary = command(admin,'contratos','todos')
+assert.match(summary,/Disponible en DEV \(34\)/)
+assert.match(summary,/Pendiente \(26\)/)
+assert.match(summary,/Inactivo \(4\)/)
+let simulation = command(admin,'contratos','probar')
+assert.match(simulation,/aprobados \(34\)/,simulation)
+assert.match(simulation,/Fallos \(0\)/,simulation)
+assert.deepEqual(Array.from(values),initial,'El chequeo debe preservar el NBT del mundo')
 const pub = (code, verb='publicar') => command(admin,verb,code).match(/Publicada (\S+)/)[1]
 const join = (p,id) => assert.match(command(p,'activar',id),/registrada/)
 const status = (p,id) => command(p,'estado',id)
@@ -136,4 +146,38 @@ assert.match(status(bob,magicId),/4560 CC y 5 PG/)
 now+=86400000
 assert.match(status(alice,second),/expired.*sin liquidación/)
 assert.match(command(admin,'publicar','CTR-12'),/Límite/)
-console.log('OK · P03–P06: comandos, eventos, dos rutas, límites, reparto, permisos, recarga y recibos simulados.')
+// Cortes de tiempo, empates y repetición por publicación y capítulo.
+const credit = load().credit
+const arrive = (id,actor,n,tick) => {
+    for (let j=0;j<n;j++) credit(storage,now,actor,'kill',id,1,{victim:actor+'-'+tick+'-'+j,tick})
+}
+const race = pub('CTR-16')
+arrive('minecraft:creeper','alice',15,1)
+arrive('minecraft:creeper','bob',30,2)
+now += 3600000
+assert.match(status(alice,race),/2000 CC y 2 PG/)
+assert.match(status(bob,race),/8000 CC y 6 PG/)
+assert.match(command(admin,'publicar','CTR-20'),/48 h/)
+now += 48*3600000
+const tie = pub('CTR-16')
+arrive('minecraft:creeper','alice',30,3)
+arrive('minecraft:creeper','bob',30,3)
+now += 3600000
+assert.match(status(alice,tie),/held.*Empate.*sin premio/)
+assert.match(status(bob,tie),/held.*sin premio/)
+const photo = pub('CTR-53')
+for (const biome of ['cherry_grove','desert','snowy_taiga','jungle']) credit(storage,now,'alice','photo','minecraft:'+biome,1,{frame:'duplicada'})
+assert.match(status(alice,photo),/sin premio/)
+for (const biome of ['desert','snowy_taiga','jungle']) credit(storage,now,'alice','photo','minecraft:'+biome,1,{frame:biome})
+assert.match(status(alice,photo),/8000 CC y 5 PG/)
+const skeletons = pub('CTR-11')
+arrive('minecraft:skeleton','alice',24,4)
+arrive('minecraft:skeleton','alice',24,4)
+assert.match(status(alice,skeletons),/24\/25.*sin premio/)
+arrive('minecraft:skeleton','alice',1,5)
+assert.match(status(alice,skeletons),/4000 CC y 3 PG/)
+now += 2*3600000
+const repeat = pub('CTR-11')
+arrive('minecraft:skeleton','alice',25,6)
+assert.match(status(alice,repeat),/sin premio/)
+console.log('OK · P03–P06 y 64 fichas. Simulación de 34 controladores, empates, parciales, duplicados y repetición por capítulo.')

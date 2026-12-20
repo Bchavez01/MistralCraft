@@ -64,8 +64,8 @@ Ratificado conceptual · Prioritario histórico · C1; individual; Q · 6 h · F
 | Dependencias | Estructura natural de la variante |
 | Mecanismo propuesto | Validar entrada en límites naturales en el chunk ocupado. |
 | Controlador propuesto | Territorio |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-03. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-04 · El primer expedicionario
@@ -100,8 +100,8 @@ Ratificado conceptual · C2; primeros 3; Q* · 2 h · F4-D04 p. 3
 | Dependencias | Biomas de la publicación |
 | Mecanismo propuesto | Muestrear bioma local y conservar visitas distintas por UUID. |
 | Controlador propuesto | Territorio |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-05. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. |
 
 ## CTR-06 · El explorador del abismo
@@ -118,8 +118,8 @@ Ratificado conceptual · C3; individual; Q · 24 h · F4-D04 p. 3
 | Dependencias | Estructura natural de la variante |
 | Mecanismo propuesto | Validar entrada en límites naturales en el chunk ocupado. |
 | Controlador propuesto | Territorio |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-06. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-07 · La frontera desconocida
@@ -136,8 +136,8 @@ Ratificado conceptual · C1; individual; Q · 30 min · F4-D04 p. 3
 | Dependencias | Coordenadas anunciadas |
 | Mecanismo propuesto | Comparar cada eje con el margen oficial. |
 | Controlador propuesto | Territorio |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-07. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-08 · La expedición de los tres
@@ -172,8 +172,8 @@ Ratificado conceptual · C2; individual; Q · 6 h · F4-D04 p. 3
 | Dependencias | Acceso dimensional habilitado. Aether y Nether |
 | Mecanismo propuesto | Registrar transiciones ordenadas y acceso legítimo. |
 | Controlador propuesto | Viaje |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-09. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-10 · El desafío de los descubridores
@@ -190,8 +190,8 @@ Ratificado conceptual · Prioritario histórico · C1; global; Q* · 24 h · F4-
 | Dependencias | Biomas de la publicación |
 | Mecanismo propuesto | Muestrear bioma local y conservar visitas distintas por UUID. |
 | Controlador propuesto | Territorio |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-10. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-11 · La cacería de esqueletos
@@ -208,8 +208,8 @@ Ratificado conceptual · Prioritario histórico · C1; individual; Q · 2 h · F
 | Dependencias | Entidad de la variante y fuente de daño |
 | Mecanismo propuesto | Correlacionar daño y muerte con atacante, víctima y dimensión. |
 | Controlador propuesto | Combate |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-11. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-12 · El ejército de la noche
@@ -244,8 +244,8 @@ Ratificado conceptual · Prioritario histórico · C2; primeros 3; Q* · 2 h · 
 | Dependencias | Entidad de la variante y fuente de daño. Variante inaugural definida en F4-D04 |
 | Mecanismo propuesto | Correlacionar daño y muerte con atacante, víctima y dimensión. |
 | Controlador propuesto | Combate |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-13. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. |
 
 ## CTR-14 · La amenaza del Nether
@@ -262,8 +262,8 @@ Ratificado conceptual · C2; individual; Q · 2 h · F4-D04 p. 4
 | Dependencias | Entidad de la variante y fuente de daño |
 | Mecanismo propuesto | Correlacionar daño y muerte con atacante, víctima y dimensión. |
 | Controlador propuesto | Combate |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-14. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-15 · El terror de las cavernas
@@ -298,8 +298,8 @@ Ratificado conceptual · C1; un ganador; Q* · 60 min · F4-D04 p. 4
 | Dependencias | Entidad de la variante y fuente de daño |
 | Mecanismo propuesto | Correlacionar daño y muerte con atacante, víctima y dimensión. |
 | Controlador propuesto | Combate |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-16. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. |
 
 ## CTR-17 · Cacería de élite
@@ -316,8 +316,8 @@ Ratificado conceptual · C3; individual; Q · 24 h · F4-D04 p. 4
 | Dependencias | Entidad de la variante y fuente de daño |
 | Mecanismo propuesto | Correlacionar daño y muerte con atacante, víctima y dimensión. |
 | Controlador propuesto | Combate |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-17. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-18 · El exterminio global
@@ -334,8 +334,8 @@ Ratificado conceptual · Prioritario histórico · C2; global; Q* · 24 h · F4-
 | Dependencias | Entidad de la variante y fuente de daño |
 | Mecanismo propuesto | Correlacionar daño y muerte con atacante, víctima y dimensión. |
 | Controlador propuesto | Combate |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-18. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-19 · El cazador de Cataclysm
@@ -352,8 +352,8 @@ Ratificado conceptual · Prioritario histórico · C4; individual; Q · 48 h · 
 | Dependencias | Entidad de la variante y fuente de daño. Cataclysm |
 | Mecanismo propuesto | Correlacionar daño y muerte con atacante, víctima y dimensión. |
 | Controlador propuesto | Combate |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-19. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Validar cooperación y apoyo. |
 
 ## CTR-20 · Los tres guerreros
@@ -370,8 +370,8 @@ Ratificado conceptual · C2; primeros 3; Q* · 90 min · F4-D04 p. 4
 | Dependencias | Entidad de la variante y fuente de daño |
 | Mecanismo propuesto | Correlacionar daño y muerte con atacante, víctima y dimensión. |
 | Controlador propuesto | Combate |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-20. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. |
 
 ## CTR-21 · El aprendiz de ingeniero
@@ -442,8 +442,8 @@ Ratificado conceptual · Prioritario histórico · C2; primeros 3; F* · 2 h · 
 | Dependencias | Recetas y estación habilitadas. Create |
 | Mecanismo propuesto | Validar salida y unidades de receta atribuibles al jugador. |
 | Controlador propuesto | Fabricación |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-24. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. |
 
 ## CTR-25 · Fabricantes del reino
@@ -460,8 +460,8 @@ Ratificado conceptual · Prioritario histórico · C1; individual; F · 2 h · F
 | Dependencias | Recetas y estación habilitadas. Create |
 | Mecanismo propuesto | Validar salida y unidades de receta atribuibles al jugador. |
 | Controlador propuesto | Fabricación |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-25. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-26 · El almacén desbordado
@@ -478,8 +478,8 @@ Ratificado conceptual · Prioritario histórico · C1; global; F* · 24 h · F4-
 | Dependencias | Recetas y estación habilitadas. Create |
 | Mecanismo propuesto | Validar salida y unidades de receta atribuibles al jugador. |
 | Controlador propuesto | Fabricación |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-26. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-27 · La crisis energética
@@ -496,8 +496,8 @@ Ratificado conceptual · C2; individual; F · 6 h · F4-D04 p. 5
 | Dependencias | Recetas y estación habilitadas. Create |
 | Mecanismo propuesto | Validar salida y unidades de receta atribuibles al jugador. |
 | Controlador propuesto | Fabricación |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-27. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-28 · Los tres comerciantes
@@ -514,8 +514,8 @@ Ratificado conceptual · C3; primeros 3; F* · 2 h · F4-D04 p. 5
 | Dependencias | Recetas y estación habilitadas. Create |
 | Mecanismo propuesto | Validar salida y unidades de receta atribuibles al jugador. |
 | Controlador propuesto | Fabricación |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-28. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. |
 
 ## CTR-29 · Mineros de emergencia
@@ -586,8 +586,8 @@ Ratificado conceptual · C1; individual; V · 6 h · F4-D04 p. 6
 | Dependencias | Recetas y estación habilitadas. Farmer’s Delight |
 | Mecanismo propuesto | Validar salida y unidades de receta atribuibles al jugador. |
 | Controlador propuesto | Fabricación |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-32. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-33 · Suministros del arquitecto
@@ -604,8 +604,8 @@ Ratificado conceptual · Prioritario histórico · C1; individual; F · 2 h · F
 | Dependencias | Recetas y estación habilitadas |
 | Mecanismo propuesto | Validar salida y unidades de receta atribuibles al jugador. |
 | Controlador propuesto | Fabricación |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-33. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-34 · La cosecha de los tres
@@ -676,8 +676,8 @@ Ratificado conceptual · C2; individual; F · 24 h · F4-D04 p. 6
 | Dependencias | Recetas y estación habilitadas |
 | Mecanismo propuesto | Validar salida y unidades de receta atribuibles al jugador. |
 | Controlador propuesto | Fabricación |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-37. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-38 · Suministros para la ciudad
@@ -712,8 +712,8 @@ Ratificado conceptual · C2; primeros 3; F* · 2 h · F4-D04 p. 7
 | Dependencias | Recetas y estación habilitadas |
 | Mecanismo propuesto | Validar salida y unidades de receta atribuibles al jugador. |
 | Controlador propuesto | Fabricación |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-39. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. |
 
 ## CTR-40 · El festival gastronómico
@@ -910,8 +910,8 @@ Ratificado conceptual · Prioritario histórico · C4; global; V* · 72 h · F4-
 | Dependencias | Adaptadores de cada categoría. Create y componentes de la variante mágica |
 | Mecanismo propuesto | Agregar eventos validados por categoría y UUID. |
 | Controlador propuesto | Objetivo compuesto |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-50. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-51 · El museo del reino
@@ -928,8 +928,8 @@ Ratificado conceptual · C2; obra; M · 7 días · F4-D04 p. 8
 | Dependencias | Licitación, permisos e inspector |
 | Mecanismo propuesto | Actas de adjudicación, aceptación de hitos e inspección. |
 | Controlador propuesto | Obra |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-51. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-52 · La nueva municipalidad
@@ -964,8 +964,8 @@ Ratificado conceptual · C1; individual; V · 24 h · F4-D04 p. 9
 | Dependencias | Exposure. Validación de metadatos de Exposure |
 | Mecanismo propuesto | Verificar captura original, autor y condiciones en origen. |
 | Controlador propuesto | Fotografía |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-53. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-54 · La gran exposición
@@ -1036,8 +1036,8 @@ Ratificado conceptual · C2; obra; M · 4 días · F4-D04 p. 9
 | Dependencias | Licitación, permisos e inspector. SecurityCraft |
 | Mecanismo propuesto | Actas de adjudicación, aceptación de hitos e inspección. |
 | Controlador propuesto | Obra |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-57. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-58 · La apertura del portal
@@ -1072,8 +1072,8 @@ Ratificado conceptual · C2; individual; F · 2 h · F4-D04 p. 9
 | Dependencias | Recetas y estación habilitadas. SecurityCraft |
 | Mecanismo propuesto | Validar salida y unidades de receta atribuibles al jugador. |
 | Controlador propuesto | Fabricación |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-59. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-60 · Los vigilantes del reino
@@ -1108,8 +1108,8 @@ Ratificado conceptual · C3; individual; V · 12 h · F4-D04 p. 10
 | Dependencias | MCA |
 | Mecanismo propuesto | Registrar transacción concluida con UUID de ambos actores. |
 | Controlador propuesto | Comercio |
-| Implementación | Sin implementar |
-| Pruebas | Sin prueba del contrato |
+| Implementación | Controlador KubeJS instalado en DEV. Consulta con /mcdev contratos CTR-61. |
+| Pruebas | Recibo simulado verificado en memoria. Pendiente prueba del evento real en Minecraft. |
 | Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
 
 ## CTR-62 · Los instrumentos del clima
