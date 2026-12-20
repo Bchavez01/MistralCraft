@@ -99,3 +99,5 @@ Preparación: copiar el mundo, ejecutar `./dev/compilar.ps1`, instalar `mistral_
 - [ ] **L27, monedero y TAB.** Reiniciar y activar HER. Fabricar un yunque: `/mcdev saldo` muestra 3.360 CC y 3 PG. `/mcdev titulo HER` y TAB: `Nombre [HER-0] 3 PG`. Reiniciar y repetir: el saldo no cambia. Tras salir y volver a entrar, el TAB y el saldo se conservan.
 
 - [ ] **L28, fichas del casino.** Con saldo de un libro completo: `/mcdev fichas 15000` entrega 1 roja y 1 azul y descuenta 15.000; pedir más que el saldo se rechaza. En una ruleta, apostar fichas funciona y un lingote se rechaza. `/mcdev cobrar` cambia todas las fichas por CC, también las ganadas.
+
+- [ ] **L29, contratos y monedero.** `/mcdev contratos probar` termina con «Fallos (0)». `/mcdev publicar CTR-11` y derrotar 25 esqueletos: aviso `[Contrato] La cacería de esqueletos: +4000 CC y 3 PG`, `/mcdev saldo` sube eso y el TAB suma 3 PG. Seguir matando esqueletos no paga más. `/mcdev frontera aqui`, alejarse más de 16 bloques y volver: CTR-07 paga 3.000 CC y 2 PG. Una segunda carrera antes de 48 h se rechaza. Tras salir y volver a entrar, el saldo se conserva.

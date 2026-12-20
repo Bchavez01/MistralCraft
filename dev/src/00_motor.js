@@ -69,13 +69,17 @@ function mc8CreateMotor(template, key, prefix) {
         let publication = state.publications[state.active]
         let expired = publication && publication.endsAt !== null && now >= publication.endsAt
         if (expired) {
-            publication.status = 'expired'
+            if (publication.rule.kind === 'ranking') mc8SettleRanking(state,publication,publication.endsAt,null,true)
+            else publication.status = 'expired'
             publication.closedAt = publication.endsAt
             state.active = ''
             publication = null
         }
         let result = action(state, publication)
-        if (expired || result.changed) mc8Save(storage, key, JSON.stringify(state))
+        if (expired || result.changed) {
+            mc8PayContracts(storage, state)
+            mc8Save(storage, key, JSON.stringify(state))
+        }
         return result.message
     }
 
@@ -89,21 +93,38 @@ function mc8CreateMotor(template, key, prefix) {
             if (requested !== template) return reply('Plantilla no habilitada en DEV.')
             if (rule.chapter !== state.chapter) return reply('Capítulo no habilitado.')
             if (active) return reply('Ya está activa ' + active.id)
+            if (rule.kind === 'ranking' || template === 'CTR-01') {
+                for (let candidate in mc8Labs) {
+                    if (candidate !== 'CTR-01' && mc8Catalog[candidate].kind !== 'ranking') continue
+                    let history = candidate === template ? state : mc8Labs[candidate].read(storage)
+                    let latest = history.publications['DEV-' + candidate + '-' + history.sequence]
+                    if (latest && now - latest.startsAt < 48 * 3600000) return reply('Deben pasar 48 h entre carreras.')
+                }
+            }
             if (rule.limit && state.sequence >= rule.limit) return reply('Límite de publicaciones del capítulo.')
             if (rule.kind === 'obra' && Object.keys(state.publications).some(k => state.publications[k].work)) {
                 return reply('Obra adjudicada anteriormente. Revisar el trabajo restante.')
             }
-            if (variant) {
+            if (rule.signal === 'point') {
+                if (!variant || !variant.point) return reply('Publica el destino con /mcdev frontera aqui.')
+                rule.point = variant.point
+            } else if (rule.kind === 'consejo') {
+                if (!variant || !variant.biome) return reply('Publica el bioma con /mcdev consejo aqui.')
+                rule.biome = variant.biome
+            } else if (variant) {
                 rule.biome = variant.biome
                 rule.hours = variant.minutes / 60
             }
             let id = prefix + (++state.sequence)
             if (state.publications[id]) throw Error('Colisión de publicación.')
+            // wallet: sus recibos pagan al monedero (decisión del fundador del 18 de diciembre de 2026). MAG-I-04 es el
+            // ensayo del desafío del libro de Magia, que ya lo paga. Las publicaciones anteriores quedan simuladas.
+            let wallet = template !== 'MAG-I-04'
             state.publications[id] = {id: id, rule: rule, openedBy: actor, startsAt: now,
                 endsAt: rule.hours ? now + Math.round(rule.hours * 3600000) : null, status: 'active', participants: {},
-                encounters: {}, receipts: {}}
+                encounters: {}, receipts: {}, wallet: wallet}
             state.active = id
-            return reply('Publicada ' + id + ' · ' + template + ' · ensayo C' + chapter + ' simulado.', true)
+            return reply('Publicada ' + id + ' · ' + template + ' · ensayo C' + chapter + (wallet ? ' · paga al monedero.' : ' simulado.'), true)
         })
     }
 
@@ -125,8 +146,12 @@ function mc8CreateMotor(template, key, prefix) {
     function recordHit(storage, now, hit) {
         return transition(storage, now, function (state, active) {
             if (!active || active.id !== hit.publication || hit.target !== active.rule.target ||
-                !active.participants[hit.actor] || active.receipts[hit.actor] ||
+                (!active.rule.auto && !active.participants[hit.actor]) || active.receipts[hit.actor] ||
                 !(hit.amount > 0 && Number.isFinite(hit.amount))) return reply('')
+            if (active.rule.auto && !active.participants[hit.actor]) {
+                if (Object.keys(state.publications).some(k => !!state.publications[k].receipts[hit.actor])) return reply('')
+                active.participants[hit.actor] = {at:now}
+            }
             let fight = active.encounters[hit.victim]
             if (!fight) {
                 fight = {damage: {}, openedAt: now}
@@ -155,7 +180,7 @@ function mc8CreateMotor(template, key, prefix) {
                     pgSim: active.rule.pg, type: 'simulated', source: active.rule.id}
                 count++
             }
-            return reply('P02 · ' + active.id + ' · ' + count + ' acreditaciones simuladas.', true)
+            return reply('P02 · ' + active.id + ' · ' + count + (active.wallet ? ' acreditaciones al monedero.' : ' acreditaciones simuladas.'), true)
         })
     }
 
@@ -165,7 +190,7 @@ function mc8CreateMotor(template, key, prefix) {
             if (!pub || pub.id !== id) return reply('Publicación desconocida.')
             let receipt = pub.receipts[uuid]
             return reply(pub.id + ' · ' + pub.status + ' · ' + mc8Progress(pub, uuid) +
-                (receipt ? receipt.ccSim + ' CC y ' + receipt.pgSim + ' PG simulados' :
+                (receipt ? receipt.ccSim + ' CC y ' + receipt.pgSim + (pub.wallet ? ' PG en el monedero' : ' PG simulados') :
                 pub.rule.auto ? 'sin premio' : pub.participants[uuid] ? 'participante sin liquidación' : 'sin activar'))
         })
     }

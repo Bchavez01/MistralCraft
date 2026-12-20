@@ -26,6 +26,54 @@ function mc8Credit(storage, uuid, id, cc, pg) {
     return true
 }
 
+// Contratos (decisión del fundador del 18 de diciembre de 2026): sus recibos pagan al monedero. Un recibo de obra crece
+// con cada hito, así que se paga la diferencia. receipt.wallet guarda lo ya pagado en el contrato; wallet.paid, lo mismo en
+// el monedero, para que nunca se pague dos veces.
+let mc8ContractNews = []
+
+function mc8PayContracts(storage, state) {
+    for (let id in state.publications) {
+        let pub = state.publications[id]
+        if (!pub.wallet) continue
+        for (let uuid in pub.receipts) {
+            let receipt = pub.receipts[uuid]
+            let done = receipt.wallet || [0, 0]
+            if (done[0] === receipt.ccSim && done[1] === receipt.pgSim) continue
+            let wallet = mc8ReadWallet(storage, uuid)
+            let key = 'contrato ' + pub.id
+            let old = Array.isArray(wallet.paid[key]) ? wallet.paid[key] : [0, 0]
+            let cc = Math.max(0, receipt.ccSim - old[0]), pg = Math.max(0, receipt.pgSim - old[1])
+            if (cc || pg) {
+                wallet.paid[key] = [Math.max(old[0], receipt.ccSim), Math.max(old[1], receipt.pgSim)]
+                wallet.cc += cc
+                wallet.earned += cc
+                wallet.pg += pg
+                mc8Save(storage, mc8WalletKey(uuid), JSON.stringify(wallet))
+                if (mc8ContractNews.length < 200) mc8ContractNews.push({uuid: uuid, id: pub.id, rule: pub.rule.id, cc: cc, pg: pg})
+            }
+            receipt.wallet = [receipt.ccSim, receipt.pgSim]
+        }
+    }
+}
+
+// Aviso al ganador y nombre del TAB al día. Quien no está conectado lo ve en /mcdev saldo.
+ServerEvents.tick(event => {
+    if (!mc8ContractNews.length) return
+    let news = mc8ContractNews
+    mc8ContractNews = []
+    for (let paid of news) {
+        try {
+            let player = mc8OnlinePlayer(event.server, paid.uuid)
+            if (!player) continue
+            let card = typeof mc8Cards !== 'undefined' ? mc8Cards[paid.rule] : null
+            player.tell('§a[Contrato] §f' + (card ? card.name : paid.rule) + ': +' + paid.cc + ' CC y ' + paid.pg + ' PG en tu monedero')
+            player.refreshTabListName()
+        } catch (error) {
+            mc8Report('Contratos', 'Falló el aviso de pago: ' + error)
+        }
+    }
+})
+
 // 'MAG-3' es el último nivel cobrado de la maestría elegida; 'MAG-0' si todavía no hay ninguno.
 function mc8TabName(storage, uuid, name) {
     let wallet = mc8ReadWallet(storage, uuid)

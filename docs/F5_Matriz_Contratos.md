@@ -4,6 +4,16 @@ Fuente de diseño: F4-D04 v0.1, catálogo vigente, páginas 2–10. Las fichas c
 
 Reglas transversales de F4-D04 §1: activación previa, reloj, una finalización por UUID y publicación, plantilla individual una vez por capítulo, 48 h entre carreras, global de la misma plantilla hasta dos veces por capítulo. Primeros tres con máximo equivalente, parcial excluyente salvo autorización expresa. Aplicar condiciones especiales de entregas, aperturas y obras. Bloquear criterios pendientes y limitar la publicación al capítulo y plazo de la ficha.
 
+## Contratos dinámicos y monedero · 18 de diciembre de 2026
+
+El colaborador programó los contratos dinámicos sobre el motor DEV (`dev/src/28_contratos.js` y ajustes en el motor, el Wither, las obras, las bajas y el comercio). Las fichas de esta matriz se leen al compilar: cambiar aquí el premio, el capítulo o la duración cambia el script. La columna Bloqueos de 26 fichas se actualizó con los motivos concretos de su versión.
+
+- `/mcdev contratos todos` agrupa las 64 fichas por estado. `/mcdev contratos probar` ensaya cada ficha disponible en NBT efímero, sin tocar el mundo. `/mcdev contratos CTR-xx` muestra una.
+- `/mcdev publicar CTR-xx` publica una ficha disponible. CTR-07 se publica con `/mcdev frontera aqui` en el destino; CTR-50, con `/mcdev consejo aqui` en el bioma; CTR-01, con `/mcdev bioma`.
+- Quedan inactivos CTR-02, CTR-42, CTR-62 y CTR-63. Las fichas con un motivo propio en el código (`mc8Reasons`) tampoco se pueden publicar: `/mcdev contratos todos` las muestra como Pendiente.
+- **Pago al monedero.** Decisión del fundador del 18 de diciembre de 2026. Cada recibo de una publicación nueva suma sus CC y PG al monedero del jugador una sola vez. En las obras se paga cada hito al aceptarse, con el reparto firmado. El ganador conectado recibe el aviso `[Contrato]` y su TAB se actualiza; quien no está conectado lo ve en `/mcdev saldo`.
+- Siguen simulados los recibos de publicaciones anteriores a ese día y los del ensayo MAG-I-04, que ya paga el libro de Magia.
+
 ## CTR-01 · La carrera del bioma perdido
 
 Ratificado conceptual · Prioritario histórico · C1; primeros 3; Q* · 60 min · F4-D04 p. 2
@@ -74,7 +84,7 @@ Ratificado conceptual · Prioritario histórico · Primera apertura viable; un g
 | Controlador propuesto | Viaje |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. |
+| Bloqueos | Fijar dimensión de apertura y recorrido parcial. |
 
 ## CTR-05 · Tres caminos, un destino
 
@@ -146,7 +156,7 @@ Ratificado conceptual · C2; primeros 3; Q* · 2 h · F4-D04 p. 3
 | Controlador propuesto | Territorio |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. Definir puntos intermedios. |
+| Bloqueos | Falta definir el punto intermedio de Trail Ruins. |
 
 ## CTR-09 · De mundo en mundo
 
@@ -398,7 +408,7 @@ Ratificado conceptual · C2; individual; F · 24 h · F4-D04 p. 5
 | Controlador propuesto | Fabricación |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Demostrar control antirreciclaje. |
+| Bloqueos | Falta distinguir lingotes nuevos de bloques reciclados. |
 
 ## CTR-23 · La reserva de cobre
 
@@ -416,7 +426,7 @@ Ratificado conceptual · C2; individual; F · 24 h · F4-D04 p. 5
 | Controlador propuesto | Fabricación |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Demostrar control antirreciclaje. |
+| Bloqueos | Falta distinguir lingotes nuevos de bloques reciclados. |
 
 ## CTR-24 · El pedido imposible
 
@@ -524,7 +534,7 @@ Ratificado conceptual · Prioritario histórico · C1; individual; V · 6 h · F
 | Controlador propuesto | Extracción |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | La procedencia anterior al registro y las contraptions no están cubiertas. |
 
 ## CTR-30 · La carrera industrial
 
@@ -542,7 +552,7 @@ Ratificado conceptual · C4; primeros 3; V* · 6 h · F4-D04 p. 6
 | Controlador propuesto | Proceso |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. |
+| Bloqueos | Falta atribuir fabricación mecánica a un jugador. |
 
 ## CTR-31 · La gran cosecha
 
@@ -560,7 +570,7 @@ Ratificado conceptual · Prioritario histórico · C1; individual; Q · 6 h · F
 | Controlador propuesto | Adquisición |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | Falta acreditar adquisición posterior sin reutilizar existencias. |
 
 ## CTR-32 · El banquete del reino
 
@@ -614,7 +624,7 @@ Ratificado conceptual · C2; primeros 3; Q* · 2 h · F4-D04 p. 6
 | Controlador propuesto | Adquisición |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. |
+| Bloqueos | Falta impedir préstamos circulares y liquidar parciales. |
 
 ## CTR-35 · Reforestación de MistralCraft
 
@@ -632,7 +642,7 @@ Ratificado conceptual · C1; individual; Q · 12 h · F4-D04 p. 6
 | Controlador propuesto | Adquisición |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | Falta acreditar adquisición posterior de troncos y brotes. |
 
 ## CTR-36 · El granero comunitario
 
@@ -650,7 +660,7 @@ Ratificado conceptual · Prioritario histórico · C1; global; Q* · 24 h · F4-
 | Controlador propuesto | Entrega |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | Falta retirada recuperable de entregas y liquidación al vencer. |
 
 ## CTR-37 · El maestro de la decoración
 
@@ -686,7 +696,7 @@ Ratificado conceptual · Prioritario histórico · C1; global; Q* · 48 h · F4-
 | Controlador propuesto | Entrega |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | Falta documentar necesidad y retirar entregas con recuperación. |
 
 ## CTR-39 · La carrera de los constructores
 
@@ -722,7 +732,7 @@ Ratificado conceptual · C3; individual; V · 24 h · F4-D04 p. 7
 | Controlador propuesto | Proceso |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | Falta atribuir cada salida del Cooking Pot a su cocinero. |
 
 ## CTR-41 · El encargo del archimago
 
@@ -740,7 +750,7 @@ Ratificado conceptual · Prioritario histórico · C1; individual; F · 6 h · F
 | Controlador propuesto | Fabricación |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Verificar equivalencia de rutas. |
+| Bloqueos | Pendiente equivalencia entre rutas mágicas. |
 
 ## CTR-42 · Cazadores de reliquias
 
@@ -776,7 +786,7 @@ Ratificado conceptual · Prioritario histórico · C3; primeros 3; V* · 6 h · 
 | Controlador propuesto | Proceso |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. Verificar equivalencia de rutas. |
+| Bloqueos | Pendiente equivalencia, autoría y parcial de cada ruta. |
 
 ## CTR-44 · El ritual del reino
 
@@ -794,7 +804,7 @@ Ratificado conceptual · Prioritario histórico · C3; global; V* · 48 h · F4-
 | Controlador propuesto | Magia |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | Falta acreditar cada ritual ejecutado por su autor. |
 
 ## CTR-45 · El grimorio perdido
 
@@ -812,7 +822,7 @@ Ratificado conceptual · C1; individual; F · 6 h · F4-D04 p. 8
 | Controlador propuesto | Fabricación |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Verificar equivalencia de rutas. |
+| Bloqueos | Pendiente equivalencia entre rutas mágicas. |
 
 ## CTR-46 · El coleccionista misterioso
 
@@ -830,7 +840,7 @@ Ratificado conceptual · C3; individual; Q · 48 h · F4-D04 p. 8
 | Controlador propuesto | Adquisición |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | Faltan procedencia y disponibilidad de cada artefacto. |
 
 ## CTR-47 · El primer alquimista
 
@@ -848,7 +858,7 @@ Ratificado conceptual · C2; un ganador; V* · 60 min · F4-D04 p. 8
 | Controlador propuesto | Proceso |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. |
+| Bloqueos | Falta acreditar autor y lote de elaboración de pociones. |
 
 ## CTR-48 · La colección prohibida
 
@@ -866,7 +876,7 @@ Ratificado conceptual · C4; primeros 3; Q* · 48 h · F4-D04 p. 8
 | Controlador propuesto | Adquisición |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. |
+| Bloqueos | Falta validar procedencia y evitar reutilización de reliquias. |
 
 ## CTR-49 · El gran pacto arcano
 
@@ -884,7 +894,7 @@ Ratificado conceptual · C3; global; V* · 48 h · F4-D04 p. 8
 | Controlador propuesto | Objetivo compuesto |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | Falta atribuir los lotes de pociones del aporte compuesto. |
 
 ## CTR-50 · La misión del consejo
 
@@ -974,7 +984,7 @@ Ratificado conceptual · C2; individual; V · 48 h · F4-D04 p. 9
 | Controlador propuesto | Fotografía |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | Falta verificar sujeto y momento de seis capturas distintas. |
 
 ## CTR-55 · El torneo del pescador
 
@@ -992,7 +1002,7 @@ Ratificado conceptual · C1; primeros 3; V* · 90 min · F4-D04 p. 9
 | Controlador propuesto | Pesca |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. Resolver concurrencia y desempate. |
+| Bloqueos | Falta excluir pesca automática antes de clasificar capturas. |
 
 ## CTR-56 · La pesca comunitaria
 
@@ -1010,7 +1020,7 @@ Ratificado conceptual · C1; global; Q* · 24 h · F4-D04 p. 9
 | Controlador propuesto | Entrega |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | Falta retirada recuperable de peces y liquidación al vencer. |
 
 ## CTR-57 · La bóveda del reino
 
@@ -1046,7 +1056,7 @@ Ratificado conceptual · C1; apertura; V* · 48 h · F4-D04 p. 9
 | Controlador propuesto | Apertura |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | Falta conciliar entrega, asistencia e inauguración Aether. |
 
 ## CTR-59 · Alerta en el reino
 
@@ -1082,7 +1092,7 @@ Ratificado conceptual · C2; individual; V · 6 h · F4-D04 p. 9
 | Controlador propuesto | Instalación |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | Falta verificar vínculo y uso de las dos cámaras. |
 
 ## CTR-61 · El comerciante del pueblo
 
@@ -1154,5 +1164,5 @@ Ratificado conceptual · C5–9; individual; V · 72 h · F4-D04 p. 10
 | Controlador propuesto | Viaje |
 | Implementación | Sin implementar |
 | Pruebas | Sin prueba del contrato |
-| Bloqueos | Verificar el mecanismo y las condiciones de esta ficha. |
+| Bloqueos | Falta acreditar viaje tecnológico y regreso sin teletransporte. |
 

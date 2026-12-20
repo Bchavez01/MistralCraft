@@ -429,7 +429,12 @@ EntityEvents.death(event => {
             owned: mc8Once(() => typeof victim.getOwnerUUID === 'function' && !!victim.getOwnerUUID()),
             village: mc8Once(() => player && mc8FakeOf(actor, 'inVillage') !== undefined ? mc8FakeOf(actor, 'inVillage') : mc8InVillage(victim))}
         let server = victim.getServer()
-        if (player) mc8ShowCounters(actor, mc8BookKill(server.getPersistentData(), String(actor.getUuid()), kill))
+        if (player) {
+            kill.tick = server.getTickCount()
+            if (kill.monster) mc8ContractCredit(server.getPersistentData(),Date.now(),String(actor.getUuid()),'council','combate',1,kill)
+            mc8ContractCredit(server.getPersistentData(), Date.now(), String(actor.getUuid()), 'kill', kill.type, 1, kill)
+            mc8ShowCounters(actor, mc8BookKill(server.getPersistentData(), String(actor.getUuid()), kill))
+        }
         for (let helper in helpers || {}) {
             if (player && helper === String(actor.getUuid())) continue
             let counters = mc8BookKill(server.getPersistentData(), helper, Object.assign({}, kill, {helper: true}))

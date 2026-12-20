@@ -4,9 +4,12 @@ const path = require('node:path')
 const vm = require('node:vm')
 const assert = require('node:assert/strict')
 const source = readFileSync(path.join(__dirname, '..', 'kubejs/server_scripts/mistral_dev.js'), 'utf8')
-let raw = ''
+// Cada clave por separado: el motor y los monederos de los jugadores.
+const values = new Map(), motorKey = 'mistral_viii_dev_v1'
+const raw = () => values.get(motorKey) || ''
+const wallet = uuid => JSON.parse(values.get('mistral_viii_dev_monedero_' + uuid) || '{"cc":0,"pg":0}')
 let time = 100
-const store = {contains: () => raw !== '', getString: () => raw, putString: (_, value) => { raw = value }}
+const store = {contains: k => values.has(k), getString: k => values.get(k) || '', putString: (k, value) => values.set(k, value)}
 const actors = new Map()
 const level = {}
 const server = {
@@ -40,7 +43,7 @@ const a = player('a', 64), b = player('b', 1), c = player('c', 65)
 const distant = player('d', 1, {}), inactive = player('e', 0)
 assert.match(engine.publish(store, time, 'CTR-02', 'op'), /no habilitada/)
 assert.match(engine.publish(store, time, 'CTR-42', 'op'), /no habilitada/)
-assert.equal(raw, '')
+assert.equal(raw(), '')
 engine.publish(store, time, 'CTR-15', 'op')
 const id = engine.read(store).active
 assert.match(engine.publish(store, time, 'CTR-15', 'op'), /Ya está activa/)
@@ -72,9 +75,13 @@ assert.equal(publication().encounters.boss.damage.b, 40)
 assert.equal(publication().encounters.boss.damage.a, 45)
 assert.deepEqual(Object.keys(publication().receipts), ['a'])
 assert.match(engine.status(store, time, id, 'a'), /15000 CC y 10 PG/)
-const settled = raw
+const settled = raw()
 handlers.death(event(b, 100))
-assert.equal(raw, settled)
+assert.equal(raw(), settled)
+// El Wither paga al monedero una sola vez, aunque el evento de muerte se repita.
+assert.equal(wallet('a').cc, 15000)
+assert.equal(wallet('a').pg, 10)
+assert.equal(wallet('b').cc, 0)
 time += 86400000
 assert.match(engine.status(store, time, id, 'a'), /expired/)
 engine.publish(store, time, 'CTR-15', 'op')
@@ -92,9 +99,10 @@ const coop = engine.read(store).publications[next]
 assert.deepEqual(Object.keys(coop.receipts).sort(), ['b', 'e'])
 assert.equal(coop.receipts.b.ccSim, coop.receipts.e.ccSim)
 assert.equal(coop.receipts.b.pgSim, coop.receipts.e.pgSim)
+for (const uuid of ['a', 'b', 'e']) assert.deepEqual([wallet(uuid).cc, wallet(uuid).pg], [15000, 10])
 const state = engine.read(store)
 state.chapter = 2
 time += 86400000
-raw = JSON.stringify(state)
+values.set(motorKey, JSON.stringify(state))
 assert.match(engine.publish(store, time, 'CTR-15', 'op'), /Capítulo no habilitado/)
-console.log('OK · activación, vetos, daño, radio, atribución, expiración, reinicio y recibos simulados.')
+console.log('OK · activación, vetos, daño, radio, atribución, expiración, reinicio y pago único al monedero.')

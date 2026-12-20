@@ -11,8 +11,19 @@ function mc8WorkConflict(pub, uuid) {
 }
 
 function mc8WorkAction(storage, now, uuid, op, id, data) {
-    return mc8Labs['CTR-52'].transition(storage, now, (state, pub) => {
+    if (!/^DEV-CTR-(51|52|57)-\d+$/.test(id)) return 'Publicación de obra inactiva.'
+    return mc8ByPublication(id).transition(storage, now, (state, pub) => {
         if (!pub || pub.id !== id) return mc8Result('Publicación de obra inactiva.')
+        if (op === 'postular' || op === 'adjudicar') {
+            let owner = op === 'postular' ? uuid : data.solicitud
+            for (let template of ['CTR-51','CTR-52','CTR-57']) {
+                let other = mc8Labs[template].peek(storage)
+                if (other && other.id !== id && other.endsAt > now &&
+                    (other.work ? other.work.owner === owner : !!(other.bids || {})[owner])) {
+                    return mc8Result('El responsable ya tiene otra licitación principal.')
+                }
+            }
+        }
         let work = pub.work
         let bids = pub.bids || {}
         let note = typeof data.nota === 'string' ? data.nota.trim() : ''
@@ -84,6 +95,6 @@ function mc8WorkAction(storage, now, uuid, op, id, data) {
             pub.closedAt = now
             state.active = ''
         }
-        return mc8Result('Hito ' + stage + ' aceptado y liquidado en simulación.', true)
+        return mc8Result('Hito ' + stage + ' aceptado y liquidado' + (pub.wallet ? ' en el monedero.' : ' en simulación.'), true)
     })
 }

@@ -126,7 +126,11 @@ for (const bad of ['desert 0', 'desert 61', 'desert x', 'desert 5 5', 'a:b:c']) 
 assert.match(command(admin, 'publicar', 'CTR-01'), /mcdev bioma/)
 const cherry = 'minecraft:cherry_grove'
 ana.biome = cherry
-const race = () => command(admin, 'bioma', 'cherry_grove 5').match(/Publicada (\S+)/)[1]
+// F4-D04 §1: 48 h entre carreras.
+const race = () => {
+    now += 48 * 3600000
+    return command(admin, 'bioma', 'cherry_grove 5').match(/Publicada (\S+)/)[1]
+}
 const first = race()
 assert.match(command(beto, 'activar', first), /no requiere activación/)
 assert.match(command(admin, 'bioma', 'desert'), /Ya está activa/)
@@ -141,6 +145,7 @@ assert.match(command(ana, 'estado', first), /1\/3/)
 beto.spectator = false; wait()
 caro.biome = cherry; wait()
 assert.match(command(caro, 'estado', first), /completed.*3\/3.*6000 CC/)
+assert.match(command(admin, 'bioma', 'desert'), /48 h entre carreras/)
 dani.biome = cherry; wait()
 assert.match(command(dani, 'estado', first), /sin premio/)
 assert.equal(said.filter(m => /encontró el bioma/.test(m)).length, 3)

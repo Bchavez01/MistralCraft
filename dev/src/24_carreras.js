@@ -106,7 +106,7 @@ function mc8RaceTick(server) {
     let news = mc8RaceSample(storage, Date.now(), people)
     for (let winner of news.winners) {
         server.tell('§6[MistralCraft] §a' + winner.name + '§f encontró el bioma: ' +
-            pub.rule.cc + ' CC y ' + pub.rule.pg + ' PG simulados.')
+            pub.rule.cc + ' CC y ' + pub.rule.pg + (pub.wallet ? ' PG.' : ' PG simulados.'))
     }
     if (news.status === 'completed') server.tell('§6[MistralCraft] §fContrato cerrado: ya hay 3 ganadores.')
     if (news.status === 'expired') server.tell('§6[MistralCraft] §cEl contrato del bioma terminó por tiempo.')

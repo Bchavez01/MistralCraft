@@ -513,7 +513,7 @@ Decisión del fundador, 16 de diciembre de 2026. Código en `dev/src/27_monedero
 - El monedero empieza en 0: lo cobrado antes de instalarlo no se importa. Un libro pasado por `/mcdev verificar` es de prueba y no paga hasta reiniciarlo.
 - `/mcdev saldo` muestra el saldo propio. `/mcdev titulo <código>` elige la maestría que se ve en el TAB; `ninguno` la quita.
 - En el TAB: `Nombre [MAG-3] · PG`. El número es el último nivel cobrado, de 0 a 4.
-- Los contratos todavía no pagan al monedero. Falta la tienda.
+- Los contratos publicados desde el 18 de diciembre de 2026 también pagan al monedero (reglas en [F5_Matriz_Contratos](F5_Matriz_Contratos.md)). Falta la tienda.
 
 ## Fichas del casino
 

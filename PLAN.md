@@ -40,7 +40,7 @@ Motor mínimo y P02 disponibles para ensayo. El paquete privado, comandos vigent
 
 **Decisiones abiertas**
 - Desempate cuando llegan más jugadores que plazas en la misma comprobación. El motor retiene el caso.
-- Puntos intermedios de CTR-01 y separación de 48 h entre carreras. Sin implementar.
+- Puntos intermedios de CTR-01. Sin implementar. La separación de 48 h entre carreras sí, desde los contratos del colaborador.
 - Biomas de Oh The Biomes We've Gone: el libro acepta solo las variantes vanilla de cada bioma.
 - Contenido de los capítulos 4 y 6 tras retirar Everbright y Everdawn.
 - Uso de los contratos REC del capítulo 4, creados para costear la licencia de Everbright.
@@ -48,6 +48,10 @@ Motor mínimo y P02 disponibles para ensayo. El paquete privado, comandos vigent
 - Ratificar los reemplazos de Ice and Fire en Lucha: LCH-III-04 acepta un Kobolediator o un Aptrgangr y LCH-IV-02 pide a Ignis, los tres de Cataclysm. Falta el segundo fundador.
 - Interpretaciones de los libros por ratificar, en F5_Libros.
 - Capítulo de los cinco oficios: el documento v0.4 propone el 1, pero los libros no tienen control de capítulo y varios desafíos altos exigen el Nether u otras dimensiones.
+
+## Contratos dinámicos y monedero · 18 de diciembre de 2026
+
+**Decisión del fundador.** Integrar los contratos dinámicos del colaborador y pagar sus recibos al monedero, como los premios de maestría. Las fichas salen de la matriz al compilar. Detalle en [F5_Matriz_Contratos](docs/F5_Matriz_Contratos.md). Falta que el colaborador ratifique la integración y que se ensaye en Minecraft (L29).
 
 **Mods retirados · decisión del 14 de diciembre de 2026.** Comunicada en la sesión de desarrollo. Falta registrar la ratificación de ambos fundadores. Los PDF de F4 conservan el diseño anterior.
 
