@@ -141,6 +141,7 @@ function run(code) {
             for (const mob of mobs.splice(0)) died(who, mob, who.dim, bow ? 'minecraft:arrow' : 'minecraft:player', true, m[1].split(' ')[0], undefined, {weapon: bow && BOW})
             return
         }
+        if (/^(scoreboard|title|tellraw|execute as @a) /.test(text)) return
         throw Error('Comando no previsto: ' + text)
     }
     const FTBQuests = {getObject: (_, id) => ({getMaxProgress: () => totalsById.get(id) || 1}), getServerDataFromPlayer: p => ({

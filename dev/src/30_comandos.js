@@ -15,27 +15,29 @@ ServerEvents.commandRegistry(event => {
         }))
         root.then(node)
     }
-    register('publicar', 'plantilla', true, (store, now, id, actor) => {
+    register('publicar', 'plantilla', true, (store, now, id, actor, player) => {
         if (id === 'CTR-01') return 'Usa /mcdev bioma <bioma|aqui> [minutos]'
         if (!Object.prototype.hasOwnProperty.call(mc8Cards,id)) return 'Plantilla no habilitada en DEV.'
         if (mc8Reasons[id.substring(4)]) return 'Plantilla no habilitada en DEV. ' + mc8CardCheck(id)
         let motor = mc8Labs[id] || mc8Motor
-        return motor.publish(store, now, id, actor)
+        let result = motor.publish(store, now, id, actor)
+        mc8Announce(player.getServer(), result)
+        return result
     })
     register('frontera','destino',true,(store,now,value,uuid,player) => {
         if (value !== 'aqui') return 'Uso: /mcdev frontera aqui en el destino elegido.'
         let pos = player.blockPosition()
         let point = {x:Number(pos.getX()), y:Number(pos.getY()), z:Number(pos.getZ()), dimension:String(player.getLevel().getDimension())}
         let result = mc8Labs['CTR-07'].publish(store,now,'CTR-07',uuid,{point:point})
-        if (result.indexOf('Publicada') === 0) player.getServer().tell(result + ' · Destino: ' + point.dimension + ' ' +
-            point.x + ' ' + point.y + ' ' + point.z + ' · margen 16 bloques por eje.')
+        mc8Announce(player.getServer(), result, 'Llega a ' + point.dimension + ' ' + point.x + ' ' + point.y + ' ' + point.z +
+            ' (margen de 16 bloques por eje).')
         return result
     })
     register('consejo','bioma',true,(store,now,value,uuid,player) => {
         if (value !== 'aqui') return 'Uso: /mcdev consejo aqui en el bioma elegido.'
         let biome = mc8Biome(player)
         let result = mc8Labs['CTR-50'].publish(store,now,'CTR-50',uuid,{biome:biome})
-        if (result.indexOf('Publicada') === 0) player.getServer().tell(result + ' · Bioma del consejo: ' + biome)
+        mc8Announce(player.getServer(), result, mc8Cards['CTR-50'].goal + ' Bioma del consejo: ' + biome + '.')
         return result
     })
     register('contratos', 'ficha', true, mc8ContractCheck)

@@ -13,7 +13,7 @@ const store = {contains: k => values.has(k), getString: k => values.get(k) || ''
 const actors = new Map()
 const level = {}
 const server = {
-    getPersistentData: () => store, getTickCount: () => time, tell() {},
+    getPersistentData: () => store, getTickCount: () => time, tell() {}, runCommandSilent() {},
     getPlayerList: () => ({getPlayers: () => ({
         size: () => actors.size, get: i => [...actors.values()][i]
     })})

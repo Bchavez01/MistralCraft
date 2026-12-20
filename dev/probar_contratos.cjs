@@ -7,7 +7,8 @@ const source = fs.readFileSync(path.join(__dirname, '../kubejs/server_scripts/mi
 let now = 1000, tick = 0
 const values = new Map(), online = [], errors = []
 const storage = {contains: k => values.has(k), getString: k => values.get(k) || '', putString: (k, v) => values.set(k, v)}
-const server = {getPersistentData: () => storage, tell() {}, getTickCount: () => tick,
+const said = []
+const server = {getPersistentData: () => storage, tell() {}, getTickCount: () => tick, runCommandSilent: c => said.push(c),
     getPlayerList: () => ({getPlayers: () => ({size: () => online.length, get: i => online[i]})})}
 function player(name, op = false) {
     const p = {name, op, inbox: [], tab: 0}
@@ -55,6 +56,30 @@ assert.match(command(admin, 'publicar', 'CTR-29'), /no habilitada.*Pendiente/)
 
 // 2. Individual: CTR-11, 25 esqueletos. La misma víctima no cuenta dos veces y se paga una sola vez.
 assert.match(command(admin, 'publicar', 'CTR-11'), /Publicada DEV-CTR-11-1 .*paga al monedero/)
+// Anuncio: título, sonido y chat para todos; los automáticos no piden activación.
+assert(said.some(c => c === 'title @a subtitle {"text":"La cacería de esqueletos","color":"yellow"}'))
+assert(said.some(c => /^title @a title .*Nuevo contrato/.test(c)))
+assert(said.some(c => /^execute as @a at @s run playsound /.test(c)))
+assert.match(said.find(c => c.startsWith('tellraw @a ')), /Derrotar personalmente 25 esqueletos.*4.000 CC \/ 3 PG · Plazo: 2 h 00 min.*Participas automáticamente/)
+// Uno con activación ofrece el botón que ejecuta /mcdev activar.
+said.length = 0
+assert.match(command(admin, 'publicar', 'CTR-21'), /Publicada DEV-CTR-21-1/)
+assert.match(said.find(c => c.startsWith('tellraw @a ')), /"run_command","value":"\/mcdev activar DEV-CTR-21-1"/)
+// Marcador lateral: se crea una vez, ordena por vencimiento y solo reescribe la línea que cambia.
+const board = api('mc8BoardTick')
+said.length = 0
+board(server, now)
+assert.deepEqual(said.slice(0, 4), ['scoreboard objectives remove mc8_contratos',
+    'scoreboard objectives add mc8_contratos dummy {"text":"Contratos","color":"gold","bold":true}',
+    'scoreboard objectives modify mc8_contratos numberformat blank', 'scoreboard objectives setdisplay sidebar mc8_contratos'])
+assert.equal(said.filter(c => /^scoreboard players set mc8\.c[01] mc8_contratos 9[98]$/.test(c)).length, 2)
+assert(said.some(c => /^scoreboard players display name mc8\.c[01] mc8_contratos /.test(c) && c.endsWith(' ["",{"text":"La cacería de esqueletos","color":"yellow"},{"text":"  2 h 00 min","color":"white"}]')))
+said.length = 0
+board(server, now)
+assert.deepEqual(said, [])
+board(server, now + 61 * 60000)
+assert.equal(said.length, 2)
+assert(said.every(c => /display name mc8\.c[01] .*"  59:00"/.test(c)))
 for (let n = 0; n < 24; n++) kill('ana', 'minecraft:skeleton', 's' + n)
 kill('ana', 'minecraft:skeleton', 's0')
 assert.deepEqual(money('ana'), [0, 0])
@@ -134,5 +159,9 @@ const before = JSON.stringify([...values.entries()].filter(([k]) => k.includes('
 vm.runInContext(source, vm.createContext(Object.assign({}, context)))
 lab.transition(storage, now, () => ({message: '', changed: true}))
 assert.equal(JSON.stringify([...values.entries()].filter(([k]) => k.includes('monedero'))), before)
+// Vencidos todos, el marcador desaparece.
+said.length = 0
+board(server, now + 400 * 3600000)
+assert.deepEqual(said, ['scoreboard objectives remove mc8_contratos'])
 assert.deepEqual(errors, [])
-console.log('OK · contratos: ' + passed + ' fichas ensayadas; pago único al monedero en individual, global, carrera, parcial, obra y jefe.')
+console.log('OK · contratos: ' + passed + ' fichas ensayadas; pago único al monedero en individual, global, carrera, parcial, obra y jefe; anuncio y marcador.')

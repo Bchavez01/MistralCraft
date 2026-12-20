@@ -8,7 +8,7 @@ const source = fs.readFileSync(path.join(__dirname, '../kubejs/server_scripts/mi
 let now = 100
 const values = new Map()
 const storage = {contains: key => values.has(key), getString: key => values.get(key) || '', putString: (key,value) => values.set(key,value)}
-const server = {getPersistentData: () => storage, tell() {}}
+const server = {getPersistentData: () => storage, tell() {}, runCommandSilent() {}}
 const level = {isClientSide: () => false}
 function player(uuid, op = false) {
     return {uuid, op, getUuid: () => uuid, getServer: () => server, isPlayer: () => true, isFake: () => false,

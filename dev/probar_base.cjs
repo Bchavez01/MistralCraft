@@ -10,7 +10,7 @@ let now = 1000, tick = 0
 const values = new Map(), said = [], online = [], errors = [], logs = []
 const storage = {contains: k => values.has(k), getString: k => values.get(k) || '', putString: (k, v) => values.set(k, v)}
 const known = new Set(['minecraft:cherry_grove', 'minecraft:desert'])
-const server = {getPersistentData: () => storage, tell: m => said.push(m), getTickCount: () => tick,
+const server = {getPersistentData: () => storage, tell: m => said.push(m), runCommandSilent() {}, getTickCount: () => tick,
     getPlayerList: () => ({getPlayers: () => ({size: () => online.length, get: i => online[i]})}),
     registryAccess: () => ({registryOrThrow: () => ({'containsKey(net.minecraft.resources.ResourceLocation)': id => known.has(id)})})}
 const classes = {'net.minecraft.core.registries.Registries': {BIOME: 'biome', STRUCTURE: 'structure'},
@@ -272,6 +272,7 @@ Object.assign(eva.getLevel(), {registryAccess: () => ({registryOrThrow: () => re
         getPieces: () => ({get: () => ({getBoundingBox: () => ({getCenter: () => at(x * 16)})})})})})})
 Object.assign(eva, {x: 0, creative: false, isCreative: () => eva.creative, getX: () => eva.x, getY: () => 64, getZ: () => 0, blockPosition: () => at(eva.x)})
 server.runCommandSilent = text => {
+    if (/^(scoreboard|title|tellraw|execute as @a) /.test(text)) return
     const [, uuid, x] = text.match(/^execute in minecraft:overworld run tp (\S+) (\S+) \S+ \S+$/)
     assert.equal(uuid, 'id-eva')
     eva.x = Number(x)

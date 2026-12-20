@@ -84,10 +84,7 @@ function mc8PublishRace(storage, now, text, actor, player) {
     let server = player.getServer()
     if (!here && !mc8BiomeExists(server, biome)) return 'No existe el bioma ' + biome
     let message = mc8Labs['CTR-01'].publish(storage, now, 'CTR-01', actor, {biome: biome, minutes: minutes})
-    if (message.indexOf('Publicada') === 0) {
-        server.tell('§6[MistralCraft] §fNuevo contrato: encuentra §e' + biome + '§f. ' + minutes +
-            ' min, 3 ganadores. Participas automáticamente. Si ya estás dentro, sal y vuelve a entrar.')
-    }
+    mc8Announce(server, message, 'Encuentra el bioma ' + biome + '. Ganan los 3 primeros. Si ya estás dentro, sal y vuelve a entrar.')
     return message
 }
 
