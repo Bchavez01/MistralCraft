@@ -14,6 +14,7 @@
 !/dev/src/*.js
 !/dev/compilar.ps1
 !/dev/probar*.cjs
+!/dev/simular_marcador.cjs
 !/dev/generar_libros.cjs
 !/dev/generar_fichas.cjs
 !/config/
@@ -32,3 +33,7 @@
 !/kubejs/assets/kubejs/textures/
 !/kubejs/assets/kubejs/textures/item/
 !/kubejs/assets/kubejs/textures/item/ficha_*.png
+!/kubejs/assets/kubejs/font/
+!/kubejs/assets/kubejs/font/maestrias.json
+!/kubejs/assets/kubejs/textures/font/
+!/kubejs/assets/kubejs/textures/font/maestria_*.png

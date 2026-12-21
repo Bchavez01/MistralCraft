@@ -10,6 +10,12 @@
 let mc8Tour = null
 let mc8TourServer = null
 
+// Lo que provoca el verificador es de prueba: no suma a ningún contrato (fallo visto en el juego el 20 de diciembre de 2026,
+// cuando /mcdev verificar MAG sumó 60 bajas a CTR-18).
+function mc8InTour(uuid) {
+    return !!mc8Tour && mc8Tour.uuid === String(uuid)
+}
+
 function mc8TourSteps(code, book, route) {
     let steps = []
     for (let level of mc8Books[code].levels) {

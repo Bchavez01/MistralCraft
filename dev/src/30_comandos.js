@@ -43,7 +43,7 @@ ServerEvents.commandRegistry(event => {
     register('contratos', 'ficha', true, mc8ContractCheck)
     register('ensayo', 'objetivo', true, (store, now, id, actor) => mc8Labs['MAG-I-04'].publish(store, now, id, actor))
     register('bioma', 'bioma', true, mc8PublishRace, args.GREEDY_STRING)
-    register('cancelar', 'publicacion', true, mc8CancelRace)
+    register('cancelar', 'publicacion', true, mc8CancelContract)
     register('libro', 'rama', false, mc8OpenBook, args.GREEDY_STRING)
     register('verificar', 'rama', true, mc8StartTour, args.GREEDY_STRING)
     register('reiniciar', 'rama', true, mc8ResetBook)
@@ -51,9 +51,16 @@ ServerEvents.commandRegistry(event => {
     register('estado', 'publicacion', false, (store, now, id, actor) => mc8ByPublication(id).status(store, now, id, actor))
     register('titulo', 'rama', false, mc8ChooseTitle)
     register('fichas', 'cc', false, mc8BuyChips, args.GREEDY_STRING)
+    register('dar', 'ajuste', true, mc8GiveMoney, args.GREEDY_STRING)
     root.then(commands.literal('cobrar').executes(ctx => {
         let player = ctx.source.getPlayerOrException()
         player.tell('[Mistral DEV] ' + mc8CashChips(player.getServer().getPersistentData(), Date.now(), String(player.getUuid()), player))
+        return 1
+    }))
+    root.then(commands.literal('guia').executes(ctx => {
+        let player = ctx.source.getPlayerOrException()
+        mc8GiveGuide(player.getServer(), player)
+        player.tell('[Mistral DEV] Te dimos otra copia de la guía.')
         return 1
     }))
     root.then(commands.literal('saldo').executes(ctx => {

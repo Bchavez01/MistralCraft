@@ -74,18 +74,65 @@ ServerEvents.tick(event => {
     }
 })
 
-// 'MAG-3' es el último nivel cobrado de la maestría elegida; 'MAG-0' si todavía no hay ninguno.
+// Ajuste de administrador (pedido del fundador el 20 de diciembre de 2026): /mcdev dar <jugador> <CC> [PG], solo OP y con
+// el jugador conectado. Con negativos descuenta, sin dejar saldo negativo. Queda en wallet.log y en el registro del servidor.
+function mc8GiveMoney(storage, now, text, actor, player) {
+    let parts = text.trim().split(/\s+/)
+    let cc = Number(parts[1]), pg = Number(parts[2] || 0)
+    if (parts.length < 2 || parts.length > 3 || !Number.isSafeInteger(cc) || !Number.isSafeInteger(pg) || (!cc && !pg)) {
+        return 'Uso: /mcdev dar <jugador> <CC> [PG]. Con números negativos descuenta.'
+    }
+    let target = player.getServer().getPlayerList().getPlayerByName(parts[0])
+    if (!target) return 'No está conectado: ' + parts[0]
+    let uuid = String(target.getUuid())
+    let name = String(target.getGameProfile().getName())
+    let wallet = mc8ReadWallet(storage, uuid)
+    if (wallet.cc + cc < 0 || wallet.pg + pg < 0) return name + ' no tiene tanto: ' + wallet.cc + ' CC y ' + wallet.pg + ' PG'
+    wallet.cc += cc
+    wallet.pg += pg
+    if (cc > 0) wallet.earned += cc
+    wallet.log.push({at: now, kind: 'admin', by: actor, cc: cc, pg: pg})
+    mc8Save(storage, mc8WalletKey(uuid), JSON.stringify(wallet))
+    let change = (cc >= 0 ? '+' : '') + cc + ' CC y ' + (pg >= 0 ? '+' : '') + pg + ' PG'
+    console.info('[Mistral Monedero] ' + String(player.getGameProfile().getName()) + ' ajustó a ' + name + ': ' + change)
+    target.refreshTabListName()
+    if (uuid !== actor) target.tell('§a[Monedero] §fUn administrador ajustó tu saldo: ' + change)
+    return name + ': ' + change + '. Saldo: ' + wallet.cc + ' CC · ' + wallet.pg + ' PG'
+}
+
+// Iconos del TAB: cada carácter es un dibujo de la fuente kubejs:maestrias, que está en
+// kubejs/assets/kubejs/font/maestrias.json y debe estar también en cada cliente. Sin ella se ve un recuadro.
+// Son los iconos de los capítulos de FTB Quests. Los planos se leen de la textura del objeto; los nueve que el juego
+// dibuja en 3D (ladrillos, engranaje, libro de novicio, escoba, teclado, informe del cazador, cabeza de dragón, yunque y
+// olla) son recortes de 16×16 de una captura del inventario, en kubejs/assets/kubejs/textures/font/.
+// MAG y NOC muestran el icono de la ruta elegida.
+let mc8TabIcons = {EXP: '', LCH: '', CON: '', ING: '', MAG: {A: '', B: ''},
+    BRU: '', REL: '', SEG: '', NOC: {A: '', B: ''}, DIM: '', VID: '',
+    CAZ: '', MIN: '', AGR: '', GAS: '', HER: ''}
+
+function mc8TabIcon(code, route) {
+    let icon = mc8TabIcons[code]
+    if (icon && typeof icon === 'object') icon = icon[route] || icon.A
+    return icon || ''
+}
+
+// Componente JSON del nombre en el TAB: 'Ana [icono 3] 318 PG'. El número es el último nivel cobrado de la maestría
+// elegida; 0 si todavía no hay ninguno. Sin icono para el código, muestra el código.
 function mc8TabName(storage, uuid, name) {
     let wallet = mc8ReadWallet(storage, uuid)
-    let title = ''
+    let parts = ['', {text: name}]
     if (wallet.show && mc8Books[wallet.show]) {
         let book = mc8ReadBooks(storage, uuid).books[wallet.show]
         if (book) {
             let done = mc8Books[wallet.show].levels.filter(level => book.receipts[wallet.show + '-' + level.name + '-bono'])
-            title = ' §6[' + wallet.show + '-' + done.length + ']'
+            let icon = mc8TabIcon(wallet.show, book.route)
+            parts.push({text: ' [', color: 'gold'})
+            parts.push(icon ? {text: icon, font: 'kubejs:maestrias', color: 'white'} : {text: wallet.show + '-', color: 'gold'})
+            parts.push({text: (icon ? ' ' : '') + done.length + ']', color: 'gold'})
         }
     }
-    return name + title + ' §b' + wallet.pg + ' PG'
+    parts.push({text: ' ' + wallet.pg + ' PG', color: 'aqua'})
+    return JSON.stringify(parts)
 }
 
 function mc8Balance(storage, uuid) {
@@ -203,8 +250,10 @@ function mc8ChooseTitle(storage, now, text, uuid, player) {
 NativeEvents.onEvent(Java.loadClass('net.neoforged.neoforge.event.entity.player.PlayerEvent$TabListNameFormat'), event => {
     let player = event.getEntity()
     try {
-        event.setDisplayName(Java.loadClass('net.minecraft.network.chat.Component').literal(mc8TabName(
-            player.getServer().getPersistentData(), String(player.getUuid()), String(player.getGameProfile().getName()))))
+        let server = player.getServer()
+        // fromJsonLenient: fromJson también acepta JsonElement y KubeJS elegiría esa versión (ver 29_anuncios).
+        event.setDisplayName(Java.loadClass('net.minecraft.network.chat.Component$Serializer').fromJsonLenient(mc8TabName(
+            server.getPersistentData(), String(player.getUuid()), String(player.getGameProfile().getName())), server.registryAccess()))
     } catch (error) {
         mc8Report('Libros', 'Falló el nombre en el TAB: ' + error)
     }

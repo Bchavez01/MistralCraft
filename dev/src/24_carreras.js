@@ -50,14 +50,21 @@ function mc8RaceSample(storage, now, people) {
     })
 }
 
-function mc8CancelRace(storage, now, id) {
-    return mc8Labs['CTR-01'].transition(storage, now, (state, pub) => {
-        if (!pub || pub.id !== id) return mc8Result('Carrera inactiva.')
+// /mcdev cancelar <publicación>, para cualquier contrato (antes solo la carrera; ampliado el 20 de diciembre de 2026). Lo
+// ya cobrado se conserva y lo pendiente no se paga. La publicación sigue contando para el límite del capítulo y para las
+// 48 h entre carreras.
+function mc8CancelContract(storage, now, id, actor, player) {
+    let name = ''
+    let result = mc8ByPublication(id).transition(storage, now, (state, pub) => {
+        if (!pub || pub.id !== id) return mc8Result('Publicación inactiva: ' + id + '. Mira su ID en el anuncio o con /mcdev estado.')
         pub.status = 'cancelled'
         pub.closedAt = now
         state.active = ''
-        return mc8Result('Carrera cancelada: ' + id, true)
+        name = mc8ContractTitle(pub)
+        return mc8Result('Contrato cancelado: ' + id + ' · ' + name, true)
     })
+    if (name) player.getServer().tell('§6[Contrato] §c' + name + ' fue cancelado.')
+    return result
 }
 
 function mc8BiomeExists(server, biome) {
@@ -96,7 +103,7 @@ function mc8RaceTick(server) {
     let players = server.getPlayerList().getPlayers()
     for (let index = 0; index < players.size(); index++) {
         let player = players.get(index)
-        if (player.isSpectator()) continue
+        if (player.isSpectator() || mc8InTour(player.getUuid())) continue
         people.push({uuid: String(player.getUuid()), name: String(player.getGameProfile().getName()),
             inside: mc8Biome(player) === pub.rule.biome})
     }

@@ -38,6 +38,7 @@ function mc8Progress(pub, uuid) {
 }
 
 function mc8CountKill(storage, now, uuid, victim) {
+    if (mc8InTour(uuid)) return ''
     return mc8Labs['CTR-12'].transition(storage, now, (state, pub) => {
         if (!pub || !pub.participants[uuid]) return mc8Result()
         let p = pub.participants[uuid]
@@ -61,6 +62,7 @@ function mc8CountKill(storage, now, uuid, victim) {
 }
 
 function mc8CountCraft(storage, now, uuid, count) {
+    if (mc8InTour(uuid)) return ''
     return mc8Labs['CTR-21'].transition(storage, now, (state, pub) => {
         if (!pub || !pub.participants[uuid] || pub.receipts[uuid] ||
             !Number.isSafeInteger(count) || count < 1) return mc8Result()

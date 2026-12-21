@@ -1,0 +1,22 @@
+{
+  "providers": [
+    {"type": "bitmap", "file": "minecraft:item/compass_00.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "minecraft:item/iron_sword.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "kubejs:font/maestria_con.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "kubejs:font/maestria_ing.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "kubejs:font/maestria_mag_a.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "irons_spellbooks:item/iron_spell_book.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "kubejs:font/maestria_bru.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "minecraft:item/spyglass.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "kubejs:font/maestria_seg.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "vampirism:item/vampire_fang.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "kubejs:font/maestria_noc_b.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "kubejs:font/maestria_dim.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "minecraft:item/emerald.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "minecraft:item/crossbow_standby.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "minecraft:item/diamond_pickaxe.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "minecraft:item/wheat.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "kubejs:font/maestria_gas.png", "height": 8, "ascent": 7, "chars": [""]},
+    {"type": "bitmap", "file": "kubejs:font/maestria_her.png", "height": 8, "ascent": 7, "chars": [""]}
+  ]
+}

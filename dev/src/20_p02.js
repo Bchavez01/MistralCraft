@@ -20,7 +20,7 @@ function mc8BindBoss(target,motor) {
         delete mc8Samples[victim]
         if (!sample || sample.tick !== event.getServer().getTickCount()) return
         let actor = event.getSource().getPlayer()
-        if (!actor || actor.isFake() || String(actor.getUuid()) !== sample.actor) return
+        if (!actor || actor.isFake() || String(actor.getUuid()) !== sample.actor || mc8InTour(sample.actor)) return
         let effective = Math.min(event.getDamage(), sample.hp - Math.max(0, boss.getHealth()))
         motor.recordHit(event.getServer().getPersistentData(), Date.now(), {
             publication: sample.publication, victim: victim, actor: sample.actor,

@@ -5,6 +5,7 @@ const vm = require('node:vm')
 const fs = require('node:fs')
 const path = require('node:path')
 const {randomUUID} = require('node:crypto')
+const marcador = require('./simular_marcador.cjs')
 const source = fs.readFileSync(path.join(__dirname, '../kubejs/server_scripts/mistral_dev.js'), 'utf8')
 let now = 1000, tick = 0
 const values = new Map(), said = [], online = [], errors = [], logs = []
@@ -17,7 +18,7 @@ const classes = {'net.minecraft.core.registries.Registries': {BIOME: 'biome', ST
     'net.minecraft.resources.ResourceLocation': {parse: x => x},
     'net.minecraft.tags.TagKey': {create: (registry, id) => { assert.equal(registry, 'structure'); return '#' + id }}}
 function player(name, op = false) {
-    const p = {name, op, biome: 'minecraft:desert', spot: null, spectator: false, inbox: []}
+    const p = {name, op, biome: 'minecraft:desert', spot: null, spectator: false, inbox: [], connection: {send() {}}}
     const level = {isClientSide: () => false, // KubeJS expone dimension como propiedad, no como método.
         dimension: 'minecraft:overworld', getDimension: () => 'minecraft:overworld',
         registryAccess: () => ({registryOrThrow: () => ({'get(net.minecraft.resources.ResourceLocation)': id => id})}),
@@ -55,7 +56,7 @@ function load() {
     const arg = {create() {}, getResult: (ctx, key) => ctx.input[key]}
     const context = vm.createContext({Date: {now: () => now}, console: {error: e => errors.push(e), info: e => logs.push(e)},
         EntityEvents: {beforeHurt() {}, afterHurt() {}, death() {}}, ItemEvents: {crafted() {}, entityInteracted() {}}, NativeEvents: {onEvent() {}},
-        Java: {loadClass: n => classes[n] || n}, FTBQuests,
+        Java: {loadClass: n => classes[n] || marcador.classes[n] || n}, FTBQuests,
         FTBQuestsEvents: {completed: (id, f) => { onBook[id] = f }, customTask() {}}, BlockEvents: {placed() {}, rightClicked() {}, leftClicked() {}, broken() {}},
         ServerEvents: {tick: f => ticks.push(f), commandRegistry: f => f({commands: {literal: node, argument: node},
             arguments: {STRING: arg, GREEDY_STRING: arg}, register: t => { root = t }})}})
@@ -166,7 +167,7 @@ assert.match(command(ana, 'estado', third), /expired/)
 now += 48 * 3600000
 const fourth = race()
 assert.equal(command(ana, 'cancelar', fourth), 'denegado')
-assert.match(command(admin, 'cancelar', fourth), /cancelada/)
+assert.match(command(admin, 'cancelar', fourth), /Contrato cancelado/)
 
 // 4. Libro de Exploración: solo cuenta tras activarlo y cada jugador lleva el suyo.
 const go = (p, biome) => { p.biome = 'minecraft:' + biome; wait() }
@@ -272,7 +273,7 @@ Object.assign(eva.getLevel(), {registryAccess: () => ({registryOrThrow: () => re
         getPieces: () => ({get: () => ({getBoundingBox: () => ({getCenter: () => at(x * 16)})})})})})})
 Object.assign(eva, {x: 0, creative: false, isCreative: () => eva.creative, getX: () => eva.x, getY: () => 64, getZ: () => 0, blockPosition: () => at(eva.x)})
 server.runCommandSilent = text => {
-    if (/^(scoreboard|title|tellraw|execute as @a) /.test(text)) return
+    if (marcador.ignored(text)) return
     const [, uuid, x] = text.match(/^execute in minecraft:overworld run tp (\S+) (\S+) \S+ \S+$/)
     assert.equal(uuid, 'id-eva')
     eva.x = Number(x)

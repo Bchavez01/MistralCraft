@@ -4,6 +4,7 @@ const assert = require('node:assert/strict')
 const vm = require('node:vm')
 const fs = require('node:fs')
 const path = require('node:path')
+const marcador = require('./simular_marcador.cjs')
 const root = path.join(__dirname, '..')
 const source = fs.readFileSync(path.join(root, 'kubejs/server_scripts/mistral_dev.js'), 'utf8')
 const snbt = file => fs.readFileSync(path.join(root, 'config/ftbquests/quests', file), 'utf8')
@@ -15,6 +16,14 @@ const files = {EXP: 'exploracion', LCH: 'lucha', CON: 'construccion', ING: 'inge
     SEG: 'seguridad', NOC: 'noche_vampiro', DIM: 'jefes', VID: 'vida', CAZ: 'caza', MIN: 'mineria', AGR: 'agricultura', GAS: 'gastronomia', HER: 'herreria'}
 // Capítulo de la ruta B en los libros de ruta única.
 const filesB = {MAG: 'magia_iron', NOC: 'noche_cazador'}
+// Caracteres de la fuente de iconos del TAB, que también se instala en los clientes.
+const fontProviders = JSON.parse(fs.readFileSync(path.join(root, 'kubejs/assets/kubejs/font/maestrias.json'), 'utf8')).providers
+const fontChars = new Set(fontProviders.flatMap(p => p.chars))
+// Las imágenes propias de la fuente (recortes de los iconos 3D) deben existir y medir 16×16.
+for (const p of fontProviders.filter(p => p.file.startsWith('kubejs:'))) {
+    const png = fs.readFileSync(path.join(root, 'kubejs/assets/kubejs/textures', p.file.slice('kubejs:'.length)))
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [16, 16], p.file)
+}
 
 // Objetos de muestra. El cotejo con los mods reales se hace aparte sobre sus archivos.
 const colors = ['red', 'blue', 'white', 'cyan', 'lime', 'pink', 'black']
@@ -89,10 +98,10 @@ function run(code) {
     // Como en Minecraft 1.21, un comando lanzado desde otro comando espera a que este termine.
     let queued = null
     let api, commands, ticks, handlers, completed, totalsById
-    const server = {getPersistentData: () => storage, tell: m => said.push(m), getTickCount: () => tick,
+    const server = {registryAccess: () => null, getPersistentData: () => storage, tell: m => said.push(m), getTickCount: () => tick,
         getPlayerList: () => ({getPlayers: () => ({size: () => online.length, get: i => online[i]})}), runCommandSilent: text => queued ? queued.push(text) : execute(text)}
     function player(name) {
-        const p = {name, uuid: 'id-' + name, dim: 'minecraft:overworld', biome: 'minecraft:badlands', spot: null, inbox: [], crafted: {}, bag: {}, done: new Set(), creative: true, task: new Map()}
+        const p = {connection: {send() {}}, name, uuid: 'id-' + name, dim: 'minecraft:overworld', biome: 'minecraft:badlands', spot: null, inbox: [], crafted: {}, bag: {}, done: new Set(), creative: true, task: new Map()}
         const level = {isClientSide: () => false, getDimension: () => p.dim, dimension: p.dim, hasChunk: () => true,
             getBlock: (x, y, z) => blockOf(level, x, y, z), getServer: () => server,
             registryAccess: () => ({registryOrThrow: () => registry}),
@@ -141,7 +150,7 @@ function run(code) {
             for (const mob of mobs.splice(0)) died(who, mob, who.dim, bow ? 'minecraft:arrow' : 'minecraft:player', true, m[1].split(' ')[0], undefined, {weapon: bow && BOW})
             return
         }
-        if (/^(scoreboard|title|tellraw|execute as @a) /.test(text)) return
+        if (marcador.ignored(text)) return
         throw Error('Comando no previsto: ' + text)
     }
     const FTBQuests = {getObject: (_, id) => ({getMaxProgress: () => totalsById.get(id) || 1}), getServerDataFromPlayer: p => ({
@@ -156,7 +165,7 @@ function run(code) {
         const context = vm.createContext({Date: {now: () => now}, console: {error: e => errors.push(e), info: e => logs.push(e)},
             EntityEvents: {beforeHurt() {}, afterHurt: (type, f) => { if (f) hurt[type] = f }, death: (a, b) => { if (!b) handlers.death = a }},
             BlockEvents: Object.fromEntries(['placed', 'rightClicked', 'broken'].map(n => [n, f => { handlers[n] = f }])),
-            ItemEvents: {crafted() {}, entityInteracted: f => { handlers.interacted = f }}, NativeEvents: {onEvent: (...a) => { const f = a.pop(), type = a.pop(); native[type] = f; if (/LeftClickBlock$/.test(type)) { assert.equal(a[0], 'highest'); handlers.hit = f } if (/EntityInteractSpecific$/.test(type)) handlers.villager = f }}, Java: {loadClass: n => classes[n] || n}, FTBQuests,
+            ItemEvents: {crafted() {}, entityInteracted: f => { handlers.interacted = f }}, NativeEvents: {onEvent: (...a) => { const f = a.pop(), type = a.pop(); native[type] = f; if (/LeftClickBlock$/.test(type)) { assert.equal(a[0], 'highest'); handlers.hit = f } if (/EntityInteractSpecific$/.test(type)) handlers.villager = f }}, Java: {loadClass: n => classes[n] || marcador.classes[n] || n}, FTBQuests,
             Item: {of: (id, count = 1) => ({getId: () => id, getCount: () => count, isEmpty: () => count <= 0, shrink(n) { count -= n },
                 onCraftedBy: (_, p, n) => { p.crafted[id] = (p.crafted[id] || 0) + n }})},
             FTBQuestsEvents: {completed: (id, f) => { completed[id] = f }, customTask: (id, f) => f({setMaxProgress: n => { if ([...ids].some(i => i.slice(0, 6) === id.slice(0, 6))) assert(ids.has(id), 'total de una tarea inexistente ' + id); totalsById.set(id, n) }})},
@@ -384,9 +393,14 @@ function run(code) {
     assert.deepEqual([wallet(ana).cc, wallet(ana).pg], totals[code])
     for (const id of Object.keys(wallet(ana).paid)) assert.equal(api('mc8Credit')(storage, ana.uuid, id, 5, 5), false, 'pagó dos veces ' + id)
     assert.match(command(ana, 'titulo', 'ninguno'), /ya no muestra/)
-    assert.equal(api('mc8TabName')(storage, ana.uuid, 'ana'), 'ana §b' + totals[code][1] + ' PG')
+    const tab = () => JSON.parse(api('mc8TabName')(storage, ana.uuid, 'ana'))
+    const pgText = {text: ' ' + totals[code][1] + ' PG', color: 'aqua'}
+    assert.deepEqual(tab(), ['', {text: 'ana'}, pgText])
     assert.match(command(ana, 'titulo', code.toLowerCase()), /se muestra/)
-    assert.equal(api('mc8TabName')(storage, ana.uuid, 'ana'), 'ana §6[' + code + '-4] §b' + totals[code][1] + ' PG')
+    const icon = api('mc8TabIcon')(code, api('mc8ReadBooks')(storage, ana.uuid).books[code].route)
+    assert(fontChars.has(icon), 'falta el icono de ' + code + ' en la fuente')
+    assert.deepEqual(tab(), ['', {text: 'ana'}, {text: ' [', color: 'gold'}, {text: icon, font: 'kubejs:maestrias', color: 'white'},
+        {text: ' 4]', color: 'gold'}, pgText])
     assert.match(command(beto, 'titulo', code), /que tengas activa/)
     assert(ana.tabs > 0)
     // Casino: cupo, colores, inventario lleno y cobro limitado a lo que el jugador puso.

@@ -124,7 +124,7 @@ function mc8SettleRanking(state,pub,now,tick,expiry) {
 }
 
 function mc8ContractCredit(storage, now, uuid, signal, item, count, evidence) {
-    if (!Number.isSafeInteger(count) || count <= 0) return
+    if (!Number.isSafeInteger(count) || count <= 0 || mc8InTour(uuid)) return
     for (let id of mc8Groups[signal] || []) {
         let motor = mc8Labs[id]
         let current = motor.peek(storage)
