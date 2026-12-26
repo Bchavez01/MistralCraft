@@ -52,6 +52,10 @@ ServerEvents.commandRegistry(event => {
     register('titulo', 'rama', false, mc8ChooseTitle)
     register('fichas', 'cc', false, mc8BuyChips, args.GREEDY_STRING)
     register('dar', 'ajuste', true, mc8GiveMoney, args.GREEDY_STRING)
+    register('mapa', 'eleccion', false, mc8MapChoose)
+    register('render', 'accion', true, mc8MapRender)
+    register('mapaweb', 'accion', true, mc8WebMapSwitch)
+    register('mercado', 'oferta', false, mc8Market, args.GREEDY_STRING)
     root.then(commands.literal('cobrar').executes(ctx => {
         let player = ctx.source.getPlayerOrException()
         player.tell('[Mistral DEV] ' + mc8CashChips(player.getServer().getPersistentData(), Date.now(), String(player.getUuid()), player))
@@ -61,6 +65,11 @@ ServerEvents.commandRegistry(event => {
         let player = ctx.source.getPlayerOrException()
         mc8GiveGuide(player.getServer(), player)
         player.tell('[Mistral DEV] Te dimos otra copia de la guía.')
+        return 1
+    }))
+    root.then(commands.literal('web').requires(source => source.hasPermission(2)).executes(ctx => {
+        let player = ctx.source.getPlayerOrException()
+        player.tell('[Mistral DEV] Página de rendimiento\n' + mc8WebCheck(player.getServer()) + '\n' + mc8CommunityCheck(player.getServer()))
         return 1
     }))
     root.then(commands.literal('saldo').executes(ctx => {

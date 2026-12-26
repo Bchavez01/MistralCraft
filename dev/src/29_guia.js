@@ -2,20 +2,34 @@
 // de nuevo con /mcdev guia. Pedido del fundador del 20 de diciembre de 2026. Solo presenta: no cambia reglas ni premios.
 // Una página de libro muestra unas 14 líneas de unos 19 caracteres; cada página se mantiene por debajo de eso.
 let mc8GuideTitle = 'Guía de MistralCraft'
+// Página de rendimiento (29_web.js), servida en el puerto 8100 del servidor.
+let mc8GuideWeb = 'http://mistralcraft.serveminecraft.net:8100/'
+// Código de cada maestría, el que sale en el TAB y en /mcdev titulo, con un nombre corto que quepa en una línea.
+let mc8GuideCodeNames = [['EXP', 'Exploración'], ['LCH', 'Lucha y jefes'], ['CON', 'Construcción'], ['ING', 'Ingeniería'],
+    ['MAG', 'Magia'], ['BRU', 'Brujería'], ['REL', 'Reliquias'], ['SEG', 'Seguridad'], ['NOC', 'Noche'], ['DIM', 'Dimensiones'],
+    ['VID', 'Vida y familia'], ['CAZ', 'Caza'], ['MIN', 'Minería'], ['AGR', 'Agricultura'], ['GAS', 'Gastronomía'], ['HER', 'Herrería']]
+function mc8GuideCodes(from, to) {
+    let page = [{text: 'Códigos\n\n', bold: true, color: 'gold'}]
+    mc8GuideCodeNames.slice(from, to).forEach(pair => page.push({text: pair[0] + ' ', bold: true}, {text: pair[1] + '\n'}))
+    page.push({text: '\nCada uno es un libro de maestría.', color: 'gray'})
+    return page
+}
 let mc8GuidePages = [
     [{text: 'MistralCraft VIII\n\n', bold: true, color: 'dark_purple'},
         {text: 'Guía rápida:\n'},
-        {text: '1. Maestrías\n2. Tu título\n3. Contratos\n4. CC y PG\n5. Casino\n6. Comandos\n\n'},
+        {text: '1. Maestrías\n2. Títulos y códigos\n3. Contratos\n4. CC y PG\n5. Casino\n6. Página web\n7. Comandos\n\n'},
         {text: '¿Perdiste la guía? /mcdev guia', color: 'gray', italic: true}],
     [{text: 'Maestrías\n\n', bold: true, color: 'dark_green'},
-        {text: 'Son 16 libros de oficios en FTB Quests. Abre las misiones y elige los que quieras.\n\n'},
+        {text: 'Son 16 libros de oficios en FTB Quests. Ábrelos con el libro de arriba a la izquierda del inventario.\n\n'},
         {text: 'Marca la casilla «Activar». Solo cuenta lo que hagas después de activarlo.'}],
     [{text: 'Maestrías\n\n', bold: true, color: 'dark_green'},
         {text: 'Cada libro tiene 4 niveles de desafíos. Cada desafío, cada nivel y el libro completo pagan CC y PG.\n\n'},
         {text: 'Algunos niveles piden avanzar otro libro: el premio te espera hasta que lo cumplas.'}],
     [{text: 'Tu título\n\n', bold: true, color: 'gold'},
         {text: '/mcdev titulo <código> muestra en el TAB el icono de esa maestría y tu nivel. Con «ninguno» lo quitas.\n\n'},
-        {text: 'EXP LCH CON ING MAG BRU REL SEG NOC DIM VID CAZ MIN AGR GAS HER', color: 'dark_gray'}],
+        {text: 'Qué significa cada código: en las dos páginas siguientes.', color: 'dark_gray'}],
+    mc8GuideCodes(0, 8),
+    mc8GuideCodes(8, 16),
     [{text: 'Contratos\n\n', bold: true, color: 'dark_red'},
         {text: 'Son encargos con plazo para todo el servidor. Cuando sale uno, aparece en pantalla y en el chat.\n\n'},
         {text: 'Arriba, una barra marca el tiempo. A la derecha ves tu avance.'}],
@@ -33,6 +47,9 @@ let mc8GuidePages = [
     [{text: 'Casino\n\n', bold: true, color: 'light_purple'},
         {text: 'Elige el color al final: /mcdev fichas 10000 morada te da 10 moradas.\n\n'},
         {text: '¿Una roja por moradas? Usa /mcdev cobrar y pide las moradas. Cobrar devuelve todas tus fichas.'}],
+    [{text: 'Página web\n\n', bold: true, color: 'dark_green'},
+        {text: 'En el navegador ves quién está conectado y cómo anda el servidor: TPS, CPU y memoria.\n\n'},
+        {text: '[Abrir la página]', bold: true, color: 'blue', underlined: true, clickEvent: {action: 'open_url', value: mc8GuideWeb}}],
     [{text: 'Comandos\n\n', bold: true, color: 'dark_blue'},
         {text: '/mcdev saldo\n/mcdev titulo <código>\n/mcdev libro <código>\n/mcdev fichas <CC>\n/mcdev cobrar\n/mcdev activar <ID>\n/mcdev estado <ID>\n/mcdev guia\n\n'},
         {text: '¡Buena aventura!', italic: true}]

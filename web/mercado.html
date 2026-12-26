@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercado · MistralCraft VIII</title>
+<link rel="stylesheet" href="comun.css">
+<style>
+  :root { --venta: #5ee27a; --compra: #5cc8ff; --servicio: #f0c050; --encargo: #b48cff; }
+  .portada { background: radial-gradient(ellipse at 50% 0%, #5ee27a2a, transparent 55%), radial-gradient(ellipse at 10% 100%, #f0c05022, transparent 50%), radial-gradient(ellipse at 90% 100%, #b48cff22, transparent 50%); }
+  .portada h2 { background: linear-gradient(90deg, var(--venta), var(--servicio) 50%, var(--encargo)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .toldo { height: 22px; margin: 0 -20px; background: repeating-linear-gradient(90deg, #b3262d 0 40px, #f1deb0 40px 80px);
+    border-radius: 0 0 50% 50% / 0 0 100% 100%; opacity: .9; box-shadow: 0 6px 12px #0006; }
+  .controles { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .controles select { font: inherit; color: var(--texto); background: var(--panel); border: 1px solid var(--borde); border-radius: 99px; padding: 6px 12px; }
+  .chips button i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .ofertas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px; }
+  .oferta { --t: var(--venta); position: relative; display: flex; flex-direction: column; gap: 10px; background: linear-gradient(180deg, color-mix(in srgb, var(--t) 12%, var(--panel)), var(--panel) 55%);
+    border: 1px solid var(--borde); border-top: 3px solid var(--t); border-radius: 12px; padding: 14px; transition: transform .15s; }
+  .oferta:hover { transform: translateY(-3px); }
+  .oferta.compra { --t: var(--compra); } .oferta.servicio { --t: var(--servicio); } .oferta.encargo { --t: var(--encargo); }
+  .oferta .tipo { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--t); }
+  .oferta .tipo img { width: 20px; height: 20px; }
+  .oferta .num { position: absolute; right: 12px; top: 12px; font: 700 12px ui-monospace, Consolas, monospace; color: var(--tenue); }
+  .oferta p { margin: 0; font-size: 16px; line-height: 1.35; flex: 1; word-break: break-word; }
+  .precio { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 800; color: var(--oro); font-variant-numeric: tabular-nums; }
+  .precio img { width: 26px; height: 26px; }
+  .precio.convenir { font-size: 16px; color: var(--tenue); }
+  .oferta .pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; border-top: 1px solid #ffffff12; padding-top: 10px; }
+  .oferta .pie small { color: var(--tenue); text-align: right; }
+  .guia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 760px) { .guia { grid-template-columns: 1fr; } }
+  .caja { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 16px; }
+  .caja h3 { margin: 0 0 10px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  .caja h3 img { width: 32px; height: 32px; padding: 3px; }
+  .caja .comando { margin: 6px 0; }
+  .caja ul { margin: 8px 0 0; padding-left: 20px; color: #cfcfd6; font-size: 14px; }
+  .caja li { margin-bottom: 4px; }
+  .fichas { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  .ficha { display: flex; align-items: center; gap: 8px; background: #0007; border: 1px solid var(--borde); border-radius: 10px; padding: 6px 12px 6px 6px; }
+  .ficha img { width: 32px; height: 32px; }
+  .ficha b { font-variant-numeric: tabular-nums; }
+  .flujo { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; font-size: 13px; color: var(--tenue); text-align: center; }
+  .flujo .paso { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 92px; }
+  .flujo .paso img { width: 36px; height: 36px; padding: 3px; }
+  .flujo .flecha { font-size: 20px; color: var(--oro); }
+</style>
+</head>
+<body>
+<header>
+  <h1>MistralCraft VIII</h1>
+  <nav>
+    <a href="index.html">Rendimiento</a>
+    <a href="maestrias.html">Maestrías</a>
+    <a href="contratos.html">Contratos</a>
+    <a href="rankings.html">Rankings</a>
+    <a href="jugadores.html">Jugadores</a>
+    <a href="mercado.html" aria-current="page">Mercado</a>
+    <a href="mapa.html">Mapa del mundo</a>
+  </nav>
+</header>
+<main>
+  <section class="portada" aria-labelledby="t-portada">
+    <h2 id="t-portada">Mercado</h2>
+    <p>Compra, vende, ofrece servicios o pide encargos a otros jugadores. Aquí se publica; el trato se cierra dentro del juego.</p>
+    <div class="cifras" id="cifras"></div>
+  </section>
+  <div class="toldo" aria-hidden="true"></div>
+
+  <section aria-labelledby="t-ofertas" style="margin-top:24px">
+    <h2 id="t-ofertas">Ofertas</h2>
+    <p class="sub">Cada oferta dura 7 días. Escríbele al jugador en el juego para cerrar el trato.</p>
+    <div class="controles">
+      <div class="chips" id="tipos" role="group" aria-label="Tipo de oferta" style="margin:0"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input class="buscar" id="buscar" type="search" placeholder="Buscar: diamantes, granja…" aria-label="Buscar ofertas">
+        <select id="orden" aria-label="Ordenar">
+          <option value="nuevas">Más nuevas</option>
+          <option value="barato">Más baratas</option>
+          <option value="caro">Más caras</option>
+        </select>
+      </div>
+    </div>
+    <div class="ofertas" id="ofertas"></div>
+  </section>
+
+  <section aria-labelledby="t-guia">
+    <h2 id="t-guia">Cómo usar el mercado</h2>
+    <p class="sub">Todo con comandos en el chat del juego.</p>
+    <div class="guia">
+      <div class="caja">
+        <h3><img class="px casillero" src="img/pluma.png" alt="">Publicar una oferta</h3>
+        <div id="ejemplos"></div>
+        <ul>
+          <li>Precio en CC, número entero. Pon <code>0</code> si es a convenir.</li>
+          <li>Hasta 5 ofertas a la vez y 120 letras de descripción.</li>
+          <li>Mira las tuyas con <code>/mcdev mercado mias</code> y quita una con <code>/mcdev mercado quitar 12</code>.</li>
+        </ul>
+      </div>
+      <div class="caja">
+        <h3><img class="px casillero" src="img/ficha_roja.png" alt="">Cómo pagar con CC</h3>
+        <p style="margin:0;color:#cfcfd6;font-size:14px">Los CC viajan como fichas del casino: el que paga las saca de su saldo, se las entrega en mano y el que las recibe las cobra.</p>
+        <div class="flujo" aria-hidden="true">
+          <div class="paso"><img class="px casillero" src="img/cc.png" alt="">Saldo</div><span class="flecha">→</span>
+          <div class="paso"><img class="px casillero" src="img/ficha_azul.png" alt="">Fichas</div><span class="flecha">→</span>
+          <div class="paso"><img class="px casillero" src="img/saco.png" alt="">Entrega</div><span class="flecha">→</span>
+          <div class="paso"><img class="px casillero" src="img/cc.png" alt="">Su saldo</div>
+        </div>
+        <div class="comando-paga"></div>
+        <div class="fichas" id="fichas"></div>
+        <ul><li>Nunca entregues las fichas antes de recibir lo acordado, o pide a alguien de confianza que haga de intermediario.</li></ul>
+      </div>
+    </div>
+    <p class="estado-datos" id="estado-datos">Cargando…</p>
+  </section>
+</main>
+<script src="comun.js"></script>
+<script>
+'use strict'
+const TIPOS = {venta: {t: 'Vendo', img: 'esmeralda', c: 'var(--venta)'}, compra: {t: 'Compro', img: 'oro', c: 'var(--compra)'},
+  servicio: {t: 'Servicio', img: 'pico', c: 'var(--servicio)'}, encargo: {t: 'Encargo', img: 'papel', c: 'var(--encargo)'}}
+let datos = null, tipo = 'todas'
+
+function cifras(lista) {
+  const caja = document.getElementById('cifras')
+  caja.replaceChildren(...[[lista.length, 'ofertas', 'papel'], [new Set(lista.map(o => o.nombre)).size, 'comerciantes', 'etiqueta'],
+    [lista.filter(o => o.tipo === 'venta').length, 'en venta', 'esmeralda'], [lista.filter(o => o.tipo === 'servicio').length, 'servicios', 'pico']]
+    .map(([v, t, img]) => el('div', {class: 'cifra'}, el('b', {}, el('img', {class: 'px', src: 'img/' + img + '.png', alt: ''}), fmt(v)), el('span', {}, t))))
+}
+
+function chips() {
+  document.getElementById('tipos').replaceChildren(...[['todas', 'Todas', null]].concat(Object.entries(TIPOS).map(([k, v]) => [k, v.t, v.c])).map(([k, t, c]) => {
+    const b = el('button', {type: 'button', 'aria-pressed': String(tipo === k), onclick: () => { tipo = k; chips(); pintar() }}, c ? el('i') : null, t)
+    if (c) b.firstChild.style.background = c
+    return b
+  }))
+}
+
+function pintar() {
+  if (!datos) return
+  const q = document.getElementById('buscar').value.trim().toLowerCase()
+  const orden = document.getElementById('orden').value
+  const cmp = {nuevas: (a, b) => b.desde - a.desde, barato: (a, b) => (a.precio || Infinity) - (b.precio || Infinity), caro: (a, b) => b.precio - a.precio}[orden]
+  const lista = datos.mercado.filter(o => (tipo === 'todas' || o.tipo === tipo) && (o.texto.toLowerCase().includes(q) || o.nombre.toLowerCase().includes(q))).sort(cmp)
+  const jugadores = new Map(datos.jugadores.map(j => [j.nombre, j]))
+  const caja = document.getElementById('ofertas')
+  caja.replaceChildren(...lista.map(o => {
+    const t = TIPOS[o.tipo] || TIPOS.venta
+    const j = jugadores.get(o.nombre) || {nombre: o.nombre}
+    return el('article', {class: 'oferta ' + o.tipo},
+      el('span', {class: 'num'}, '#' + o.id),
+      el('span', {class: 'tipo'}, el('img', {class: 'px', src: 'img/' + t.img + '.png', alt: ''}), t.t),
+      el('p', {text: o.texto}),
+      o.precio ? el('div', {class: 'precio'}, el('img', {class: 'px', src: 'img/cc.png', alt: ''}), fmt(o.precio) + ' CC') : el('div', {class: 'precio convenir'}, 'Precio a convenir'),
+      el('div', {class: 'pie'}, el('div', {class: 'quien'}, cara(j, 26), el('a', {href: perfil(o.nombre)}, o.nombre), j.online ? el('span', {class: 'punto on', title: 'Conectado'}) : null),
+        el('small', {}, hace(o.desde), el('br'), 'vence en ' + queda(o.hasta - Date.now()))))
+  }))
+  if (!lista.length) caja.append(el('div', {class: 'vacio', style: 'grid-column: 1 / -1'},
+    datos.mercado.length ? 'Nada coincide con tu búsqueda.' : 'El mercado está vacío. ¡Publica la primera oferta!'))
+}
+
+document.getElementById('ejemplos').append(
+  comando('/mcdev mercado vendo 5000 64 diamantes'), comando('/mcdev mercado compro 300 un stack de hierro'),
+  comando('/mcdev mercado servicio 20000 construyo tu casa medieval'), comando('/mcdev mercado encargo 8000 necesito una granja de hierro'))
+document.querySelector('.comando-paga').append(comando('/mcdev fichas 5000', 'cambia CC de tu saldo por fichas'), comando('/mcdev cobrar', 'quien recibe las fichas las cobra así'))
+document.getElementById('fichas').append(...[['roja', 10000], ['azul', 5000], ['verde', 2000], ['morada', 1000]].map(([c, v]) =>
+  el('span', {class: 'ficha'}, el('img', {class: 'px', src: 'img/ficha_' + c + '.png', alt: ''}), el('span', {}, 'Ficha ' + c, el('br'), el('b', {class: 'cc'}, fmt(v) + ' CC')))))
+chips()
+document.getElementById('buscar').addEventListener('input', pintar)
+document.getElementById('orden').addEventListener('change', pintar)
+comunidad(d => {
+  datos = d || {mercado: [], jugadores: []}
+  cifras(datos.mercado)
+  pintar()
+})
+</script>
+</body>
+</html>

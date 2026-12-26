@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jugadores · MistralCraft VIII</title>
+<link rel="stylesheet" href="comun.css">
+<style>
+  .portada { background: radial-gradient(ellipse at 50% 0%, #5ee27a2e, transparent 60%); }
+  .portada h2 { background: linear-gradient(90deg, var(--verde), var(--cian)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .barra-busca { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 12px; }
+  .tarjeta { font: inherit; color: inherit; text-align: center; cursor: pointer; background: linear-gradient(180deg, #22232b, var(--panel)); border: 1px solid var(--borde); border-radius: 14px;
+    padding: 16px 12px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform .15s, border-color .15s; text-decoration: none; position: relative; }
+  .tarjeta:hover, .tarjeta:focus-visible { transform: translateY(-3px); border-color: var(--acento); outline: none; }
+  .tarjeta .cuerpo { filter: drop-shadow(0 6px 6px #0008); }
+  .tarjeta b { font-size: 16px; }
+  .tarjeta .pos { position: absolute; left: 10px; top: 8px; font: 800 13px ui-monospace, Consolas, monospace; color: var(--tenue); }
+  .tarjeta .punto { position: absolute; right: 12px; top: 12px; }
+  .mini-libros { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 20px; }
+  .mini-libros img { width: 18px; height: 18px; padding: 1px; }
+
+  /* Perfil */
+  #perfil[hidden] { display: none; }
+  .volver { font: inherit; color: var(--cian); background: none; border: 0; cursor: pointer; padding: 0; margin-top: 24px; }
+  .perfil { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; margin-top: 14px; }
+  @media (max-width: 760px) { .perfil { grid-template-columns: 1fr; } }
+  .vitrina { position: relative; background: radial-gradient(ellipse at 50% 85%, #5ce1e633, transparent 60%), linear-gradient(180deg, #22232b, #121318); border: 1px solid var(--borde);
+    border-radius: 16px; padding: 24px 16px 18px; text-align: center; }
+  .vitrina .cuerpo { filter: drop-shadow(0 14px 12px #000a); animation: flotar 4s ease-in-out infinite; }
+  @keyframes flotar { 50% { transform: translateY(-6px); } }
+  .vitrina .suelo { width: 140px; height: 14px; margin: 6px auto 0; border-radius: 50%; background: radial-gradient(ellipse, #000a, transparent 70%); }
+  .vitrina h2 { margin: 10px 0 2px; font-size: 26px; word-break: break-word; }
+  .vitrina .rango { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; color: var(--oro); }
+  .vitrina .linea { color: var(--tenue); font-size: 13px; margin-top: 4px; }
+  .vitrina .titulo-g { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; background: #0008; border: 1px solid #f0c05066; border-radius: 99px; padding: 4px 12px 4px 4px; color: var(--oro); font-weight: 700; }
+  .vitrina .titulo-g img { width: 26px; height: 26px; padding: 2px; }
+  .cifras-p { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 10px; }
+  .dato { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 12px; display: flex; gap: 10px; align-items: center; }
+  .dato img { width: 34px; height: 34px; padding: 3px; flex: none; }
+  .dato b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .dato span { font-size: 12px; color: var(--tenue); }
+  .bloque-p { margin-top: 22px; }
+  .bloque-p h3 { margin: 0 0 10px; font-size: 18px; }
+  .rejilla-libros { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr)); gap: 8px; }
+  .lib { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 8px 10px; text-decoration: none; color: inherit; }
+  .lib.apagado { opacity: .38; filter: grayscale(1); }
+  .lib img { width: 34px; height: 34px; padding: 3px; flex: none; }
+  .lib .info { flex: 1; min-width: 0; }
+  .lib .info b { font: 800 14px ui-monospace, Consolas, monospace; letter-spacing: 1px; }
+  .lib .info small { display: block; color: var(--tenue); font-size: 12px; }
+  .lib .barra { margin-top: 4px; height: 6px; }
+  .lib.completa { border-color: #f0c05099; background: linear-gradient(90deg, #f0c05022, var(--panel)); }
+  .logros { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--borde); display: flex; flex-direction: column; gap: 10px; }
+  .logros li { position: relative; display: flex; gap: 10px; align-items: center; }
+  .logros li::before { content: ""; position: absolute; left: -25px; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--acento)); box-shadow: 0 0 0 3px var(--fondo); }
+  .logros img { width: 30px; height: 30px; padding: 2px; flex: none; }
+  .logros b { display: block; font-size: 14px; }
+  .logros small { color: var(--tenue); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MistralCraft VIII</h1>
+  <nav>
+    <a href="index.html">Rendimiento</a>
+    <a href="maestrias.html">Maestrías</a>
+    <a href="contratos.html">Contratos</a>
+    <a href="rankings.html">Rankings</a>
+    <a href="jugadores.html" aria-current="page">Jugadores</a>
+    <a href="mercado.html">Mercado</a>
+    <a href="mapa.html">Mapa del mundo</a>
+  </nav>
+</header>
+<main>
+  <div id="lista">
+    <section class="portada" aria-labelledby="t-portada">
+      <h2 id="t-portada">Jugadores</h2>
+      <p>Todos los que han pasado por el servidor. Entra a un perfil para ver su skin, sus maestrías y sus hazañas.</p>
+      <div class="cifras" id="cifras"></div>
+    </section>
+    <section aria-label="Lista de jugadores">
+      <div class="barra-busca">
+        <input class="buscar" id="buscar" type="search" placeholder="Buscar jugador…" aria-label="Buscar jugador">
+        <div class="chips" id="orden" role="group" aria-label="Ordenar" style="margin:0"></div>
+      </div>
+      <div class="tarjetas" id="tarjetas"></div>
+    </section>
+  </div>
+  <div id="perfil" hidden></div>
+  <p class="estado-datos" id="estado-datos">Cargando…</p>
+</main>
+<script src="comun.js"></script>
+<script>
+'use strict'
+let datos = null, orden = 'pg'
+const ORDENES = {pg: 'Prestigio', online: 'Conectados', nombre: 'Nombre', visto: 'Última vez'}
+
+function cifras(lista) {
+  const caja = document.getElementById('cifras')
+  const horas = lista.reduce((n, j) => n + (j.stats ? j.stats.horas : 0), 0)
+  caja.replaceChildren(...[[lista.length, 'jugadores', 'etiqueta'], [lista.filter(j => j.online).length, 'conectados ahora', 'esmeralda'],
+    [Math.round(horas), 'horas jugadas', 'reloj'], [lista.reduce((n, j) => n + j.maestrias, 0), 'maestrías completas', 'libro']]
+    .map(([v, t, img]) => el('div', {class: 'cifra'}, el('b', {}, el('img', {class: 'px', src: 'img/' + img + '.png', alt: ''}), fmt(v)), el('span', {}, t))))
+}
+
+function botonesOrden() {
+  document.getElementById('orden').replaceChildren(...Object.entries(ORDENES).map(([k, t]) => el('button', {type: 'button', 'aria-pressed': String(orden === k),
+    onclick: () => { orden = k; botonesOrden(); tarjetas() }}, t)))
+}
+
+function tarjetas() {
+  if (!datos) return
+  const q = document.getElementById('buscar').value.trim().toLowerCase()
+  const puesto = new Map(datos.jugadores.map((j, i) => [j.nombre, i + 1]))
+  const cmp = {pg: (a, b) => b.pg - a.pg, online: (a, b) => b.online - a.online || b.pg - a.pg, nombre: (a, b) => a.nombre.localeCompare(b.nombre),
+    visto: (a, b) => (b.online - a.online) || (b.visto || 0) - (a.visto || 0)}[orden]
+  const lista = datos.jugadores.filter(j => j.nombre.toLowerCase().includes(q)).sort(cmp)
+  const caja = document.getElementById('tarjetas')
+  caja.replaceChildren(...lista.map(j => el('a', {class: 'tarjeta', href: perfil(j.nombre)},
+    el('span', {class: 'pos'}, '#' + puesto.get(j.nombre)),
+    el('span', {class: 'punto' + (j.online ? ' on' : ''), title: j.online ? 'Conectado' : j.visto ? 'Visto ' + hace(j.visto) : 'Jugó antes de la página'}),
+    cuerpo(j, 4), el('b', {}, j.nombre), moneda(j.pg, 'pg'),
+    el('div', {class: 'mini-libros'}, Object.entries(j.libros).map(([c, b]) => el('img', {class: 'px casillero', src: iconoLibro(c, b.ruta), alt: c, title: c + ' · nivel ' + b.niveles}))),
+    el('small', {class: 'tenue'}, j.online ? 'Conectado ahora' : j.visto ? 'Visto ' + hace(j.visto) : 'Jugó antes de la página'))))
+  if (!lista.length) caja.append(el('div', {class: 'vacio', style: 'grid-column: 1 / -1'}, datos.jugadores.length ? 'Nadie con ese nombre.' : 'Todavía no hay jugadores registrados.'))
+}
+
+const TIPOS = {maestria: {c: '#f0c050', t: 'Maestría completa'}, nivel: {c: '#b48cff', t: 'Nivel superado'}, desafio: {c: '#5ce1e6', t: 'Desafío'}, contrato: {c: '#ff8a5c', t: 'Contrato ganado'}}
+
+function verPerfil(nombre) {
+  const caja = document.getElementById('perfil')
+  const j = datos && datos.jugadores.find(x => x.nombre.toLowerCase() === nombre.toLowerCase())
+  document.getElementById('lista').hidden = true
+  caja.hidden = false
+  const volver = el('button', {type: 'button', class: 'volver', onclick: () => { history.pushState(null, '', 'jugadores.html'); mostrar() }}, '← Todos los jugadores')
+  if (!j) { caja.replaceChildren(volver, el('div', {class: 'vacio', style: 'margin-top:14px'}, datos ? 'No encontramos a «' + nombre + '».' : 'Cargando…')); return }
+  document.title = j.nombre + ' · MistralCraft VIII'
+  const puesto = datos.jugadores.indexOf(j) + 1
+  const s = j.stats
+  const vitrina = el('div', {class: 'vitrina'}, cuerpo(j, innerWidth < 760 ? 7 : 8), el('div', {class: 'suelo'}),
+    el('h2', {}, j.nombre),
+    el('div', {class: 'rango'}, '#' + puesto + ' de ' + datos.jugadores.length, ' · ', moneda(j.pg, 'pg')),
+    j.titulo ? el('div', {}, el('span', {class: 'titulo-g'}, el('img', {class: 'px casillero', src: iconoLibro(j.titulo.codigo, j.titulo.ruta), alt: ''}),
+      j.titulo.codigo + ' ' + j.titulo.nivel)) : null,
+    el('div', {class: 'linea'}, el('span', {class: 'punto' + (j.online ? ' on' : '')}), ' ', j.online ? 'Conectado ahora' : j.visto ? 'Visto ' + hace(j.visto) : 'Jugó antes de la página'),
+    j.desde ? el('div', {class: 'linea'}, 'En la página desde el ' + new Date(j.desde).toLocaleDateString('es-CL', {day: 'numeric', month: 'long'})) : null)
+  const datosP = s ? [['reloj', dec(s.horas) + ' h', 'jugadas'], ['espada', fmt(s.bajas), 'enemigos eliminados'], ['totem', fmt(s.muertes), 'muertes'],
+    ['mapa_lleno', dec(s.km) + ' km', 'recorridos'], ['pico', fmt(s.minados), 'bloques minados'], ['ladrillo', fmt(s.colocados), 'bloques colocados'],
+    ['carne', fmt(s.comidos), 'alimentos'], ['aliento', fmt(s.jefes), 'jefes derrotados']] : []
+  const derecha = el('div', {},
+    s ? el('div', {class: 'cifras-p'}, datosP.map(([img, v, t]) => el('div', {class: 'dato'}, el('img', {class: 'px casillero', src: 'img/' + img + '.png', alt: ''}),
+      el('div', {}, el('b', {}, v), el('span', {}, t))))) : el('div', {class: 'vacio'}, 'Sus estadísticas aparecen la próxima vez que entre al servidor.'),
+    el('div', {class: 'bloque-p'}, el('h3', {}, 'Maestrías · ' + j.maestrias + ' completas · ' + dec(j.progreso) + ' % del total'),
+      el('div', {class: 'rejilla-libros'}, LIBROS_CORTOS.map(l => {
+        const b = j.libros[l.codigo]
+        const barra = el('div', {class: 'barra'}, el('i'))
+        barra.firstChild.style.width = (b ? b.desafios / 16 * 100 : 0) + '%'
+        return el('a', {class: 'lib' + (b ? '' : ' apagado') + (b && b.maestria ? ' completa' : ''), href: 'maestrias.html#' + l.codigo.toLowerCase(), title: l.nombre},
+          el('img', {class: 'px casillero', src: iconoLibro(l.codigo, b && b.ruta), alt: ''}),
+          el('div', {class: 'info'}, el('b', {}, l.codigo + (b && b.maestria ? ' 👑' : '')),
+            el('small', {}, b ? 'Nivel ' + b.niveles + ' · ' + b.desafios + '/16' : 'Sin activar'), b ? barra : null))
+      }))),
+    el('div', {class: 'bloque-p'}, el('h3', {}, 'Logros recientes'),
+      j.logros.length ? el('ol', {class: 'logros'}, j.logros.map(a => {
+        const tipo = TIPOS[a.tipo] || TIPOS.desafio
+        const li = el('li', {}, el('img', {class: 'px casillero', src: a.libro ? iconoLibro(a.libro, (j.libros[a.libro] || {}).ruta) : 'img/papel.png', alt: ''}),
+          el('div', {}, el('b', {}, a.texto), el('small', {}, tipo.t + ' · ' + hace(a.at))))
+        li.style.setProperty('--c', tipo.c)
+        return li
+      })) : el('div', {class: 'tenue'}, 'Todavía sin logros. ¡A jugar!')))
+  caja.replaceChildren(volver, el('div', {class: 'perfil'}, vitrina, derecha))
+  scrollTo(0, 0)
+}
+
+function mostrar() {
+  const nombre = decodeURIComponent(location.hash.slice(1))
+  if (nombre) { verPerfil(nombre); return }
+  document.title = 'Jugadores · MistralCraft VIII'
+  document.getElementById('perfil').hidden = true
+  document.getElementById('lista').hidden = false
+  tarjetas()
+}
+
+botonesOrden()
+document.getElementById('buscar').addEventListener('input', tarjetas)
+addEventListener('hashchange', mostrar)
+addEventListener('popstate', mostrar)
+comunidad(d => {
+  datos = d || {jugadores: []}
+  cifras(datos.jugadores)
+  mostrar()
+})
+</script>
+</body>
+</html>

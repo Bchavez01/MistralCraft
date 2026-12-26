@@ -1,0 +1,68 @@
+/* Estilos compartidos de las páginas de comunidad: contratos, rankings, jugadores y mercado. */
+:root {
+  color-scheme: dark;
+  --fondo: #121318; --panel: #1a1b21; --panel2: #22232b; --borde: #2c2f38;
+  --texto: #efefef; --tenue: #a3a3ad; --acento: #b48cff; --oro: #f0c050; --cian: #5ce1e6;
+  --plata: #cfd6e0; --bronce: #d28a4f; --verde: #5ee27a; --rojo: #ff6b6b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+img.px, .px { image-rendering: pixelated; }
+.casillero { background: #8b8b8b; border: 2px solid; border-color: #373737 #fff #fff #373737; border-radius: 2px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 14px 20px; border-bottom: 1px solid var(--borde); position: relative; z-index: 3; background: var(--fondo); }
+header h1 { margin: 0; font-size: 20px; color: var(--acento); }
+nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+nav a { color: var(--tenue); text-decoration: none; }
+nav a:hover { color: var(--texto); }
+nav a[aria-current] { color: var(--texto); border-bottom: 2px solid var(--acento); }
+main { max-width: 1120px; margin: 0 auto; padding: 0 20px 60px; }
+section { margin-top: 46px; }
+h2 { margin: 0 0 6px; font-size: 26px; }
+h2 + .sub { margin: 0 0 18px; color: var(--tenue); }
+code { font: 600 14px ui-monospace, Consolas, monospace; background: #000; border: 1px solid var(--borde); border-radius: 4px; padding: 1px 6px; color: var(--oro); }
+.moneda { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.moneda img { width: 18px; height: 18px; }
+.cc { color: var(--oro); } .pg { color: var(--cian); }
+.tenue { color: var(--tenue); }
+.vacio { color: var(--tenue); background: var(--panel); border: 1px dashed var(--borde); border-radius: 12px; padding: 22px; text-align: center; }
+.portada { position: relative; margin: 0 -20px; padding: 44px 20px 36px; text-align: center; overflow: hidden; }
+.portada h2 { font-size: clamp(34px, 7vw, 54px); letter-spacing: 1px; margin: 0; }
+.portada p { max-width: 640px; margin: 8px auto 20px; font-size: 18px; color: #d8d8e0; }
+.cifras { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.cifra { background: #0008; border: 1px solid var(--borde); border-radius: 10px; padding: 8px 16px; min-width: 120px; }
+.cifra b { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 22px; font-variant-numeric: tabular-nums; }
+.cifra b img { width: 22px; height: 22px; }
+.cifra span { font-size: 12px; color: var(--tenue); text-transform: uppercase; letter-spacing: 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chips button { font: inherit; font-size: 14px; color: var(--texto); background: var(--panel); border: 1px solid var(--borde); border-radius: 99px; padding: 5px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.chips button img { width: 18px; height: 18px; }
+.chips button[aria-pressed="true"] { background: var(--texto); color: #121318; border-color: var(--texto); }
+.buscar { font: inherit; color: var(--texto); background: var(--panel); border: 1px solid var(--borde); border-radius: 99px; padding: 6px 14px; min-width: 220px; }
+/* Cara de la skin: CSS con la textura, sin leer píxeles. */
+.cara { width: 32px; height: 32px; border-radius: 4px; image-rendering: pixelated; background: #2b3a55; flex: none; display: inline-grid; place-items: center; font-weight: 700; color: var(--texto); }
+img.cara { object-fit: none; object-position: -9999px 0; }
+.punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #555a66; flex: none; }
+.punto.on { background: var(--verde); box-shadow: 0 0 0 3px #5ee27a33; }
+.barra { height: 8px; background: #0009; border-radius: 99px; overflow: hidden; }
+.barra i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #338ced, var(--cian)); }
+.etiqueta { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; background: #0007; border: 1px solid var(--borde); border-radius: 99px; padding: 2px 9px; color: #ddd; white-space: nowrap; }
+.etiqueta img { width: 16px; height: 16px; }
+.boton { font: inherit; font-weight: 600; color: #121318; background: var(--oro); border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+.boton.sec { background: var(--panel2); color: var(--texto); border: 1px solid var(--borde); }
+.comando { display: flex; align-items: center; gap: 10px; background: #000; border: 1px solid var(--borde); border-radius: 8px; padding: 9px 12px; font: 600 15px ui-monospace, Consolas, monospace; color: var(--oro); overflow-x: auto; }
+.comando span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.comando button { font: 600 12px system-ui, sans-serif; color: var(--texto); background: var(--panel2); border: 1px solid var(--borde); border-radius: 6px; padding: 4px 9px; cursor: pointer; flex: none; }
+#aviso { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 140%); background: #1f2a1f; border: 1px solid #5ee27a88; color: var(--texto); padding: 10px 16px; border-radius: 10px;
+  box-shadow: 0 10px 30px #000a; transition: transform .25s, visibility .25s; z-index: 20; max-width: calc(100% - 24px); visibility: hidden; }
+#aviso.ver { transform: translate(-50%, 0); visibility: visible; }
+.estado-datos { font-size: 13px; color: var(--tenue); text-align: right; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; color: var(--tenue); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; padding: 8px 10px; border-bottom: 1px solid var(--borde); }
+td { padding: 8px 10px; border-bottom: 1px solid #ffffff0d; vertical-align: middle; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.tabla { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; overflow-x: auto; }
+.quien { display: flex; align-items: center; gap: 10px; }
+.quien a { color: inherit; text-decoration: none; font-weight: 600; }
+.quien a:hover { text-decoration: underline; }
+.ico16 { width: 16px; height: 16px; vertical-align: -3px; }
+@media (max-width: 520px) { main { padding: 0 12px 40px; } header { padding: 12px; } .portada { margin: 0 -12px; } }

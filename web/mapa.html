@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa del mundo · MistralCraft VIII</title>
+<link rel="stylesheet" href="comun.css">
+<!-- Visor de uNmINeD: el terreno es una exportación estática que se sube a web/mapa/. -->
+<link rel="stylesheet" href="mapa/lib/ol.css">
+<link rel="stylesheet" href="mapa/lib/ol-contextmenu.css">
+<link rel="stylesheet" href="mapa/lib/toastify-js.min.css">
+<style>
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  #zona { position: relative; flex: 1; min-height: 0; display: flex; background: #0b0c10; }
+  #zona.completa { position: fixed; inset: 0; z-index: 30; }
+  #map { flex: 1; min-width: 0; height: 100%; image-rendering: pixelated; background: #0b0c10; }
+
+  /* Controles de OpenLayers con el estilo del portal. */
+  .ol-control { background: transparent; }
+  .ol-control button { background: var(--panel2) !important; color: var(--texto) !important; border: 1px solid var(--borde) !important; border-radius: 8px !important;
+    width: 34px !important; height: 34px !important; font-size: 18px !important; margin: 3px !important; }
+  .ol-control button:hover, .ol-control button:focus { background: #343644 !important; outline: none; }
+  .ol-zoom { top: 12px; left: 12px; }
+  .ol-attribution, .ol-mouse-position, .ol-rotate { display: none !important; }
+  .ol-scale-bar { left: 12px; bottom: 44px; }
+  .ol-ctx-menu-container { background: var(--panel2); color: var(--texto); border: 1px solid var(--borde); border-radius: 10px; box-shadow: 0 10px 30px #000a; }
+  .ol-ctx-menu-container li:not(.ol-ctx-menu-separator):hover { background: #343644; color: var(--texto); }
+  .ol-ctx-menu-separator hr { border-color: var(--borde); }
+  .toastify { color: #121318; background: var(--oro); border-radius: 8px; font-weight: 600; }
+
+  /* Marcador de cada jugador: un elemento HTML encima del mapa, del mismo tamaño en cualquier zoom. */
+  /* El centro de la cabeza es la posición del jugador; el nombre cuelga debajo sin mover ese centro. */
+  .marca { position: relative; width: 34px; height: 34px; pointer-events: auto; cursor: pointer; }
+  .marca canvas { display: block; width: 34px; height: 34px; border-radius: 4px; border: 2px solid #fff; box-shadow: 0 3px 10px #000b; image-rendering: pixelated; background: #2b3a55; }
+  .marca span { position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 700; white-space: nowrap; color: #fff;
+    background: #000b; border-radius: 6px; padding: 1px 7px; text-shadow: 0 1px 0 #000; }
+  .marca.sigue canvas { border-color: var(--oro); box-shadow: 0 0 0 3px #f0c05066, 0 3px 10px #000b; }
+  .marca.sigue span { color: var(--oro); }
+  .marca:hover { z-index: 2; }
+  #map.sin-marcas .marca { display: none; }
+
+  /* Panel lateral. */
+  #panel { width: 280px; flex: none; height: 100%; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--borde); }
+  #panel .cabeza { padding: 14px 14px 10px; border-bottom: 1px solid var(--borde); }
+  #panel h2 { font-size: 18px; margin: 0; display: flex; align-items: center; gap: 8px; }
+  #cuenta { font: 800 13px ui-monospace, Consolas, monospace; background: var(--verde); color: #0b0c10; border-radius: 99px; padding: 1px 9px; }
+  #panel .sub { margin: 4px 0 0; font-size: 13px; color: var(--tenue); }
+  #lista { list-style: none; margin: 0; padding: 6px; overflow-y: auto; flex: 1; }
+  #lista li button { width: 100%; display: flex; align-items: center; gap: 10px; font: inherit; color: var(--texto); text-align: left; background: transparent; border: 1px solid transparent;
+    border-radius: 10px; padding: 7px 8px; cursor: pointer; }
+  #lista li button:hover { background: var(--panel2); }
+  #lista li button[aria-pressed="true"] { background: #f0c0501a; border-color: #f0c05066; }
+  #lista canvas { width: 28px; height: 28px; border-radius: 4px; image-rendering: pixelated; flex: none; background: #2b3a55; }
+  #lista .nom { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #lista .pos { font: 12px ui-monospace, Consolas, monospace; color: var(--tenue); }
+  #lista .seguir { margin-left: auto; font-size: 11px; color: var(--oro); white-space: nowrap; }
+  #lista .vacio { margin: 8px; padding: 16px; font-size: 14px; }
+  #panel .pie { border-top: 1px solid var(--borde); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+  .interruptor { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .interruptor input { accent-color: var(--acento); width: 16px; height: 16px; }
+  #estado { color: var(--tenue); font-size: 12px; }
+  #estado.mal { color: var(--rojo); }
+
+  /* Barra de abajo: coordenadas y botones. */
+  #coords { position: absolute; left: 12px; bottom: 12px; z-index: 2; font: 600 13px ui-monospace, Consolas, monospace; background: #000c; border: 1px solid var(--borde);
+    border-radius: 8px; padding: 4px 10px; color: var(--texto); pointer-events: none; }
+  #botones { position: absolute; top: 12px; right: 292px; z-index: 2; display: flex; gap: 6px; }
+  #botones button { font: inherit; font-size: 13px; font-weight: 600; color: var(--texto); background: var(--panel2); border: 1px solid var(--borde); border-radius: 8px;
+    padding: 6px 11px; cursor: pointer; box-shadow: 0 4px 14px #0008; }
+  #botones button:hover { background: #343644; }
+  #botones button[aria-pressed="true"] { background: var(--oro); color: #121318; border-color: var(--oro); }
+  #abrir-panel { display: none; }
+
+  #falta { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; background: #0b0c10; }
+  #falta[hidden] { display: none; }
+  #falta div { max-width: 520px; text-align: center; background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 24px; }
+  #falta h2 { font-size: 22px; }
+
+  @media (max-width: 760px) {
+    #panel { position: absolute; left: 0; right: 0; bottom: 0; width: auto; height: auto; max-height: 55%; z-index: 4; border-left: 0; border-top: 1px solid var(--borde);
+      border-radius: 14px 14px 0 0; box-shadow: 0 -10px 30px #000a; transform: translateY(100%); transition: transform .25s; }
+    #zona.panel-abierto #panel { transform: none; }
+    #botones { right: 12px; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 70px); }
+    #abrir-panel { display: inline-block; }
+    #coords { bottom: 12px; }
+    .ol-scale-bar { display: none; }
+    header { padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>MistralCraft VIII</h1>
+  <nav>
+    <a href="index.html">Rendimiento</a>
+    <a href="maestrias.html">Maestrías</a>
+    <a href="contratos.html">Contratos</a>
+    <a href="rankings.html">Rankings</a>
+    <a href="jugadores.html">Jugadores</a>
+    <a href="mercado.html">Mercado</a>
+    <a href="mapa.html" aria-current="page">Mapa del mundo</a>
+  </nav>
+</header>
+<div id="zona">
+  <div id="map" aria-label="Mapa del mundo principal"></div>
+  <div id="coords" aria-live="off">X — · Z —</div>
+  <div id="botones">
+    <button type="button" id="abrir-panel" aria-expanded="false">Jugadores</button>
+    <button type="button" id="ver-marcas" aria-pressed="true" title="Mostrar u ocultar a los jugadores en el mapa">Marcadores</button>
+    <button type="button" id="completa" title="Pantalla completa">⛶ Pantalla completa</button>
+  </div>
+  <aside id="panel" aria-labelledby="t-panel">
+    <div class="cabeza">
+      <h2 id="t-panel">En el mapa <span id="cuenta">0</span></h2>
+      <p class="sub" id="resumen">Conectados en el mundo principal que eligieron aparecer.</p>
+    </div>
+    <ul id="lista"></ul>
+    <div class="pie">
+      <label class="interruptor"><input type="checkbox" id="chk-marcas" checked> Mostrar marcadores</label>
+      <span class="tenue">Toca un jugador para centrarlo; tócalo otra vez para seguirlo. En el juego: <code>/mcdev mapa si</code> o <code>/mcdev mapa no</code>.</span>
+      <span id="estado">Conectando…</span>
+    </div>
+  </aside>
+  <div id="falta" hidden>
+    <div>
+      <h2>El mapa todavía no está subido</h2>
+      <p class="tenue">El terreno se exporta con uNmINeD y se sube a la carpeta <code>web/mapa/</code> del servidor. En cuanto esté, esta página lo muestra.</p>
+    </div>
+  </div>
+</div>
+<div id="aviso" role="status"></div>
+<script src="comun.js"></script>
+<script>
+'use strict'
+// Mapa del mundo. Terreno: exportación estática de uNmINeD en mapa/ (el servidor no dibuja nada). Jugadores:
+// estado.json, que Minecraft escribe cada 5 s para todos los visitantes; trae solo a los conectados que eligieron
+// aparecer. Entre lecturas el movimiento se interpola aquí, en el navegador.
+const CARPETA = 'mapa/'
+const DIMENSION = 'minecraft:overworld'
+const CADA = 5000
+const SALTO = 256          // Más de esto en 5 s es un teletransporte: se salta sin animar.
+const SIN_DATOS = 20000    // Si estado.json no cambia en 20 s, se esconden todos: no se muestran posiciones viejas.
+
+const $ = id => document.getElementById(id)
+let unmined = null
+let limites = null
+const jugadores = new Map()   // nombre → {marca, overlay, desde, hasta, t0, dur, actual, dato}
+let siguiendo = ''
+let ultimoAt = 0, ultimoCambio = 0
+
+// Los scripts del visor se cargan en orden; si falta la exportación, se avisa en vez de dejar la página en blanco.
+function cargar(src) {
+  return new Promise((ok, mal) => {
+    const s = document.createElement('script')
+    s.src = CARPETA + src
+    s.onload = ok
+    s.onerror = () => mal(new Error(src))
+    document.head.append(s)
+  })
+}
+
+async function iniciar() {
+  try {
+    for (const src of ['lib/ol.js', 'lib/ol-contextmenu.iife.js', 'lib/toastify-js.js', 'unmined.map.properties.js', 'unmined.map.regions.js', 'unmined.js']) await cargar(src)
+  } catch (error) {
+    $('falta').hidden = false
+    $('estado').textContent = 'Falta la exportación de uNmINeD.'
+    return
+  }
+  // Sin marcadores ni jugadores fijos de la exportación: en esta primera versión solo van los jugadores en vivo.
+  const opciones = Object.assign({}, UnminedMapProperties, {markers: [], playerMarkers: []})
+  unmined = new Unmined($('map'), opciones, UnminedRegions)
+  // El visor pide los mosaicos relativos a su propia página («tiles/…»); aquí viven en mapa/tiles/.
+  const fuente = unmined.olMap.getLayers().item(0).getSource()
+  const original = fuente.getTileUrlFunction()
+  fuente.setTileUrlFunction((coord, ratio, proy) => {
+    const url = original(coord, ratio, proy)
+    return url ? CARPETA + url : url
+  })
+  fuente.refresh()
+  limites = {
+    x0: UnminedMapProperties.minRegionX * 512, z0: UnminedMapProperties.minRegionZ * 512,
+    x1: (UnminedMapProperties.maxRegionX + 1) * 512, z1: (UnminedMapProperties.maxRegionZ + 1) * 512,
+  }
+  const mapa = unmined.olMap
+  mapa.on('pointermove', e => mostrarCoords(e.coordinate))
+  mapa.on('click', e => mostrarCoords(e.coordinate))
+  mapa.getViewport().addEventListener('pointerleave', () => { $('coords').textContent = 'X — · Z —' })
+  // Arrastrar el mapa deja de seguir al jugador.
+  mapa.on('pointerdrag', () => { if (siguiendo) seguir('') })
+  leer()
+  setInterval(leer, CADA)
+  requestAnimationFrame(animar)
+}
+
+// Coordenadas de bloque desde las del visor: el visor usa su propia proyección («VIEW»), no píxeles ni bloques.
+const aBloque = c => ol.proj.transform(c, unmined.viewProjection, unmined.dataProjection)
+const aVista = (x, z) => ol.proj.transform([x, z], unmined.dataProjection, unmined.viewProjection)
+
+function mostrarCoords(c) {
+  if (!c) return
+  const [x, z] = aBloque(c)
+  $('coords').textContent = 'X ' + Math.round(x) + ' · Z ' + Math.round(z)
+}
+
+const dentro = j => limites && j.x >= limites.x0 && j.x < limites.x1 && j.z >= limites.z0 && j.z < limites.z1
+
+// Cara 8×8 con la segunda capa encima, dibujada en un canvas (sin leer sus píxeles). Cada skin se descarga una vez y se reutiliza; si la
+// textura no carga o el jugador no tiene skin, se dibuja una cara genérica.
+const skins = new Map()
+function imagenSkin(j) {
+  if (!skinValida(j)) return null
+  if (!skins.has(j.skin)) {
+    const img = new Image()
+    img.src = urlSkin(j)
+    skins.set(j.skin, img)
+  }
+  return skins.get(j.skin)
+}
+function caraGenerica(g) {
+  const r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h) }
+  r(0, 0, 8, 8, '#b5835a'); r(0, 0, 8, 2, '#3b2a1a'); r(0, 2, 1, 1, '#3b2a1a'); r(7, 2, 1, 1, '#3b2a1a')
+  r(1, 4, 2, 1, '#fff'); r(5, 4, 2, 1, '#fff'); r(2, 4, 1, 1, '#3a3aa8'); r(5, 4, 1, 1, '#3a3aa8'); r(3, 6, 2, 1, '#7a4a33')
+}
+function pintarCara(canvas, j) {
+  const g = canvas.getContext('2d')
+  g.imageSmoothingEnabled = false
+  const img = imagenSkin(j)
+  const dibujar = () => {
+    g.clearRect(0, 0, 8, 8)
+    const k = img.naturalWidth / 64
+    g.drawImage(img, 8 * k, 8 * k, 8 * k, 8 * k, 0, 0, 8, 8)
+    g.drawImage(img, 40 * k, 8 * k, 8 * k, 8 * k, 0, 0, 8, 8)
+  }
+  if (!img) { caraGenerica(g); return }
+  if (img.complete && img.naturalWidth) { dibujar(); return }
+  caraGenerica(g)
+  img.addEventListener('load', dibujar, {once: true})
+}
+const nuevaCara = j => { const c = el('canvas', {width: 8, height: 8, 'aria-hidden': 'true'}); pintarCara(c, j); return c }
+
+function crearMarca(j) {
+  const marca = el('div', {class: 'marca', title: j.nombre, onclick: () => elegir(j.nombre)}, nuevaCara(j), el('span', {text: j.nombre}))
+  const overlay = new ol.Overlay({element: marca, positioning: 'center-center', stopEvent: false})
+  unmined.olMap.addOverlay(overlay)
+  return {marca, overlay, skin: j.skin || ''}
+}
+
+function leer() {
+  fetch('estado.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(actualizar).catch(() => sinDatos('No se pudo leer el estado del servidor.'))
+}
+
+function actualizar(s) {
+  const ahora = performance.now()
+  if (s.at !== ultimoAt) { ultimoAt = s.at; ultimoCambio = ahora }
+  // Servidor detenido o sin escribir: fuera todos, para no mostrar dónde estaban.
+  if (ahora - ultimoCambio > SIN_DATOS || Date.now() - s.at > 10 * 60000) return sinDatos('El servidor no está enviando datos.')
+  if (!s.mapaWeb) return sinDatos('Las posiciones en vivo están apagadas.', true)
+  const aqui = (s.mapaWeb.jugadores || []).filter(j => j.dim === (s.mapaWeb.dimension || DIMENSION) && j.dim === DIMENSION)
+  const fuera = (s.mapaWeb.jugadores || []).length - aqui.length
+  const vistos = new Set()
+  for (const j of aqui) {
+    vistos.add(j.nombre)
+    let p = jugadores.get(j.nombre)
+    if (p && p.skin !== (j.skin || '')) { unmined.olMap.removeOverlay(p.overlay); jugadores.delete(j.nombre); p = null }
+    if (!p) {
+      p = crearMarca(j)
+      p.actual = [j.x, j.z]
+      jugadores.set(j.nombre, p)
+    }
+    const lejos = Math.hypot(j.x - p.actual[0], j.z - p.actual[1]) > SALTO
+    p.desde = lejos ? [j.x, j.z] : p.actual.slice()
+    p.hasta = [j.x, j.z]
+    p.t0 = ahora
+    p.dur = CADA
+    p.dato = j
+  }
+  for (const [nombre, p] of jugadores) if (!vistos.has(nombre)) { unmined.olMap.removeOverlay(p.overlay); jugadores.delete(nombre) }
+  if (siguiendo && !jugadores.has(siguiendo)) seguir('')
+  const partes = []
+  if (fuera > 0) partes.push(fuera + (fuera === 1 ? ' en otra dimensión' : ' en otras dimensiones'))
+  if (s.mapaWeb.ocultos > 0) partes.push(s.mapaWeb.ocultos + (s.mapaWeb.ocultos === 1 ? ' conectado oculto' : ' conectados ocultos'))
+  $('resumen').textContent = partes.length ? 'También: ' + partes.join(' · ') + '.' : 'Conectados en el mundo principal que eligieron aparecer.'
+  $('estado').textContent = 'Actualizado ' + new Date(s.at).toLocaleTimeString('es-CL') + ' · cada 5 s'
+  $('estado').classList.remove('mal')
+  pintarLista()
+}
+
+function sinDatos(texto, normal) {
+  for (const p of jugadores.values()) unmined && unmined.olMap.removeOverlay(p.overlay)
+  jugadores.clear()
+  if (siguiendo) seguir('')
+  $('estado').textContent = texto
+  $('estado').classList.toggle('mal', !normal)
+  $('resumen').textContent = 'Conectados en el mundo principal que eligieron aparecer.'
+  pintarLista()
+}
+
+function pintarLista() {
+  const lista = $('lista')
+  const nombres = [...jugadores.keys()].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
+  $('cuenta').textContent = nombres.length
+  lista.textContent = ''
+  if (!nombres.length) { lista.append(el('li', {}, el('div', {class: 'vacio', text: 'Nadie visible en el mapa ahora.'}))); return }
+  for (const nombre of nombres) {
+    const p = jugadores.get(nombre), j = p.dato
+    const pos = dentro(j) ? 'X ' + j.x + ' · Z ' + j.z : 'X ' + j.x + ' · Z ' + j.z + ' · fuera del mapa'
+    lista.append(el('li', {}, el('button', {type: 'button', 'aria-pressed': siguiendo === nombre ? 'true' : 'false', onclick: () => elegir(nombre)},
+      nuevaCara(j), el('span', {style: 'min-width:0'}, el('div', {class: 'nom', text: nombre}), el('div', {class: 'pos', text: pos})),
+      siguiendo === nombre ? el('span', {class: 'seguir', text: 'Siguiendo'}) : null)))
+  }
+}
+
+// Primer toque: centrar. Segundo toque sobre el mismo: seguir. Tercero: dejar de seguir.
+let ultimoElegido = ''
+function elegir(nombre) {
+  const p = jugadores.get(nombre)
+  if (!p) return
+  if (siguiendo === nombre) { seguir(''); ultimoElegido = ''; return }
+  if (ultimoElegido === nombre) { seguir(nombre); return }
+  ultimoElegido = nombre
+  unmined.olMap.getView().animate({center: aVista(p.actual[0], p.actual[1]), duration: 400})
+  avisar('Centrado en ' + nombre + '. Tócalo otra vez para seguirlo.')
+  cerrarPanelMovil()
+}
+function seguir(nombre) {
+  siguiendo = nombre
+  for (const [n, p] of jugadores) p.marca.classList.toggle('sigue', n === nombre)
+  if (nombre) { avisar('Siguiendo a ' + nombre + '. Arrastra el mapa para soltarlo.'); cerrarPanelMovil() }
+  pintarLista()
+}
+
+// Cada cuadro: posición interpolada entre la lectura anterior y la última. Cuesta poco: un overlay por jugador visible.
+function animar() {
+  const ahora = performance.now()
+  for (const [nombre, p] of jugadores) {
+    const t = Math.min(1, (ahora - p.t0) / p.dur)
+    const x = p.desde[0] + (p.hasta[0] - p.desde[0]) * t, z = p.desde[1] + (p.hasta[1] - p.desde[1]) * t
+    p.actual = [x, z]
+    p.overlay.setPosition(aVista(x, z))
+    if (nombre === siguiendo) unmined.olMap.getView().setCenter(aVista(x, z))
+  }
+  requestAnimationFrame(animar)
+}
+
+// Marcadores visibles o no: el botón y la casilla del panel van juntos y se recuerdan en este navegador.
+function verMarcas(si) {
+  $('map').classList.toggle('sin-marcas', !si)
+  $('ver-marcas').setAttribute('aria-pressed', si ? 'true' : 'false')
+  $('chk-marcas').checked = si
+  try { localStorage.setItem('mistral_mapa_marcas', si ? '1' : '0') } catch (e) {}
+}
+$('ver-marcas').onclick = () => verMarcas($('ver-marcas').getAttribute('aria-pressed') !== 'true')
+$('chk-marcas').onchange = e => verMarcas(e.target.checked)
+try { verMarcas(localStorage.getItem('mistral_mapa_marcas') !== '0') } catch (e) { verMarcas(true) }
+
+// Pantalla completa: la del navegador si existe (en iPhone no) y, si no, ocupar toda la ventana.
+const zona = $('zona')
+function completa(si) {
+  zona.classList.toggle('completa', si)
+  $('completa').setAttribute('aria-pressed', si ? 'true' : 'false')
+  $('completa').textContent = si ? '✕ Salir' : '⛶ Pantalla completa'
+  if (unmined) setTimeout(() => unmined.olMap.updateSize(), 50)
+}
+$('completa').onclick = () => {
+  const dentroAhora = zona.classList.contains('completa')
+  if (document.fullscreenElement) { document.exitFullscreen(); return }
+  if (!dentroAhora && zona.requestFullscreen) zona.requestFullscreen().catch(() => completa(true))
+  else completa(!dentroAhora)
+}
+document.addEventListener('fullscreenchange', () => completa(!!document.fullscreenElement))
+
+// En celular el panel es un cajón que sube desde abajo.
+function cerrarPanelMovil() { zona.classList.remove('panel-abierto'); $('abrir-panel').setAttribute('aria-expanded', 'false') }
+$('abrir-panel').onclick = () => {
+  const abierto = zona.classList.toggle('panel-abierto')
+  $('abrir-panel').setAttribute('aria-expanded', abierto ? 'true' : 'false')
+}
+
+iniciar()
+</script>
+</body>
+</html>

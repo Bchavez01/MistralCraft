@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MistralCraft VIII · En línea</title>
+<style>
+  :root { --fondo: #14161c; --panel: #1d2029; --borde: #2c303c; --texto: #e8e8ee; --tenue: #9095a5; --acento: #b48cff; --verde: #5fd08a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto); font: 15px/1.4 system-ui, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { display: flex; align-items: baseline; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--borde); }
+  header h1 { margin: 0; font-size: 20px; color: var(--acento); letter-spacing: .5px; }
+  header span { color: var(--tenue); }
+  main { flex: 1; display: grid; grid-template-columns: 280px 1fr; min-height: 0; }
+  aside { border-right: 1px solid var(--borde); padding: 14px; overflow-y: auto; background: var(--panel); }
+  aside h2 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; color: var(--tenue); letter-spacing: 1px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 6px; }
+  li.enmapa { cursor: pointer; }
+  li.enmapa:hover, li.enmapa:focus { background: #2a2e3a; outline: none; }
+  li img { width: 32px; height: 32px; image-rendering: pixelated; border-radius: 3px; background: #000; }
+  li img.skin { object-fit: none; object-position: -9999px 0; }
+  .nombre { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .estado { font-size: 12px; color: var(--tenue); }
+  .estado.visible { color: var(--verde); }
+  .vacio { color: var(--tenue); padding: 8px; }
+  section { position: relative; min-height: 0; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .completo { position: absolute; right: 12px; bottom: 12px; padding: 7px 12px; border-radius: 6px; background: var(--panel);
+    border: 1px solid var(--borde); color: var(--texto); text-decoration: none; font-size: 13px; }
+  .aviso { margin-top: 14px; font-size: 12px; color: var(--tenue); }
+  .recursos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+  .dato { background: var(--fondo); border: 1px solid var(--borde); border-radius: 6px; padding: 8px 10px; }
+  .dato b { display: block; font-size: 18px; }
+  .dato small { color: var(--tenue); font-size: 12px; }
+  .bien { color: var(--verde); } .medio { color: #f0c05a; } .mal { color: #ff6b6b; }
+  .barra { height: 4px; background: var(--borde); border-radius: 2px; margin-top: 5px; overflow: hidden; }
+  .barra i { display: block; height: 100%; background: var(--acento); }
+  .viejo { opacity: .45; }
+  @media (max-width: 700px) {
+    main { grid-template-columns: 1fr; grid-template-rows: auto 60vh; }
+    aside { border-right: 0; border-bottom: 1px solid var(--borde); max-height: 40vh; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>MistralCraft VIII</h1>
+  <span id="cuenta">Cargando…</span>
+</header>
+<main>
+  <aside>
+    <h2>Servidor</h2>
+    <div class="recursos" id="recursos"><div class="dato"><small>Cargando…</small></div></div>
+    <h2>Jugadores en línea</h2>
+    <ul id="lista"><li class="vacio">Cargando…</li></ul>
+    <p class="aviso">Solo aparecen en el mapa quienes lo eligieron en el juego con /mcdev mapa si. Haz clic en uno para centrar el mapa.</p>
+  </aside>
+  <section>
+    <iframe id="mapa" src="../" title="Mapa del servidor en vivo" onload="carasMapa()"></iframe>
+    <a class="completo" href="../" target="_blank" rel="noopener">Abrir mapa completo</a>
+  </section>
+</main>
+<script>
+// Datos: jugadores.json lo escribe el servidor (KubeJS) cada vez que alguien entra, sale o cambia su elección.
+// Las posiciones salen de BlueMap, que solo publica a los jugadores visibles.
+// Los mapas y sus nombres salen de la configuración de BlueMap (settings.json en su raíz web).
+let MAPAS = [], NOMBRES = {}, DATOS = '../maps', VIVO = '../maps'
+let jugadores = [], posiciones = {}
+
+async function cargarMapas() {
+  try {
+    const ajustes = await leer('../settings.json')
+    MAPAS = ajustes.maps || []
+    DATOS = '../' + (ajustes.mapDataRoot || 'maps')
+    VIVO = '../' + (ajustes.liveDataRoot || 'maps')
+    await Promise.all(MAPAS.map(async id => {
+      try { NOMBRES[id] = (await leer(DATOS + '/' + id + '/settings.json')).name || id } catch (e) { NOMBRES[id] = id }
+    }))
+  } catch (e) { MAPAS = [] }
+}
+
+async function leer(url) {
+  const r = await fetch(url + '?t=' + Date.now(), {cache: 'no-store'})
+  if (!r.ok) throw new Error(url + ': ' + r.status)
+  return r.json()
+}
+
+async function cargarJugadores() {
+  try { jugadores = (await leer('jugadores.json')).players || [] } catch (e) { jugadores = null }
+  pintar()
+  carasMapa()
+}
+
+// Caras desde la skin. El servidor está en modo sin conexión: BlueMap no consigue la cara y pone a Steve. El servidor
+// publica el código de la skin que SkinRestorer le dio a cada jugador; aquí se recorta la cara (8×8 desde 8,8) y encima
+// la capa del sombrero (desde 40,8). px es el tamaño en pantalla de cada píxel de la skin.
+function skinDe(j) {
+  return j && typeof j.skin === 'string' && /^[0-9a-f]{16,128}$/.test(j.skin) ? 'https://textures.minecraft.net/texture/' + j.skin : ''
+}
+function fondoCara(url, px) {
+  const capa = (x, y) => 'url("' + url + '") ' + (-x * 8 * px) + 'px ' + (-y * 8 * px) + 'px / ' + (64 * px) + 'px auto no-repeat'
+  return capa(5, 1) + ', ' + capa(1, 1)
+}
+
+// Los marcadores de jugador del mapa (BlueMap, misma dirección que esta página) reciben la cara con una hoja de estilo
+// que se reescribe con cada lista. Si BlueMap cambia su HTML, el mapa vuelve a mostrar sus caras sin romperse.
+function carasMapa() {
+  let doc
+  try { doc = document.getElementById('mapa').contentDocument } catch (e) { return }
+  if (!doc || !doc.head) return
+  let hoja = doc.getElementById('mistral-caras')
+  if (!hoja) { hoja = doc.createElement('style'); hoja.id = 'mistral-caras'; doc.head.append(hoja) }
+  const reglas = []
+  for (const j of jugadores || []) {
+    const url = skinDe(j)
+    if (!url || !/^[0-9a-f-]{36}$/.test(j.uuid)) continue
+    const m = '#map-container #bm-marker-bm-player-' + j.uuid
+    reglas.push(m + ' img { object-fit: none; object-position: -9999px 0; height: 32px; background: ' + fondoCara(url, 4) + '; }')
+    reglas.push(m + '[distance-data=med] img, ' + m + '[distance-data=far] img { height: 16px; background: ' + fondoCara(url, 2) + '; }')
+  }
+  hoja.textContent = reglas.join('\n')
+}
+
+// Id del mapa de BlueMap para una dimensión: minecraft:overworld es world; minecraft:the_nether, world_the_nether;
+// aether:the_aether, world_aether_the_aether.
+function mapaDe(dim) {
+  if (!dim) return null
+  const [ns, ruta] = dim.split(':')
+  const id = ns === 'minecraft' ? (ruta === 'overworld' ? 'world' : 'world_' + ruta) : 'world_' + ns + '_' + ruta.replace(/\//g, '_')
+  return MAPAS.includes(id) ? id : null
+}
+
+// Solo se consultan los mapas donde hay alguien visible: con nadie visible, no se pide nada.
+async function cargarPosiciones() {
+  const nuevas = {}
+  const consultar = [...new Set((jugadores || []).filter(j => j.mapa).map(j => mapaDe(j.dim)).filter(Boolean))]
+  await Promise.all(consultar.map(async mapa => {
+    try {
+      for (const p of (await leer(VIVO + '/' + mapa + '/live/players.json')).players || []) {
+        if (!p.foreign) nuevas[p.uuid] = {mapa, x: p.position.x, y: p.position.y, z: p.position.z}
+      }
+    } catch (e) { /* mapa sin datos en vivo */ }
+  }))
+  posiciones = nuevas
+  pintar()
+}
+
+// estado.json: el servidor lo escribe cada 5 s con TPS, MSPT, CPU y RAM de su proceso.
+function nivel(valor, bueno, regular, alReves) {
+  const ok = alReves ? valor <= bueno : valor >= bueno
+  const casi = alReves ? valor <= regular : valor >= regular
+  return ok ? 'bien' : casi ? 'medio' : 'mal'
+}
+function gb(bytes) { return (bytes / 1073741824).toLocaleString('es', {maximumFractionDigits: 1}) + ' GB' }
+function tiempo(ms) {
+  const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60
+  return h >= 24 ? Math.floor(h / 24) + ' d ' + (h % 24) + ' h' : h + ' h ' + m + ' min'
+}
+async function cargarRecursos() {
+  const caja = document.getElementById('recursos')
+  let e
+  try { e = await leer('estado.json') } catch (err) { caja.innerHTML = '<div class="dato"><small>Sin datos del servidor.</small></div>'; return }
+  const datos = [
+    ['TPS', e.tps.toLocaleString('es') + ' / 20', nivel(e.tps, 19, 15)],
+    ['MSPT', e.mspt.toLocaleString('es') + ' ms', nivel(e.mspt, 40, 50, true)]]
+  if (e.cpu !== undefined) datos.push(['CPU', e.cpu.toLocaleString('es') + ' %', nivel(e.cpu, 60, 85, true), e.cpu])
+  if (e.ram !== undefined) datos.push(['RAM', gb(e.ram) + ' de ' + gb(e.ramTotal), nivel(e.ram / e.ramTotal * 100, 75, 90, true), e.ram / e.ramTotal * 100])
+  datos.push(['Jugadores', e.players + ' / ' + e.max, ''])
+  if (e.uptime !== undefined) datos.push(['Encendido', tiempo(e.uptime), ''])
+  caja.textContent = ''
+  caja.classList.toggle('viejo', Date.now() - e.at > 30000)
+  caja.title = Date.now() - e.at > 30000 ? 'Datos de hace más de 30 s: el servidor puede estar detenido.' : ''
+  for (const [nombre, valor, clase, porcentaje] of datos) {
+    const d = document.createElement('div')
+    d.className = 'dato'
+    const t = document.createElement('small'); t.textContent = nombre
+    const v = document.createElement('b'); v.textContent = valor; if (clase) v.className = clase
+    d.append(t, v)
+    if (porcentaje !== undefined) {
+      const barra = document.createElement('div'); barra.className = 'barra'
+      const relleno = document.createElement('i'); relleno.style.width = Math.min(100, porcentaje).toFixed(0) + '%'
+      barra.append(relleno); d.append(barra)
+    }
+    caja.append(d)
+  }
+}
+
+function centrar(uuid) {
+  const p = posiciones[uuid]
+  if (!p) return
+  // Dirección de BlueMap: mapa:x:y:z:distancia:rotación:ángulo:inclinación:orto:modo
+  document.getElementById('mapa').src = '../#' + [p.mapa, p.x.toFixed(1), p.y.toFixed(1), p.z.toFixed(1), 120, 0, 0, 0, 1, 'flat'].join(':')
+}
+
+function pintar() {
+  const lista = document.getElementById('lista')
+  const cuenta = document.getElementById('cuenta')
+  lista.textContent = ''
+  if (jugadores === null) {
+    cuenta.textContent = 'Sin conexión con el servidor'
+    lista.innerHTML = '<li class="vacio">No se pudo leer la lista. Reintentando…</li>'
+    return
+  }
+  cuenta.textContent = jugadores.length === 1 ? '1 jugador en línea' : jugadores.length + ' jugadores en línea'
+  if (!jugadores.length) { lista.innerHTML = '<li class="vacio">Nadie conectado ahora.</li>'; return }
+  for (const j of jugadores) {
+    const li = document.createElement('li')
+    const cara = document.createElement('img')
+    cara.alt = ''
+    const cabeza = DATOS + '/' + (MAPAS[0] || 'world') + '/assets/playerheads/' + encodeURIComponent(j.uuid) + '.png'
+    const piel = skinDe(j)
+    const steve = () => { cara.onerror = null; cara.src = '../assets/steve.png' }
+    if (piel) {
+      cara.className = 'skin'
+      cara.style.background = fondoCara(piel, 4)
+      cara.onerror = () => { cara.className = ''; cara.style.background = ''; cara.onerror = steve; cara.src = cabeza }
+      cara.src = piel
+    } else {
+      cara.onerror = steve
+      cara.src = cabeza
+    }
+    const nombre = document.createElement('span')
+    nombre.className = 'nombre'
+    nombre.textContent = j.name
+    const estado = document.createElement('span')
+    const pos = posiciones[j.uuid]
+    estado.className = 'estado' + (pos ? ' visible' : '')
+    estado.textContent = pos ? NOMBRES[pos.mapa] || pos.mapa : j.mapa ? 'en el mapa' : 'oculto'
+    li.append(cara, nombre, estado)
+    if (pos) {
+      li.className = 'enmapa'
+      li.tabIndex = 0
+      li.title = 'Centrar el mapa en ' + j.name
+      li.onclick = () => centrar(j.uuid)
+      li.onkeydown = e => { if (e.key === 'Enter') centrar(j.uuid) }
+    }
+    lista.append(li)
+  }
+}
+
+cargarMapas().then(cargarJugadores).then(cargarPosiciones)
+cargarRecursos()
+setInterval(cargarRecursos, 5000)
+setInterval(cargarJugadores, 5000)
+setInterval(cargarPosiciones, 3000)
+</script>
+</body>
+</html>

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contratos · MistralCraft VIII</title>
+<link rel="stylesheet" href="comun.css">
+<style>
+  :root { --madera: #5a3b22; --madera2: #47301c; --tinta: #3a2814; --pergamino: #f1deb0; --sello: #b3262d; }
+  .portada { background: radial-gradient(ellipse at 50% -10%, #f0c05040, transparent 60%),
+    radial-gradient(ellipse at 15% 110%, #b3262d30, transparent 50%), radial-gradient(ellipse at 85% 110%, #5ce1e620, transparent 50%); }
+  .portada h2 { background: linear-gradient(90deg, #ffd98a, var(--oro) 40%, #ff9b6a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .portada .sello-grande { width: 88px; height: 88px; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e0484f, var(--sello) 60%, #6e1418); box-shadow: 0 6px 22px #b3262d66, inset 0 -4px 8px #0006;
+    animation: girar 9s ease-in-out infinite; }
+  .portada .sello-grande img { width: 48px; height: 48px; filter: drop-shadow(0 2px 0 #0007); }
+  @keyframes girar { 50% { transform: rotate(-8deg) scale(1.04); } }
+
+  /* En curso */
+  .vivos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 14px; }
+  .vivo { position: relative; border-radius: 16px; padding: 18px; overflow: hidden; border: 1px solid #f0c05066;
+    background: linear-gradient(160deg, #2a2418, #1a1b21 55%); box-shadow: 0 0 0 1px #0006, 0 12px 30px #0007; }
+  .vivo::before { content: ""; position: absolute; inset: -40% -10% auto auto; width: 220px; height: 220px; border-radius: 50%;
+    background: radial-gradient(circle, #f0c05033, transparent 70%); animation: brillo 4s ease-in-out infinite; }
+  @keyframes brillo { 50% { transform: scale(1.25); opacity: .6; } }
+  .vivo .arriba { display: flex; align-items: center; gap: 12px; position: relative; }
+  .vivo .arriba img.icono { width: 48px; height: 48px; padding: 6px; }
+  .vivo h3 { margin: 0; font-size: 19px; line-height: 1.2; }
+  .en-vivo { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #ff8080; text-transform: uppercase; letter-spacing: 1px; }
+  .en-vivo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #ff5a5a; animation: parpadeo 1.2s infinite; }
+  @keyframes parpadeo { 50% { opacity: .25; } }
+  .vivo p { margin: 10px 0; color: #ddd; position: relative; }
+  .reloj { display: flex; align-items: baseline; gap: 8px; margin: 12px 0; position: relative; }
+  .reloj b { white-space: nowrap; font: 800 clamp(22px, 5vw, 30px) ui-monospace, Consolas, monospace; color: var(--oro); letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+  .reloj.urgente b { color: #ff7070; }
+  .avance { position: relative; margin: 10px 0; }
+  .avance .barra { height: 12px; }
+  .avance .rotulo { display: flex; justify-content: space-between; font-size: 13px; color: var(--tenue); margin-bottom: 4px; }
+  .ganan { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; position: relative; }
+  .ganan .quien { background: #0007; border-radius: 99px; padding: 3px 10px 3px 3px; font-size: 13px; gap: 6px; }
+  .vivo .como { margin-top: 12px; position: relative; }
+
+  /* Favoritos de la comunidad */
+  .podio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: end; }
+  @media (max-width: 680px) { .podio { grid-template-columns: 1fr; } }
+  .favorito { text-align: center; border-radius: 14px; padding: 16px 12px; background: var(--panel); border: 1px solid var(--borde); }
+  .favorito .medalla { font: 800 15px ui-monospace, Consolas, monospace; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #121318; margin-bottom: 8px; }
+  .favorito.p1 { border-color: #f0c05099; background: linear-gradient(180deg, #f0c05022, var(--panel)); padding-top: 26px; }
+  .favorito.p1 .medalla { background: var(--oro); } .favorito.p2 .medalla { background: var(--plata); } .favorito.p3 .medalla { background: var(--bronce); }
+  .favorito b { display: block; font-size: 16px; }
+  .favorito .nota { font-size: 28px; font-weight: 800; color: var(--oro); font-variant-numeric: tabular-nums; }
+
+  .ganador { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; margin-bottom: 14px; padding: 18px 20px; border-radius: 16px; overflow: hidden;
+    border: 2px solid #f0c050aa; background: linear-gradient(110deg, #3a2c10, #1a1b21 60%); box-shadow: 0 0 0 4px #f0c05014, 0 14px 34px #0008; }
+  .ganador::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffff14 45%, transparent 60%); transform: translateX(-100%); animation: barrido 4.5s ease-in-out infinite; pointer-events: none; }
+  @keyframes barrido { 60%, 100% { transform: translateX(100%); } }
+  .ganador .trofeo { font-size: 46px; line-height: 1; filter: drop-shadow(0 4px 6px #0008); }
+  .ganador .rotulo-g { font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--oro); }
+  .ganador h3 { margin: 2px 0 4px; font-size: clamp(20px, 3.4vw, 28px); }
+  .ganador p { margin: 0; color: #d8d8e0; font-size: 14px; }
+  .ganador .marcador { text-align: center; }
+  .ganador .marcador b { display: block; font: 800 40px ui-monospace, Consolas, monospace; color: var(--oro); line-height: 1; }
+  .ganador .marcador span { font-size: 13px; color: var(--tenue); }
+  @media (max-width: 620px) { .ganador { grid-template-columns: auto 1fr; } .ganador .marcador { grid-column: 1 / -1; text-align: left; } .ganador .marcador b { display: inline; margin-right: 8px; } }
+  .notas button:disabled { opacity: .5; cursor: wait; }
+
+  /* Tablón */
+  .controles { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .controles select { font: inherit; color: var(--texto); background: var(--panel); border: 1px solid var(--borde); border-radius: 99px; padding: 6px 12px; }
+  .tablon { position: relative; padding: 26px 18px 30px; border-radius: 14px; border: 10px solid var(--madera2);
+    box-shadow: inset 0 0 40px #000a, 0 14px 40px #0008;
+    background:
+      repeating-linear-gradient(180deg, #0000 0 78px, #0006 78px 80px),
+      repeating-linear-gradient(93deg, #ffffff05 0 2px, transparent 2px 9px),
+      linear-gradient(180deg, #6b4628, var(--madera) 50%, #4d321d); }
+  .carteles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 26px 20px; }
+  .cartel { position: relative; color: var(--tinta); padding: 22px 16px 14px; border-radius: 3px; transform: rotate(var(--giro, -1deg));
+    background: radial-gradient(ellipse at 30% 20%, #fff5d6, var(--pergamino) 45%, #d8bd84 100%);
+    box-shadow: 0 10px 18px #0009, inset 0 0 30px #a0783e55; transition: transform .2s, box-shadow .2s; display: flex; flex-direction: column; }
+  .cartel:nth-child(3n+2) { --giro: 1.2deg; } .cartel:nth-child(3n) { --giro: -.4deg; } .cartel:nth-child(4n) { --giro: .6deg; }
+  .cartel:hover, .cartel:focus-within { transform: rotate(0) translateY(-4px) scale(1.02); box-shadow: 0 18px 30px #000b, inset 0 0 30px #a0783e55; z-index: 2; }
+  .cartel::before { content: ""; position: absolute; top: 7px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #eee, #888 50%, #333); box-shadow: 0 2px 3px #0008; }
+  .cartel[hidden] { display: none; }
+  .banda { display: block; text-align: center; font: 800 12px Georgia, "Times New Roman", serif; letter-spacing: 3px; text-transform: uppercase; color: #fff5d6;
+    background: var(--banda, #6e4a2a); margin: 0 -16px 12px; padding: 4px 0; box-shadow: 0 2px 0 #0003; }
+  .m-individual { --banda: #6e4a2a; } .m-global { --banda: #2a6e5e; } .m-carrera { --banda: #8a2a2a; } .m-ganador { --banda: #7a5a10; } .m-obra { --banda: #4a4f6e; } .m-apertura { --banda: #3c6e2a; }
+  .cartel .cab { display: flex; gap: 10px; align-items: center; }
+  .cartel .cab img { width: 40px; height: 40px; padding: 4px; flex: none; }
+  .cartel h3 { margin: 0; font: 700 19px/1.15 Georgia, "Times New Roman", serif; }
+  .cartel .codigo { font: 700 11px ui-monospace, Consolas, monospace; color: #7a5a3a; letter-spacing: 1px; }
+  .cartel .obj { margin: 10px 0 8px; font-size: 14px; line-height: 1.4; flex: 1; }
+  .cartel details { font-size: 12.5px; margin-bottom: 8px; color: #5a4228; }
+  .cartel summary { cursor: pointer; font-weight: 600; }
+  .recompensa { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; }
+  .sello { flex: none; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; text-align: center; color: #ffe9e9; line-height: 1;
+    background: radial-gradient(circle at 35% 30%, #e0484f, var(--sello) 60%, #6e1418); box-shadow: 0 3px 6px #0006, inset 0 -3px 6px #0005; transform: rotate(-12deg); }
+  .sello b { display: block; font-size: 19px; } .sello small { font-size: 10px; letter-spacing: 1px; font-weight: 700; }
+  .recompensa .cc-linea { font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 5px; }
+  .recompensa .cc-linea img { width: 20px; height: 20px; }
+  .recompensa .plazo { font-size: 13px; display: flex; align-items: center; gap: 5px; color: #5a4228; }
+  .recompensa .plazo img { width: 16px; height: 16px; }
+  .voto { border-top: 2px dashed #a0783e88; padding-top: 10px; }
+  .voto .que { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; }
+  .voto .media { font-size: 13px; color: #5a3a10; }
+  .notas { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .notas button { font: 800 15px ui-monospace, Consolas, monospace; aspect-ratio: 1; border-radius: 6px; cursor: pointer; border: 2px solid #8a6a40; color: var(--tinta);
+    background: color-mix(in srgb, #e8a317 calc(var(--n) * 12%), #f6e7c1); transition: transform .1s; }
+  .notas button:hover, .notas button:focus-visible { transform: translateY(-2px); border-color: var(--tinta); outline: none; }
+  .notas button[aria-pressed="true"] { background: var(--tinta); color: #ffe08a; border-color: var(--tinta); }
+  .histo { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; height: 26px; align-items: end; margin-top: 6px; }
+  .histo i { display: block; background: #338ced; border-radius: 3px 3px 0 0; min-height: 2px; opacity: .85; }
+  .histo-eje { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; font-size: 10px; text-align: center; color: #7a5a3a; }
+
+  /* Cómo funcionan */
+  .pasos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 12px; }
+  .paso { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; }
+  .paso .dibujo { height: 70px; display: grid; place-items: center; background: #0d0e12; border-radius: 8px; margin-bottom: 10px; }
+  .paso .dibujo img { width: 42px; height: 42px; padding: 4px; }
+  .paso h3 { margin: 0 0 4px; font-size: 16px; }
+  .paso p { margin: 0; color: #cfcfd6; font-size: 14px; }
+  .modos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 10px; margin-top: 14px; }
+  .modo { display: flex; gap: 10px; align-items: flex-start; background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .modo .banda { margin: 2px 0 0; padding: 3px 8px; border-radius: 4px; font-size: 10px; letter-spacing: 1.5px; flex: none; min-width: 92px; }
+
+  /* Salón de ganadores */
+  .salon { display: flex; flex-direction: column; gap: 8px; }
+  .hecho { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 10px 14px; }
+  .hecho .fecha { text-align: center; line-height: 1.1; color: var(--tenue); font-size: 12px; }
+  .hecho .fecha b { display: block; font-size: 20px; color: var(--texto); }
+  .hecho h3 { margin: 0; font-size: 15px; }
+  .hecho .lista { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .hecho .lista .quien { background: #0006; border-radius: 99px; padding: 2px 10px 2px 2px; font-size: 13px; gap: 6px; }
+  .est { font-size: 12px; font-weight: 700; border-radius: 99px; padding: 3px 10px; white-space: nowrap; }
+  .est.completed { background: #5ee27a22; color: var(--verde); } .est.expired { background: #ffffff12; color: var(--tenue); }
+  .est.cancelled { background: #ff6b6b1f; color: var(--rojo); } .est.held { background: #f0c05022; color: var(--oro); }
+  @media (max-width: 560px) { .hecho { grid-template-columns: 44px 1fr; } .hecho .est { grid-column: 2; justify-self: start; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>MistralCraft VIII</h1>
+  <nav>
+    <a href="index.html">Rendimiento</a>
+    <a href="maestrias.html">Maestrías</a>
+    <a href="contratos.html" aria-current="page">Contratos</a>
+    <a href="rankings.html">Rankings</a>
+    <a href="jugadores.html">Jugadores</a>
+    <a href="mercado.html">Mercado</a>
+    <a href="mapa.html">Mapa del mundo</a>
+  </nav>
+</header>
+<main>
+  <section class="portada" aria-labelledby="t-portada">
+    <div class="sello-grande" aria-hidden="true"><img class="px" src="img/papel.png" alt=""></div>
+    <h2 id="t-portada">Tablón de contratos</h2>
+    <p>Encargos por tiempo limitado: caza, construye, explora y cobra CC y PG en tu monedero. Tú eliges cuál sale después: vota del 1 al 7.</p>
+    <div class="cifras" id="cifras"></div>
+  </section>
+
+  <section aria-labelledby="t-vivos">
+    <h2 id="t-vivos">En curso ahora</h2>
+    <p class="sub">Aparecen en pantalla con una barra de tiempo. El marcador de la derecha te muestra tu avance.</p>
+    <div class="vivos" id="vivos"></div>
+  </section>
+
+  <section aria-labelledby="t-fav">
+    <h2 id="t-fav">Los favoritos de la comunidad</h2>
+    <p class="sub">El administrador mira esta lista para elegir el próximo. Con pocos votos la nota pesa menos, para que un solo 7 no gane: cada contrato parte como si tuviera tres votos de 4.</p>
+    <div id="ganador"></div>
+    <div class="podio" id="podio"></div>
+  </section>
+
+  <section aria-labelledby="t-tablon">
+    <h2 id="t-tablon">Vota el próximo contrato</h2>
+    <p class="sub">Pulsa una nota del 1 (no me interesa) al 7 (¡lo quiero ya!) y queda guardada al instante. Un voto por conexión a internet (IP) y contrato; si votas otra vez, se cambia. Al publicarse un contrato, sus votos vuelven a cero.</p>
+    <div class="controles">
+      <div class="chips" id="modos" role="group" aria-label="Filtrar por modalidad"></div>
+      <label class="tenue">Ordenar
+        <select id="orden">
+          <option value="votos">Mejor nota</option>
+          <option value="pg">Más PG</option>
+          <option value="cc">Más CC</option>
+          <option value="corto">Más cortos</option>
+          <option value="codigo">Número</option>
+        </select>
+      </label>
+    </div>
+    <div class="tablon"><div class="carteles" id="carteles"></div></div>
+  </section>
+
+  <section aria-labelledby="t-como">
+    <h2 id="t-como">Cómo funcionan</h2>
+    <p class="sub">Los contratos no se activan solos: los publica un administrador, y a veces hay que apuntarse.</p>
+    <div class="pasos">
+      <div class="paso"><div class="dibujo"><img class="px casillero" src="img/campana.png" alt=""></div><h3>1 · Se publica</h3><p>Sale un título en pantalla, un mensaje en el chat y una barra arriba con el tiempo que queda.</p></div>
+      <div class="paso"><div class="dibujo"><img class="px casillero" src="img/pluma.png" alt=""></div><h3>2 · Te apuntas</h3><p>En la mayoría ya participas. Si el mensaje trae <b>[Activar]</b>, púlsalo o escribe el comando que aparece arriba.</p></div>
+      <div class="paso"><div class="dibujo"><img class="px casillero" src="img/espada.png" alt=""></div><h3>3 · Cumples</h3><p>Solo cuenta lo que haces después de publicarse. El marcador lateral te dice cuánto te falta.</p></div>
+      <div class="paso"><div class="dibujo"><img class="px casillero" src="img/pg.png" alt=""></div><h3>4 · Cobras</h3><p>Los CC y PG entran solos a tu monedero. Míralo con <code>/mcdev saldo</code>.</p></div>
+    </div>
+    <div class="modos" id="leyenda"></div>
+  </section>
+
+  <section aria-labelledby="t-salon">
+    <h2 id="t-salon">Salón de ganadores</h2>
+    <p class="sub">Los últimos contratos cerrados y quién cobró.</p>
+    <div class="salon" id="salon"></div>
+    <p class="estado-datos" id="estado-datos">Cargando…</p>
+  </section>
+</main>
+<script src="comun.js"></script>
+<script>
+'use strict'
+const MODOS = {
+  individual: {clase: 'm-individual', banda: 'Individual', texto: 'Cada uno cumple el suyo y cobra el premio completo.'},
+  global: {clase: 'm-global', banda: 'Global', texto: 'Todo el servidor suma a una meta. Cobra cada uno según lo que aportó.'},
+  'primeros 3': {clase: 'm-carrera', banda: 'Carrera', texto: 'Cobran solo los tres primeros en terminar.'},
+  'un ganador': {clase: 'm-ganador', banda: 'Un ganador', texto: 'Una sola persona se lleva el premio.'},
+  obra: {clase: 'm-obra', banda: 'Obra', texto: 'Proyecto de construcción: se postula y un inspector revisa cada etapa.'},
+  apertura: {clase: 'm-apertura', banda: 'Apertura', texto: 'Para estrenar algo nuevo del servidor.'},
+}
+const modo = m => MODOS[m] || {clase: 'm-individual', banda: m || 'Contrato', texto: ''}
+const ICONOS = {kill: 'espada', boss: 'aliento', craft: 'pico', table: 'pico', place: 'mapa_lleno', point: 'mapa_lleno', dimension: 'mapa_lleno',
+  biome: 'mapa', discovery: 'mapa', photo: 'papel', trade: 'esmeralda', work: 'ladrillo', council: 'campana'}
+const icono = s => 'img/' + (ICONOS[s] || 'papel') + '.png'
+const premio = texto => {
+  const m = /([\d.]+) CC \/ (\d+) PG/.exec(texto || '')
+  return m ? {cc: Number(m[1].replace(/\./g, '')), pg: Number(m[2])} : {cc: 0, pg: 0}
+}
+// Notas de la página (servidor_web/servidor.py): {notas: {CTR-xx: {media, n, dist}}, mios: {CTR-xx: nota}}.
+const SIN_VOTOS = {media: 0, n: 0, dist: [0, 0, 0, 0, 0, 0, 0]}
+let urna = {notas: {}, mios: {}}, urnaActiva = false
+let datos = null, filtro = 'todos'
+const votosDe = v => urna.notas[v.ctr] || SIN_VOTOS
+// Nota ajustada: parte como si tuviera tres votos de 4, así un solo 7 no gana a diez votos de 6.
+const puntaje = v => { const x = votosDe(v); return (3 * 4 + x.media * x.n) / (3 + x.n) }
+
+function cifras(c) {
+  const caja = document.getElementById('cifras')
+  caja.replaceChildren()
+  const total = c.historial.reduce((n, h) => n + h.ganadores.length, 0)
+  const votos = c.votables.reduce((n, v) => n + votosDe(v).n, 0)
+  for (const [valor, texto, img] of [[c.activos.length, 'en curso', 'reloj'], [c.votables.length, 'por votar', 'papel'], [votos, 'votos', 'campana'], [total, 'premios cobrados', 'pg']]) {
+    caja.append(el('div', {class: 'cifra'}, el('b', {}, el('img', {class: 'px', src: 'img/' + img + '.png', alt: ''}), fmt(valor)), el('span', {}, texto)))
+  }
+}
+
+function vivos(lista) {
+  const caja = document.getElementById('vivos')
+  caja.replaceChildren()
+  if (!lista.length) {
+    caja.append(el('div', {class: 'vacio'}, 'Ahora no hay contratos en curso. Vota abajo cuál quieres que salga.'))
+    return
+  }
+  for (const c of lista) {
+    const m = modo(c.modo)
+    const reloj = el('div', {class: 'reloj'}, el('b', {'data-fin': c.fin || ''}, c.fin ? queda(c.fin - Date.now()) : 'Sin plazo'), el('span', {class: 'tenue'}, c.fin ? 'para que termine' : ''))
+    const tarjeta = el('article', {class: 'vivo'},
+      el('div', {class: 'arriba'}, el('img', {class: 'px casillero icono', src: icono(c.senal), alt: ''}),
+        el('div', {}, el('span', {class: 'en-vivo'}, 'En vivo · ' + m.banda), el('h3', {}, c.nombre))),
+      el('p', {}, c.objetivo + (c.bioma ? ' Bioma: ' + c.bioma.replace(/^.*:/, '').replace(/_/g, ' ') + '.' : '')),
+      el('div', {}, el('span', {class: 'etiqueta'}, c.premio), ' ', el('span', {class: 'etiqueta'}, fmt(c.participantes) + ' participando')),
+      reloj)
+    if (c.avance) {
+      const pct = Math.min(100, c.avance.meta ? c.avance.hecho * 100 / c.avance.meta : 0)
+      const barra = el('div', {class: 'barra', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': c.avance.meta, 'aria-valuenow': c.avance.hecho}, el('i'))
+      barra.firstChild.style.width = pct + '%'
+      tarjeta.append(el('div', {class: 'avance'}, el('div', {class: 'rotulo'},
+        el('span', {}, c.modo === 'global' ? 'Meta del servidor' : 'Plazas ganadas'), el('b', {}, fmt(c.avance.hecho) + ' / ' + fmt(c.avance.meta))), barra))
+    }
+    if (c.ganadores.length) {
+      tarjeta.append(el('div', {class: 'ganan'}, c.ganadores.slice(0, 8).map(g => el('span', {class: 'quien'}, cara(g, 22), el('a', {href: perfil(g.nombre)}, g.nombre)))))
+    }
+    const como = el('div', {class: 'como'})
+    if (c.activar) como.append(comando('/mcdev activar ' + c.publicacion, 'pégalo en el chat para apuntarte'))
+    else if (c.postular) como.append(comando('/mcdev postular ' + c.publicacion + ' {"nota":""}', 'escribe tu propuesta entre las comillas'))
+    else como.append(el('span', {class: 'etiqueta'}, '✓ Participas automáticamente'))
+    tarjeta.append(como)
+    caja.append(tarjeta)
+  }
+}
+
+// Mejor nota primero; con la misma nota, el que tiene más votos.
+const porVotos = (a, b) => puntaje(b) - puntaje(a) || votosDe(b).n - votosDe(a).n || a.ctr.localeCompare(b.ctr)
+
+function podio(lista) {
+  const caja = document.getElementById('podio')
+  caja.replaceChildren()
+  const top = lista.filter(v => votosDe(v).n).sort(porVotos).slice(0, 3)
+  ganador(top[0])
+  if (!top.length) {
+    caja.append(el('div', {class: 'vacio', style: 'grid-column: 1 / -1'}, 'Todavía nadie vota. ¡Sé el primero!'))
+    return
+  }
+  // En pantalla ancha el primero va al centro.
+  const orden = top.length === 3 && innerWidth > 680 ? [top[1], top[0], top[2]] : top
+  for (const v of orden) {
+    const puesto = top.indexOf(v) + 1
+    caja.append(el('div', {class: 'favorito p' + puesto},
+      el('span', {class: 'medalla'}, puesto + 'º'),
+      el('div', {}, el('img', {class: 'px casillero', src: icono(v.senal), alt: '', style: 'width:40px;height:40px;padding:4px'})),
+      el('b', {}, v.nombre),
+      el('div', {class: 'nota'}, dec(votosDe(v).media, 1)),
+      el('div', {class: 'tenue'}, 'de 7 · ' + votosDe(v).n + (votosDe(v).n === 1 ? ' voto' : ' votos'))))
+  }
+}
+
+function filtros(lista) {
+  const caja = document.getElementById('modos')
+  const presentes = ['todos'].concat(Object.keys(MODOS).filter(m => lista.some(v => v.modo === m)))
+  caja.replaceChildren(...presentes.map(m => el('button', {type: 'button', 'aria-pressed': String(filtro === m),
+    onclick: () => { filtro = m; pintarTablon() }}, m === 'todos' ? 'Todos' : modo(m).banda)))
+}
+
+function cartel(v) {
+  const m = modo(v.modo)
+  const p = premio(v.premio)
+  const notas = el('div', {class: 'notas', role: 'group', 'aria-label': 'Tu nota para ' + v.nombre})
+  for (let n = 1; n <= 7; n++) {
+    const b = el('button', {type: 'button', 'aria-pressed': String(urna.mios[v.ctr] === n), title: n + ' de 7', onclick: () => votar(v, n, notas)}, String(n))
+    b.style.setProperty('--n', n)
+    notas.append(b)
+  }
+  const vv = votosDe(v)
+  const max = Math.max(1, ...vv.dist)
+  const histo = el('div', {class: 'histo', 'aria-hidden': 'true'}, vv.dist.map(c => { const i = el('i'); i.style.height = (c / max * 100) + '%'; return i }))
+  return el('article', {class: 'cartel ' + m.clase, 'data-modo': v.modo},
+    el('span', {class: 'banda'}, m.banda),
+    el('div', {class: 'cab'}, el('img', {class: 'px casillero', src: icono(v.senal), alt: ''}),
+      el('div', {}, el('div', {class: 'codigo'}, v.ctr), el('h3', {}, v.nombre))),
+    el('p', {class: 'obj'}, v.objetivo),
+    el('div', {class: 'recompensa'},
+      el('div', {class: 'sello', title: p.pg + ' PG'}, el('div', {}, el('b', {}, String(p.pg)), el('small', {}, 'PG'))),
+      el('div', {}, el('div', {class: 'cc-linea'}, el('img', {class: 'px', src: 'img/cc.png', alt: ''}), fmt(p.cc) + ' CC'),
+        el('div', {class: 'plazo'}, el('img', {class: 'px', src: 'img/reloj.png', alt: ''}), 'Dura ' + duracion(v.horas)))),
+    v.condiciones ? el('details', {}, el('summary', {}, 'Condiciones'), el('div', {}, v.condiciones)) : null,
+    el('div', {class: 'voto'},
+      el('div', {class: 'que'}, el('span', {}, urna.mios[v.ctr] ? 'Tu nota: ' + urna.mios[v.ctr] + ' (puedes cambiarla)' : '¿Lo quieres? Tu nota:'),
+        el('span', {class: 'media'}, vv.n ? '★ ' + dec(vv.media, 1) + ' · ' + vv.n + (vv.n === 1 ? ' voto' : ' votos') : 'Sin votos')),
+      notas,
+      vv.n ? [histo, el('div', {class: 'histo-eje', 'aria-hidden': 'true'}, [1, 2, 3, 4, 5, 6, 7].map(n => el('span', {}, String(n))))] : null))
+}
+
+function pintarTablon() {
+  if (!datos) return
+  const lista = datos.contratos.votables.slice()
+  filtros(lista)
+  const orden = document.getElementById('orden').value
+  const cmp = {votos: porVotos, pg: (a, b) => premio(b.premio).pg - premio(a.premio).pg, cc: (a, b) => premio(b.premio).cc - premio(a.premio).cc,
+    corto: (a, b) => a.horas - b.horas, codigo: (a, b) => a.ctr.localeCompare(b.ctr)}[orden]
+  lista.sort((a, b) => cmp(a, b) || a.ctr.localeCompare(b.ctr))
+  const caja = document.getElementById('carteles')
+  const visibles = lista.filter(v => filtro === 'todos' || v.modo === filtro)
+  caja.replaceChildren(...visibles.map(cartel))
+  if (!visibles.length) caja.append(el('div', {class: 'vacio', style: 'grid-column: 1 / -1'}, 'No hay contratos por votar.'))
+}
+
+function salon(lista) {
+  const caja = document.getElementById('salon')
+  caja.replaceChildren()
+  if (!lista.length) { caja.append(el('div', {class: 'vacio'}, 'Todavía no se cierra ningún contrato.')); return }
+  const ESTADO = {completed: 'Completado', expired: 'Terminó el plazo', cancelled: 'Cancelado', held: 'En revisión'}
+  for (const h of lista) {
+    const f = new Date(h.cerrado)
+    caja.append(el('div', {class: 'hecho'},
+      el('div', {class: 'fecha'}, el('b', {}, String(f.getDate())), f.toLocaleDateString('es-CL', {month: 'short'})),
+      el('div', {}, el('h3', {}, h.nombre),
+        h.ganadores.length ? el('div', {class: 'lista'}, h.ganadores.map(g => el('span', {class: 'quien'}, cara(g, 20),
+          el('a', {href: perfil(g.nombre)}, g.nombre), el('span', {class: 'pg'}, '+' + g.pg + ' PG'))))
+          : el('div', {class: 'tenue', style: 'font-size:13px'}, 'Nadie cobró esta vez.')),
+      el('span', {class: 'est ' + h.estado}, ESTADO[h.estado] || h.estado)))
+  }
+}
+
+document.getElementById('leyenda').append(...Object.values(MODOS).map(m => el('div', {class: 'modo'}, el('span', {class: 'banda ' + m.clase}, m.banda), el('span', {}, m.texto))))
+document.getElementById('orden').addEventListener('change', pintarTablon)
+
+comunidad(d => {
+  if (!d) {
+    for (const id of ['vivos', 'podio', 'carteles', 'salon']) document.getElementById(id).replaceChildren(el('div', {class: 'vacio', style: 'grid-column: 1 / -1'}, 'Sin datos del servidor todavía.'))
+    return
+  }
+  datos = d
+  vivos(d.contratos.activos)
+  salon(d.contratos.historial)
+  leerUrna()
+})
+
+function pintarVotos() {
+  if (!datos) return
+  cifras(datos.contratos)
+  podio(datos.contratos.votables)
+  pintarTablon()
+}
+
+async function leerUrna() {
+  try {
+    const r = await fetch('api/votos?' + Date.now(), {cache: 'no-store'})
+    if (!r.ok) throw new Error(r.status)
+    urna = await r.json()
+    urnaActiva = true
+  } catch (e) {
+    urnaActiva = false
+  }
+  pintarVotos()
+}
+
+async function votar(v, n, grupo) {
+  for (const b of grupo.children) b.disabled = true
+  try {
+    const r = await fetch('api/votar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({contrato: v.ctr, nota: n})})
+    const cuerpo = await r.json().catch(() => null)
+    if (!cuerpo) throw new Error('sin servidor de votos')
+    if (cuerpo.notas) urna = cuerpo
+    avisar(r.ok ? cuerpo.mensaje + ' ' + v.nombre + ': ' + n + '/7' : cuerpo.error)
+    pintarVotos()
+  } catch (e) {
+    avisar('La votación no está disponible ahora. Inténtalo más tarde.')
+    for (const b of grupo.children) b.disabled = false
+  }
+}
+
+// El más votado, destacado arriba del podio.
+function ganador(v) {
+  const caja = document.getElementById('ganador')
+  caja.replaceChildren()
+  if (!v) return
+  const x = votosDe(v)
+  caja.append(el('div', {class: 'ganador'},
+    el('div', {class: 'trofeo', 'aria-hidden': 'true'}, '🏆'),
+    el('div', {}, el('div', {class: 'rotulo-g'}, 'El más votado ahora'), el('h3', {}, v.nombre),
+      el('p', {}, v.objetivo + ' · Premio: ' + v.premio + ' · ' + duracion(v.horas))),
+    el('div', {class: 'marcador'}, el('b', {}, dec(x.media, 1)), el('span', {}, 'de 7 · ' + x.n + (x.n === 1 ? ' voto' : ' votos')))))
+}
+
+// Cuenta regresiva de los contratos en curso, cada segundo.
+setInterval(() => {
+  for (const b of document.querySelectorAll('.reloj b[data-fin]')) {
+    const fin = Number(b.dataset.fin)
+    if (!fin) continue
+    b.textContent = queda(fin - Date.now())
+    b.parentElement.classList.toggle('urgente', fin - Date.now() < 600000)
+  }
+}, 1000)
+</script>
+</body>
+</html>

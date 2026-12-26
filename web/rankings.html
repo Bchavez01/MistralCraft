@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rankings · MistralCraft VIII</title>
+<link rel="stylesheet" href="comun.css">
+<style>
+  .portada { background: radial-gradient(ellipse at 50% 0%, #5ce1e633, transparent 60%), radial-gradient(ellipse at 50% 120%, #f0c05030, transparent 60%); padding-bottom: 10px; }
+  .portada h2 { background: linear-gradient(90deg, var(--cian), #fff 50%, var(--oro)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* Podio */
+  .podio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; max-width: 760px; margin: 10px auto 0; gap: 10px; }
+  .puesto { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+  .puesto .cuerpo { filter: drop-shadow(0 10px 10px #0009); margin-bottom: 6px; animation: respirar 3.5s ease-in-out infinite; }
+  .puesto.p2 .cuerpo { animation-delay: -1.1s; } .puesto.p3 .cuerpo { animation-delay: -2.2s; }
+  @keyframes respirar { 50% { transform: translateY(-5px); } }
+  .corona { font-size: 26px; line-height: 1; margin-bottom: 4px; animation: respirar 3.5s ease-in-out infinite; }
+  .puesto a { color: var(--texto); text-decoration: none; font-weight: 700; font-size: 17px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .puesto a:hover { text-decoration: underline; }
+  .bloque { width: 100%; border-radius: 8px 8px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 10px; gap: 4px;
+    box-shadow: inset 0 3px 0 #ffffff55, inset 0 -6px 0 #0004; }
+  .bloque .n { font: 900 34px ui-monospace, Consolas, monospace; color: #0009; line-height: 1; }
+  .datos-podio { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; margin: 2px 0 8px; font-size: 14px; }
+  .p1 .bloque { height: 120px; background: linear-gradient(180deg, #ffd75e, #c9961f); }
+  .p2 .bloque { height: 86px; background: linear-gradient(180deg, #e8eef6, #9aa6b5); }
+  .p3 .bloque { height: 62px; background: linear-gradient(180deg, #e7a06a, #a4602e); }
+  .bloque .moneda { color: #121318; font-size: 15px; background: #ffffff8c; border-radius: 99px; padding: 1px 10px; }
+  .titulo-mini { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--oro); }
+  .titulo-mini img { width: 16px; height: 16px; }
+
+  .vistas { justify-content: center; margin: 0 0 18px; }
+  .vistas button { font-size: 15px; padding: 7px 16px; }
+  .vistas .punto { margin-right: 2px; }
+
+  /* Tablas */
+  .pos { font: 800 15px ui-monospace, Consolas, monospace; color: var(--tenue); width: 40px; }
+  tr.yo td { background: #f0c0500f; }
+  .prog { display: flex; align-items: center; gap: 8px; min-width: 140px; }
+  .prog .barra { flex: 1; }
+  .prog span { font-size: 13px; color: var(--tenue); width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+  .pips { display: inline-flex; gap: 3px; }
+  .pips i { width: 22px; height: 10px; border-radius: 3px; background: #ffffff14; font-style: normal; }
+  .pips i.ok { background: var(--g, var(--oro)); }
+  .selector { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; margin: 0 0 14px; }
+  .selector button { aspect-ratio: 1; padding: 6px; cursor: pointer; position: relative; }
+  .selector button img { width: 100%; height: 100%; }
+  .selector button[aria-pressed="true"] { outline: 3px solid var(--oro); outline-offset: 1px; }
+  .libro-tit { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .libro-tit img { width: 44px; height: 44px; padding: 5px; }
+  .libro-tit b { font-size: 19px; display: block; }
+  .corona-ok { color: var(--oro); font-weight: 700; }
+
+  /* Competencias */
+  .competencias { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+  .comp { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 14px; position: relative; overflow: hidden; }
+  .comp::after { content: ""; position: absolute; right: -30px; top: -30px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c, #f0c050) 22%, transparent), transparent 70%); }
+  .comp .cab { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .comp .cab img { width: 44px; height: 44px; padding: 5px; flex: none; }
+  .comp h3 { margin: 0; font-size: 18px; }
+  .comp .cab span { color: var(--tenue); font-size: 13px; }
+  .comp ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .comp li { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; background: #0005; }
+  .comp li .m { font: 800 13px ui-monospace, Consolas, monospace; text-align: center; border-radius: 50%; width: 24px; height: 24px; display: grid; place-items: center; color: #121318; background: #ffffff30; }
+  .comp li:nth-child(1) .m { background: var(--oro); } .comp li:nth-child(2) .m { background: var(--plata); } .comp li:nth-child(3) .m { background: var(--bronce); }
+  .comp li b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .comp li small { color: var(--tenue); font-weight: 400; }
+  .comp .mas { margin-top: 8px; font: inherit; font-size: 13px; color: var(--cian); background: none; border: 0; cursor: pointer; padding: 2px 0; }
+  .comp .nota { font-size: 12px; color: var(--tenue); margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MistralCraft VIII</h1>
+  <nav>
+    <a href="index.html">Rendimiento</a>
+    <a href="maestrias.html">Maestrías</a>
+    <a href="contratos.html">Contratos</a>
+    <a href="rankings.html" aria-current="page">Rankings</a>
+    <a href="jugadores.html">Jugadores</a>
+    <a href="mercado.html">Mercado</a>
+    <a href="mapa.html">Mapa del mundo</a>
+  </nav>
+</header>
+<main>
+  <section class="portada" aria-labelledby="t-portada">
+    <h2 id="t-portada">Rankings</h2>
+    <p>¿Quién lidera el servidor? Prestigio, maestrías y nueve competencias para presumir.</p>
+    <div class="chips vistas" id="vistas" role="group" aria-label="Qué jugadores mostrar"></div>
+    <div class="podio" id="podio"></div>
+  </section>
+
+  <section aria-labelledby="t-general">
+    <h2 id="t-general">Ranking de prestigio</h2>
+    <p class="sub">Ordenado por PG: los ganas con desafíos de maestría y contratos. El progreso cuenta los 256 desafíos de las 16 maestrías.</p>
+    <div class="tabla"><table id="general"></table></div>
+  </section>
+
+  <section aria-labelledby="t-libro">
+    <h2 id="t-libro">Ranking por maestría</h2>
+    <p class="sub">Elige una maestría para ver quién va más adelante. Solo aparecen quienes la tienen activa.</p>
+    <div class="selector" id="selector" role="group" aria-label="Maestría"></div>
+    <div class="libro-tit" id="libro-tit"></div>
+    <div class="tabla"><table id="por-libro"></table></div>
+  </section>
+
+  <section aria-labelledby="t-comp">
+    <h2 id="t-comp">Competencias</h2>
+    <p class="sub">Salen de las estadísticas de Minecraft de cada jugador, también de lo que hizo antes de las maestrías. Se actualizan mientras juegas.</p>
+    <div class="competencias" id="competencias"></div>
+    <p class="estado-datos" id="estado-datos">Cargando…</p>
+  </section>
+</main>
+<script src="comun.js"></script>
+<script>
+'use strict'
+let datos = null, vista = 'todos'
+// Todos los que han jugado, o solo los conectados. Cambia el podio, las tablas y las competencias.
+const lista = () => datos ? datos.jugadores.filter(j => vista === 'todos' || j.online) : []
+
+function vistas() {
+  const todos = datos ? datos.jugadores.length : 0, enLinea = datos ? datos.jugadores.filter(j => j.online).length : 0
+  document.getElementById('vistas').replaceChildren(
+    el('button', {type: 'button', 'aria-pressed': String(vista === 'todos'), onclick: () => cambiar('todos')}, 'Todos los jugadores · ' + todos),
+    el('button', {type: 'button', 'aria-pressed': String(vista === 'online'), onclick: () => cambiar('online')}, el('span', {class: 'punto on'}), 'En línea ahora · ' + enLinea))
+}
+
+function cambiar(v) {
+  vista = v
+  pintar()
+}
+
+function pintar() {
+  vistas()
+  podio(lista())
+  general(lista())
+  porLibro()
+  competencias(lista())
+}
+let libroElegido = LIBROS_CORTOS[0] ? LIBROS_CORTOS[0].codigo : 'EXP'
+const abiertas = new Set()
+
+const quien = (j, tam = 28) => el('div', {class: 'quien'}, cara(j, tam), el('a', {href: perfil(j.nombre)}, j.nombre), j.online ? el('span', {class: 'punto on', title: 'Conectado'}) : null)
+const tituloMini = j => j.titulo ? el('span', {class: 'titulo-mini', title: (POR_LIBRO[j.titulo.codigo] || {}).nombre || j.titulo.codigo},
+  el('img', {class: 'px casillero', src: iconoLibro(j.titulo.codigo, j.titulo.ruta), alt: ''}), j.titulo.codigo + ' ' + j.titulo.nivel) : null
+
+function podio(lista) {
+  const caja = document.getElementById('podio')
+  caja.replaceChildren()
+  const top = lista.slice(0, 3)
+  if (!top.length) { caja.append(el('div', {class: 'vacio', style: 'grid-column: 1 / -1'}, vista === 'online' ? 'No hay nadie conectado ahora.' : 'Todavía no hay jugadores en el ranking.')); return }
+  const ancho = innerWidth < 520 ? 5 : 7
+  for (const i of [1, 0, 2]) {
+    const j = top[i]
+    if (!j) { caja.append(el('div')); continue }
+    caja.append(el('div', {class: 'puesto p' + (i + 1)},
+      i === 0 ? el('div', {class: 'corona', 'aria-hidden': 'true'}, '👑') : null,
+      cuerpo(j, i === 0 ? ancho + 1 : ancho),
+      el('a', {href: perfil(j.nombre)}, j.nombre),
+      el('div', {class: 'datos-podio'}, tituloMini(j), moneda(j.pg, 'pg')),
+      el('div', {class: 'bloque'}, el('span', {class: 'n'}, String(i + 1)))))
+  }
+}
+
+function general(lista) {
+  const t = document.getElementById('general')
+  t.replaceChildren(el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', {}, 'Jugador'), el('th', {}, 'Título'), el('th', {class: 'n'}, 'Maestrías'),
+    el('th', {}, 'Progreso'), el('th', {class: 'n'}, 'PG'))))
+  const cuerpoT = el('tbody')
+  lista.forEach((j, i) => {
+    const barra = el('div', {class: 'barra'}, el('i'))
+    barra.firstChild.style.width = Math.min(100, j.progreso) + '%'
+    cuerpoT.append(el('tr', {}, el('td', {class: 'pos'}, String(i + 1)), el('td', {}, quien(j)), el('td', {}, tituloMini(j) || el('span', {class: 'tenue'}, '—')),
+      el('td', {class: 'n'}, String(j.maestrias)), el('td', {}, el('div', {class: 'prog'}, barra, el('span', {}, dec(j.progreso) + ' %'))),
+      el('td', {class: 'n'}, moneda(j.pg, 'pg'))))
+  })
+  if (!lista.length) cuerpoT.append(el('tr', {}, el('td', {colspan: 6, class: 'tenue'}, vista === 'online' ? 'No hay nadie conectado ahora.' : 'Sin jugadores todavía.')))
+  t.append(cuerpoT)
+}
+
+function selector() {
+  const caja = document.getElementById('selector')
+  caja.replaceChildren(...LIBROS_CORTOS.map(l => el('button', {type: 'button', class: 'casillero', title: l.codigo + ' · ' + l.nombre,
+    'aria-pressed': String(l.codigo === libroElegido), 'aria-label': l.nombre, onclick: () => { libroElegido = l.codigo; selector(); porLibro() }},
+    el('img', {class: 'px', src: iconoLibro(l.codigo), alt: ''}))))
+}
+
+function porLibro() {
+  if (!datos) return
+  const l = POR_LIBRO[libroElegido] || {codigo: libroElegido, nombre: libroElegido}
+  document.getElementById('libro-tit').replaceChildren(el('img', {class: 'px casillero', src: iconoLibro(l.codigo), alt: ''}),
+    el('div', {}, el('b', {}, l.nombre), el('span', {class: 'tenue'}, l.codigo + ' · 16 desafíos en 4 niveles')))
+  const filas = lista().filter(j => j.libros[l.codigo]).map(j => ({j, b: j.libros[l.codigo]}))
+    .sort((a, c) => (c.b.maestria - a.b.maestria) || c.b.niveles - a.b.niveles || c.b.desafios - a.b.desafios || a.j.nombre.localeCompare(c.j.nombre))
+  const t = document.getElementById('por-libro')
+  t.replaceChildren(el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', {}, 'Jugador'), el('th', {}, 'Niveles'), el('th', {}, 'Desafíos'),
+    l.rutas ? el('th', {}, 'Ruta') : null, el('th', {}, 'Maestría'))))
+  const tb = el('tbody')
+  filas.forEach(({j, b}, i) => {
+    const barra = el('div', {class: 'barra'}, el('i'))
+    barra.firstChild.style.width = (b.desafios / 16 * 100) + '%'
+    tb.append(el('tr', {}, el('td', {class: 'pos'}, String(i + 1)), el('td', {}, quien(j)),
+      el('td', {}, el('span', {class: 'pips', 'aria-label': b.niveles + ' de 4 niveles'}, [0, 1, 2, 3].map(n => el('i', {class: n < b.niveles ? 'ok' : ''})))),
+      el('td', {}, el('div', {class: 'prog'}, barra, el('span', {}, b.desafios + '/16'))),
+      l.rutas ? el('td', {}, b.ruta ? l.rutas[b.ruta === 'B' ? 1 : 0] : el('span', {class: 'tenue'}, '—')) : null,
+      el('td', {}, b.maestria ? el('span', {class: 'corona-ok'}, '👑 Completa') : el('span', {class: 'tenue'}, '—'))))
+  })
+  if (!filas.length) tb.append(el('tr', {}, el('td', {colspan: 6, class: 'tenue'}, 'Nadie tiene esta maestría activa todavía. Actívala con /mcdev libro ' + l.codigo + '.')))
+  t.append(tb)
+}
+
+// Las nueve competencias. valor: número para ordenar; texto: lo que se muestra.
+const COMPETENCIAS = [
+  {id: 'guerrero', nombre: 'El guerrero', que: 'Enemigos eliminados', img: 'espada', c: '#ff6b6b', valor: s => s.bajas, texto: s => fmt(s.bajas) + ' bajas'},
+  {id: 'inmortal', nombre: 'El inmortal', que: 'Menos muertes, con 10 h jugadas o más', img: 'totem', c: '#f0c050', menor: true, minimo: s => s.horas >= 10,
+    valor: s => s.muertes, texto: s => fmt(s.muertes) + (s.muertes === 1 ? ' muerte' : ' muertes'), extra: s => 'en ' + dec(s.horas, 0) + ' h'},
+  {id: 'minero', nombre: 'El minero', que: 'Bloques minados', img: 'pico', c: '#5cc8ff', valor: s => s.minados, texto: s => fmt(s.minados)},
+  {id: 'viajero', nombre: 'El viajero', que: 'Distancia recorrida', img: 'mapa_lleno', c: '#5ee27a', valor: s => s.km, texto: s => dec(s.km) + ' km'},
+  {id: 'constructor', nombre: 'El constructor', que: 'Bloques colocados', img: 'ladrillo', c: '#ff8a5c', valor: s => s.colocados, texto: s => fmt(s.colocados)},
+  {id: 'gloton', nombre: 'El glotón', que: 'Alimentos consumidos', img: 'carne', c: '#e0a060', valor: s => s.comidos, texto: s => fmt(s.comidos)},
+  {id: 'veterano', nombre: 'El veterano', que: 'Horas jugadas', img: 'reloj', c: '#cfd6e0', valor: s => s.horas, texto: s => dec(s.horas) + ' h'},
+  {id: 'exterminador', nombre: 'El exterminador', que: 'Jefes derrotados', img: 'aliento', c: '#b48cff', valor: s => s.jefes, texto: s => fmt(s.jefes)},
+  {id: 'maestro', nombre: 'El maestro', que: 'Maestrías completadas', img: 'libro', c: '#5ce1e6', deJugador: true,
+    valor: j => j.maestrias * 1000 + j.desafios, texto: j => j.maestrias + (j.maestrias === 1 ? ' maestría' : ' maestrías'), extra: j => j.desafios + ' desafíos'},
+]
+
+function competencias(lista) {
+  const caja = document.getElementById('competencias')
+  caja.replaceChildren()
+  for (const c of COMPETENCIAS) {
+    let filas = lista.filter(j => c.deJugador || (j.stats && (!c.minimo || c.minimo(j.stats))))
+      .map(j => ({j, s: c.deJugador ? j : j.stats}))
+      .sort((a, b) => (c.menor ? c.valor(a.s) - c.valor(b.s) : c.valor(b.s) - c.valor(a.s)) || (c.menor ? b.s.horas - a.s.horas : 0) || a.j.nombre.localeCompare(b.j.nombre))
+    if (!c.menor) filas = filas.filter(f => c.valor(f.s) > 0)
+    const todas = abiertas.has(c.id)
+    const ol = el('ol', {}, (todas ? filas : filas.slice(0, 3)).map((f, i) => el('li', {},
+      el('span', {class: 'm'}, String(i + 1)), quien(f.j, 24),
+      el('b', {}, c.texto(f.s), c.extra ? el('small', {}, ' · ' + c.extra(f.s)) : null))))
+    const tarjeta = el('article', {class: 'comp'},
+      el('div', {class: 'cab'}, el('img', {class: 'px casillero', src: 'img/' + c.img + '.png', alt: ''}), el('div', {}, el('h3', {}, c.nombre), el('span', {}, c.que))),
+      filas.length ? ol : el('div', {class: 'tenue', style: 'font-size:14px'}, c.minimo ? 'Nadie llega todavía a las 10 h jugadas.' : 'Todavía sin datos.'),
+      filas.length > 3 ? el('button', {type: 'button', class: 'mas', onclick: () => { if (todas) abiertas.delete(c.id); else abiertas.add(c.id); competencias(lista()) }},
+        todas ? 'Ver solo el podio' : 'Ver los ' + filas.length) : null)
+    tarjeta.style.setProperty('--c', c.c)
+    caja.append(tarjeta)
+  }
+}
+
+selector()
+comunidad(d => {
+  datos = d || {jugadores: []}
+  pintar()
+})
+</script>
+</body>
+</html>

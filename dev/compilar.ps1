@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$modules = '00_catalogo.js', '00_motor.js', '20_p02.js', '21_aportes.js', '22_obras.js', '23_magia.js', '24_carreras.js', '25_catalogo_libros.js', '25_catalogo_mods.js', '25_catalogo_oficios.js', '25_objetivos.js', '25_objetivos_mods.js', '25_procedencia.js', '25_libros.js', '26_recorrido.js', '27_monedero.js', '28_contratos.js', '29_anuncios.js', '29_guia.js', '30_comandos.js'
+$modules = '00_catalogo.js', '00_motor.js', '20_p02.js', '21_aportes.js', '22_obras.js', '23_magia.js', '24_carreras.js', '25_catalogo_libros.js', '25_catalogo_mods.js', '25_catalogo_oficios.js', '25_objetivos.js', '25_objetivos_mods.js', '25_procedencia.js', '25_libros.js', '26_recorrido.js', '27_monedero.js', '28_contratos.js', '29_anuncios.js', '29_guia.js', '29_mapa.js', '29_web.js', '29_comunidad.js', '30_comandos.js'
 $root = Split-Path -Parent $PSScriptRoot
 $sourceDir = Join-Path $PSScriptRoot 'src'
 

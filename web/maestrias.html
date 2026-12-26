@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MistralCraft VIII · Maestrías</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --fondo: #121318; --panel: #1a1b21; --panel2: #22232b; --borde: #2c2f38;
+    --texto: #efefef; --tenue: #a3a3ad; --acento: #b48cff; --oro: #f0c050; --cian: #5ce1e6;
+    --aventura: #ff8a5c; --magia: #b48cff; --oficios: #f0c050; --tecnica: #5cc8ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  img.px { image-rendering: pixelated; }
+  /* Casilla del inventario de Minecraft: fondo gris con relieve, para que se vean también los iconos oscuros. */
+  .casillero { background: #8b8b8b !important; border: 2px solid !important; border-color: #373737 #fff #fff #373737 !important; border-radius: 2px !important; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 14px 20px; border-bottom: 1px solid var(--borde); position: relative; z-index: 2; background: var(--fondo); }
+  header h1 { margin: 0; font-size: 20px; color: var(--acento); }
+  nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+  nav a { color: var(--tenue); text-decoration: none; }
+  nav a:hover { color: var(--texto); }
+  nav a[aria-current] { color: var(--texto); border-bottom: 2px solid var(--acento); }
+  main { max-width: 1080px; margin: 0 auto; padding: 0 20px 50px; }
+  section { margin-top: 46px; }
+  h2 { margin: 0 0 6px; font-size: 26px; }
+  h2 + .sub { margin: 0 0 18px; color: var(--tenue); }
+  code { font: 600 14px ui-monospace, Consolas, monospace; background: #000; border: 1px solid var(--borde); border-radius: 4px; padding: 1px 6px; color: var(--oro); }
+  .moneda { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; white-space: nowrap; }
+  .moneda img { width: 18px; height: 18px; }
+  .cc { color: var(--oro); } .pg { color: var(--cian); }
+
+  /* Portada */
+  .portada { position: relative; margin: 0 -20px; padding: 44px 20px 40px; text-align: center; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 0%, #b48cff33, transparent 65%),
+      repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, #ffffff06 0 1px, transparent 1px 24px); }
+  .desfile { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; max-width: 760px; margin: 0 auto 22px; }
+  .desfile img { width: 38px; height: 38px; padding: 4px; animation: flotar 3.2s ease-in-out infinite; }
+  @keyframes flotar { 50% { transform: translateY(-6px); } }
+  .portada h2 { font-size: clamp(34px, 7vw, 54px); letter-spacing: 1px; margin: 0;
+    background: linear-gradient(90deg, var(--oro), var(--acento) 55%, var(--cian)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .portada p { max-width: 620px; margin: 8px auto 22px; font-size: 18px; color: #d8d8e0; }
+  .cifras { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+  .cifra { background: #0008; border: 1px solid var(--borde); border-radius: 10px; padding: 8px 16px; min-width: 120px; }
+  .cifra b { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .cifra b img { width: 22px; height: 22px; }
+  .cifra span { font-size: 12px; color: var(--tenue); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* Pasos */
+  .pasos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 12px; }
+  .paso { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; }
+  .dibujo { height: 104px; display: grid; place-items: center; background: #0d0e12; border-radius: 8px; margin-bottom: 12px; position: relative; }
+  .paso h3 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--acento); color: #121318; font-size: 13px; flex: none; }
+  .paso p { margin: 0; color: #cfcfd6; font-size: 14px; }
+  /* Inventario con el botón del libro arriba a la izquierda */
+  .inv { position: relative; width: 150px; height: 74px; background: #c6c6c6; border: 3px solid; border-color: #fff #555 #555 #fff; border-radius: 3px; }
+  .inv::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 6px; height: 34px;
+    background: repeating-linear-gradient(90deg, #8b8b8b 0 13px, #c6c6c6 13px 15.5px);
+    -webkit-mask: repeating-linear-gradient(0deg, #000 0 15px, transparent 15px 19px); mask: repeating-linear-gradient(0deg, #000 0 15px, transparent 15px 19px); }
+  .inv .boton { position: absolute; left: -14px; top: -16px; width: 34px; height: 34px; padding: 3px; outline: 2px solid var(--oro); outline-offset: 1px;
+    box-shadow: 0 0 0 0 #f0c050aa; animation: latido 1.8s infinite; }
+  @keyframes latido { 70% { box-shadow: 0 0 0 10px #f0c05000; } }
+  .mini { display: grid; grid-template-columns: repeat(4, 30px); gap: 6px; }
+  .mini img { width: 30px; height: 30px; padding: 2px; }
+  .mini img:nth-child(6) { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .casilla { display: flex; align-items: center; gap: 10px; background: #3a3a3a; border: 2px solid; border-color: #6d6d6d #1e1e1e #1e1e1e #6d6d6d; padding: 8px 14px; font-weight: 700; }
+  .casilla i { width: 20px; height: 20px; border: 2px solid #ddd; display: grid; place-items: center; color: #5dff7a; font-style: normal; font-size: 16px; line-height: 1; }
+  .cobro { display: flex; align-items: center; gap: 12px; }
+  .cobro img.grande { width: 52px; height: 52px; }
+  .cobro .mas { display: flex; flex-direction: column; gap: 4px; animation: subir 2.4s ease-in-out infinite; }
+  @keyframes subir { 0%, 100% { transform: translateY(4px); opacity: .7; } 50% { transform: translateY(-4px); opacity: 1; } }
+
+  .varias { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 14px; padding: 16px 18px; border-radius: 12px;
+    background: linear-gradient(90deg, #b48cff26, #5ce1e614); border: 1px solid #b48cff66; }
+  .pila { display: flex; }
+  .pila img { width: 44px; height: 44px; padding: 5px; margin-left: -8px; box-shadow: 0 0 0 2px #121318; }
+  .pila img:first-child { margin-left: 0; }
+  .varias strong { display: block; font-size: 18px; color: var(--acento); }
+  .varias div:last-child { flex: 1; min-width: 220px; }
+  .aviso { margin-top: 10px; color: var(--tenue); font-size: 14px; }
+
+  /* Libros */
+  .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .filtros button { font: inherit; font-size: 14px; color: var(--texto); background: var(--panel); border: 1px solid var(--borde); border-radius: 99px; padding: 5px 14px; cursor: pointer; }
+  .filtros button[aria-pressed="true"] { background: var(--texto); color: #121318; border-color: var(--texto); }
+  .filtros button i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+  .libros { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 12px; }
+  .libro { --g: var(--acento); font: inherit; color: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 8px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--g) 16%, var(--panel)), var(--panel) 60%); border: 1px solid var(--borde); border-top: 3px solid var(--g);
+    border-radius: 12px; padding: 14px; transition: transform .15s, border-color .15s; }
+  .libro[hidden] { display: none; }
+  .libro:hover, .libro:focus-visible { transform: translateY(-3px); border-color: var(--g); outline: none; }
+  .libro .cabeza { display: flex; align-items: center; gap: 12px; }
+  .icono { flex: none; width: 52px; height: 52px; padding: 7px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--g) 35%, transparent); }
+  .sigla { font: 800 22px ui-monospace, Consolas, monospace; color: var(--g); letter-spacing: 2px; line-height: 1; }
+  .libro .nombre { font-weight: 600; font-size: 15px; line-height: 1.25; }
+  .libro p { margin: 0; color: #c9c9d2; font-size: 13.5px; flex: 1; }
+  .libro .pie { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; align-items: center; }
+  .libro .pie .ver { margin-left: auto; color: var(--g); font-weight: 600; }
+  .etiqueta { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; background: #0007; border: 1px solid var(--borde); border-radius: 99px; padding: 2px 9px; color: #ddd; }
+  .etiqueta img { width: 16px; height: 16px; }
+  .aventura { --g: var(--aventura); } .magia { --g: var(--magia); } .oficios { --g: var(--oficios); } .tecnica { --g: var(--tecnica); }
+
+  dialog { max-width: 640px; width: calc(100% - 24px); max-height: calc(100% - 40px); padding: 0; color: var(--texto); background: var(--panel); border: 1px solid var(--borde);
+    border-top: 4px solid var(--g); border-radius: 14px; }
+  dialog::backdrop { background: #000b; }
+  .ficha { padding: 20px; }
+  .ficha .cabeza { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+  .ficha .icono { width: 72px; height: 72px; padding: 10px; }
+  .ficha h3 { margin: 2px 0 0; font-size: 21px; }
+  .ficha .cerrar { position: absolute; right: 10px; top: 10px; font: inherit; font-size: 22px; line-height: 1; background: none; border: 0; color: var(--tenue); cursor: pointer; padding: 6px 10px; }
+  .ficha .premios { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .ficha .premios > span { background: #0008; border: 1px solid var(--borde); border-radius: 8px; padding: 6px 12px; }
+  .ficha .nota { background: #0006; border-left: 3px solid var(--g); padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 10px 0; font-size: 14px; }
+  .ficha .nota img { width: 18px; height: 18px; vertical-align: -4px; }
+  .niveles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 8px; margin-top: 12px; }
+  .nivel { background: #0d0e12; border-radius: 10px; padding: 10px 12px; }
+  .nivel b { color: var(--g); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+  .nivel ol { margin: 6px 0 0; padding-left: 20px; font-size: 14px; }
+  .nivel li { margin-bottom: 2px; }
+
+  /* Título en el TAB */
+  .titulo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .titulo { grid-template-columns: 1fr; } }
+  .selector { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 12px 0; }
+  .selector button { aspect-ratio: 1; padding: 5px; cursor: pointer; }
+  .selector button img { width: 100%; height: 100%; }
+  .selector button[aria-pressed="true"] { outline: 3px solid var(--oro); outline-offset: 1px; }
+  .comando { display: flex; align-items: center; gap: 10px; background: #000; border: 1px solid var(--borde); border-radius: 8px; padding: 10px 14px; font: 600 16px ui-monospace, Consolas, monospace; }
+  .comando .t { color: var(--tenue); }
+  .comando .o { color: var(--oro); }
+  .tab { background: #0009; border: 1px solid #ffffff22; padding: 6px; font: 15px ui-monospace, Consolas, monospace; border-radius: 4px; }
+  .tab .fila { display: flex; align-items: center; gap: 8px; padding: 4px 8px; background: #ffffff10; margin-bottom: 3px; }
+  .tab .fila:last-child { margin-bottom: 0; }
+  .tab .fila.tu { background: #f0c05026; outline: 1px solid #f0c05088; }
+  .tab .cara { width: 18px; height: 18px; border-radius: 2px; flex: none; }
+  .tab .ico { width: 16px; height: 16px; vertical-align: -3px; }
+  .tab .o { color: #ffaa00; } .tab .c { color: #55ffff; margin-left: auto; }
+  .tab-tit { text-align: center; color: var(--tenue); font-size: 12px; margin-bottom: 6px; }
+  .explica { margin: 10px 0 0; padding-left: 20px; color: #cfcfd6; font-size: 14px; }
+  .explica li { margin-bottom: 4px; }
+
+  /* Niveles */
+  .escalera { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: end; }
+  .escalon { border-radius: 10px 10px 4px 4px; padding: 10px 8px; text-align: center; background: linear-gradient(180deg, #b48cff40, #b48cff14); border: 1px solid #b48cff55; }
+  .escalon:nth-child(1) { height: 120px; } .escalon:nth-child(2) { height: 150px; } .escalon:nth-child(3) { height: 180px; } .escalon:nth-child(4) { height: 210px; }
+  .escalon.final { height: 240px; background: linear-gradient(180deg, #f0c05055, #f0c05014); border-color: #f0c05088; }
+  .escalon .romano { font: 800 28px ui-monospace, Consolas, monospace; color: var(--acento); }
+  .escalon.final .romano { color: var(--oro); font-size: 18px; padding-top: 6px; }
+  .escalon small { display: block; color: #d0d0d8; font-size: 12.5px; line-height: 1.35; }
+  .escalon img { width: 30px; height: 30px; margin-top: 6px; }
+  @media (max-width: 560px) { .escalera { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; } .escalon { padding: 8px 2px; } .escalon .romano { font-size: 20px; }
+    .escalon small { font-size: 10.5px; } .escalon.final .romano { font-size: 12px; } }
+  .reglas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: 16px; }
+  .regla { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 14px; }
+  .regla h3 { margin: 0 0 8px; font-size: 16px; }
+  .regla p { margin: 0 0 8px; color: #cfcfd6; font-size: 14px; }
+  .cadenas { display: flex; flex-direction: column; gap: 6px; }
+  .cadena { display: flex; align-items: center; gap: 8px; font: 600 14px ui-monospace, Consolas, monospace; flex-wrap: wrap; }
+  .cadena img { width: 22px; height: 22px; }
+  .cadena .flecha { color: var(--tenue); font-family: system-ui, sans-serif; font-weight: 400; font-size: 13px; }
+  .cadena .ruta { color: var(--tenue); font: 400 12px system-ui, sans-serif; }
+  .rutas { display: flex; flex-direction: column; gap: 10px; }
+  .rutas .par { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+  .rutas .par img { width: 24px; height: 24px; }
+  .rutas .o { color: var(--tenue); font-size: 13px; }
+
+  /* Comandos */
+  .comandos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 10px; }
+  .cmd { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; }
+  .cmd img { width: 32px; height: 32px; flex: none; }
+  .cmd code { display: inline-block; margin-bottom: 3px; }
+  .cmd span { display: block; font-size: 13.5px; color: #cfcfd6; }
+
+  @media (max-width: 520px) { main { padding: 0 12px 40px; } header { padding: 12px; } .portada { margin: 0 -12px; } h2 { font-size: 22px; } .desfile img { width: 30px; height: 30px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>MistralCraft VIII</h1>
+  <nav>
+    <a href="index.html">Rendimiento</a>
+    <a href="maestrias.html" aria-current="page">Maestrías</a>
+    <a href="contratos.html">Contratos</a>
+    <a href="rankings.html">Rankings</a>
+    <a href="jugadores.html">Jugadores</a>
+    <a href="mercado.html">Mercado</a>
+    <a href="mapa.html">Mapa del mundo</a>
+  </nav>
+</header>
+<main>
+  <section class="portada" aria-labelledby="t-portada">
+    <div class="desfile" id="desfile" aria-hidden="true"></div>
+    <h2 id="t-portada">Maestrías</h2>
+    <p>16 oficios para dominar. Elige los tuyos, cumple desafíos y gana CC y PG mientras juegas.</p>
+    <div class="cifras" id="cifras"></div>
+  </section>
+
+  <section aria-labelledby="t-empezar">
+    <h2 id="t-empezar">Cómo empezar</h2>
+    <p class="sub">Cuatro pasos y ya estás sumando.</p>
+    <div class="pasos">
+      <div class="paso">
+        <div class="dibujo"><div class="inv"><img class="boton px casillero" src="img/misiones.png" alt="Botón del libro de misiones"></div></div>
+        <h3><span class="num">1</span>Abre los libros</h3>
+        <p>Abre el inventario con <code>E</code> y pulsa el libro de misiones de la esquina superior izquierda.</p>
+      </div>
+      <div class="paso">
+        <div class="dibujo"><div class="mini" id="mini"></div></div>
+        <h3><span class="num">2</span>Elige una maestría</h3>
+        <p>Cada maestría es un capítulo. Entra y mira sus desafíos.</p>
+      </div>
+      <div class="paso">
+        <div class="dibujo"><div class="casilla"><i>✓</i>Activar</div></div>
+        <h3><span class="num">3</span>Marca «Activar»</h3>
+        <p>Desde ese momento empieza a contar lo que haces.</p>
+      </div>
+      <div class="paso">
+        <div class="dibujo"><div class="cobro">
+          <img class="grande px" src="img/min.png" alt="Pico">
+          <div class="mas"><span class="moneda cc"><img class="px" src="img/cc.png" alt="">+ CC</span><span class="moneda pg"><img class="px" src="img/pg.png" alt="">+ PG</span></div>
+        </div></div>
+        <h3><span class="num">4</span>Juega y cobra</h3>
+        <p>El servidor ve lo que haces y te paga al cumplir cada desafío. No hay que entregar nada.</p>
+      </div>
+    </div>
+    <div class="varias">
+      <div class="pila" id="pila" aria-hidden="true"></div>
+      <div><strong>¡Puedes tener varias activas a la vez!</strong>Activa todas las que quieras. Cada una avanza sola con lo que vas haciendo.</div>
+    </div>
+    <p class="aviso">Ojo: solo cuenta lo que hagas <em>después</em> de activar. Lo que ya tenías guardado en cofres no suma.</p>
+  </section>
+
+  <section aria-labelledby="t-libros">
+    <h2 id="t-libros">Los 16 libros</h2>
+    <p class="sub">Toca uno para ver sus 16 desafíos y premios.</p>
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo"></div>
+    <div class="libros" id="libros"></div>
+  </section>
+
+  <section aria-labelledby="t-titulo">
+    <h2 id="t-titulo">Lúcete en el TAB</h2>
+    <p class="sub">Cada maestría tiene un código de 3 letras. Úsalo para mostrar su icono junto a tu nombre. Toca un icono para probar.</p>
+    <div class="titulo">
+      <div>
+        <div class="comando" id="comando"></div>
+        <div class="selector" id="selector" role="group" aria-label="Elige una maestría"></div>
+        <ul class="explica">
+          <li>El número es cuántos niveles completaste en ese libro, de 0 a 4.</li>
+          <li>Solo puedes mostrar un libro que tengas activo.</li>
+          <li><code>/mcdev titulo ninguno</code> lo quita.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="tab-tit">Así te ven los demás al pulsar TAB</div>
+        <div class="tab" id="tab"></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-niveles">
+    <h2 id="t-niveles">Sube de nivel</h2>
+    <p class="sub">Cada libro es una escalera de 4 niveles. Cobras en cada peldaño.</p>
+    <div class="escalera">
+      <div class="escalon"><div class="romano">I</div><small>4 desafíos<br>+ bono</small></div>
+      <div class="escalon"><div class="romano">II</div><small>4 desafíos<br>+ bono</small></div>
+      <div class="escalon"><div class="romano">III</div><small>4 desafíos<br>+ bono</small></div>
+      <div class="escalon"><div class="romano">IV</div><small>4 desafíos<br>+ bono</small></div>
+      <div class="escalon final"><div class="romano">¡MAESTRÍA!</div><small>Gran bono por el libro completo</small><img class="px" src="img/pg.png" alt=""></div>
+    </div>
+    <div class="reglas">
+      <div class="regla">
+        <h3>Niveles que piden otro libro</h3>
+        <p>Puedes adelantar sus desafíos: el premio queda guardado y lo cobras al cumplir el requisito.</p>
+        <div class="cadenas" id="cadenas"></div>
+      </div>
+      <div class="regla">
+        <h3>Libros con dos caminos</h3>
+        <div class="rutas" id="rutas"></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-comandos">
+    <h2 id="t-comandos">Comandos útiles</h2>
+    <p class="sub">Escríbelos en el chat.</p>
+    <div class="comandos">
+      <div class="cmd"><img class="px" src="img/misiones.png" alt=""><div><code>/mcdev libro HER</code><span>Qué llevas y qué te falta en un libro.</span></div></div>
+      <div class="cmd"><img class="px" src="img/her.png" alt=""><div><code>/mcdev titulo HER</code><span>Muestra esa maestría en el TAB.</span></div></div>
+      <div class="cmd"><img class="px" src="img/cc.png" alt=""><div><code>/mcdev saldo</code><span>Tus CC (para gastar) y PG (prestigio).</span></div></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="ficha"></dialog>
+
+<script>
+  // Datos de los libros: los escribe node dev/generar_web.cjs a partir de los catálogos del servidor.
+  // <libros>
+  const LIBROS = [{"codigo":"EXP","nombre":"Exploración y Aventura","grupo":"aventura","texto":"Recorre biomas, encuentra estructuras y descubre los secretos del mundo.","cc":230000,"pg":318,"desafios":16,"niveles":[["Primeros pasos","El encuentro con la civilización","Más allá de la costa","Los bosques del reino"],["El calor del desierto","Tierras congeladas","Vestigios de otro mundo","El naufragio perdido"],["Corazón de la jungla","Conquistador de las alturas","Secretos bajo la arena","El mundo subterráneo"],["La isla imposible","El silencio del abismo","El templo de las profundidades","El último secreto del mundo"]],"requisitos":[]},{"codigo":"LCH","nombre":"Lucha, Cacería y Jefes","grupo":"aventura","texto":"Derrota monstruos, defiende aldeas y vence a los grandes jefes.","cc":300000,"pg":332,"desafios":16,"niveles":[["Preparado para la batalla","La amenaza de los muertos","Cazador de la noche","El primer arquero"],["La armadura del guerrero","La cacería sobrenatural","Protector de los aldeanos","El terror de las cavernas"],["Conquistador del infierno","Héroe de la aldea","Cacería abisal","El cazador de gigantes"],["La caída del Wither","El señor de las llamas","La maldición del antiguo reino","El coloso de la forja"]],"requisitos":[]},{"codigo":"CON","nombre":"Construcción y Decoración","grupo":"oficios","texto":"Construye, decora y amuebla con materiales cada vez más nobles.","cc":210000,"pg":310,"desafios":16,"niveles":[["Los cimientos del reino","El taller del constructor","Puertas y ventanas","Cercando el territorio"],["El artesano del color","El primer hogar amueblado","El arte de decorar","El taller decorativo"],["El arquitecto de los tejados","Interiorismo avanzado","La colección del cantero","Materiales nobles"],["El maestro de los puentes","La residencia de lujo","Arquitectura monumental","El maestro de los acabados"]],"requisitos":[]},{"codigo":"ING","nombre":"Ingeniería y Create","grupo":"tecnica","texto":"Arma máquinas con Create: de los engranajes a la gran fábrica.","cc":360000,"pg":326,"desafios":16,"niveles":[["Los primeros componentes","El taller del ingeniero","Energía hidráulica","Las primeras láminas"],["La fuerza del viento","Maestro de la transmisión","El primer molino industrial","El procesamiento por aire"],["La era del latón","La red de fluidos","El control de la maquinaria","El brazo industrial"],["La central de vapor","Fabricación industrial","El dominio de la trituración","La gran fábrica automatizada"]],"requisitos":[]},{"codigo":"MAG","nombre":"Magia y Alquimia","grupo":"magia","texto":"Aprende hechizos y alquimia con Ars Nouveau o Iron's Spells.","cc":320000,"pg":328,"desafios":16,"niveles":[["Los primeros conocimientos","El estudio del aprendiz","El primer grimorio","El despertar de la magia"],["El alquimista","El laboratorio arcano","La expansión del grimorio","Defensa sobrenatural"],["La alquimia superior","El grimorio del maestro","El artesano de lo imposible","Dominio de las artes arcanas"],["El gran archimago","Las reliquias del poder","Más allá de los límites","La prueba definitiva"]],"requisitos":[{"nivel":"IV","libro":"EXP","de":"III","ruta":""}],"rutas":{"A":"Ars Nouveau","B":"Iron's Spells","una":true}},{"codigo":"BRU","nombre":"Señor de la Brujería","grupo":"magia","texto":"Hierbas, calderos, rituales y escobas voladoras.","cc":360000,"pg":334,"desafios":16,"niveles":[["El libro de las sombras","El recolector de hierbas","El taller de la bruja","El primer caldero"],["Las primeras mezclas","El herbolario","La luz de la bruja","El despertar del vuelo"],["El compañero de las sombras","El ritual de purificación","Las vestiduras de la bruja","La escoba encantada"],["La colección de escobas","El círculo de las velas","El taller ancestral","El dominio de los cielos"]],"requisitos":[{"nivel":"III","libro":"MAG","de":"II","ruta":""}]},{"codigo":"REL","nombre":"Cazador de Reliquias","grupo":"aventura","texto":"Busca tesoros, artefactos y reliquias, y hazlas crecer.","cc":305000,"pg":328,"desafios":16,"niveles":[["La primera pista","Mi primer tesoro","El tesoro enterrado","El pequeño coleccionista"],["Secretos olvidados","El cofre viviente","El poder oculto","El despertar de la reliquia"],["Las riquezas del pasado","Tesoros de las profundidades","El equipamiento ancestral","El poder en evolución"],["El museo del reino","Los tesoros prohibidos","La reliquia definitiva","La colección legendaria"]],"requisitos":[{"nivel":"III","libro":"LCH","de":"II","ruta":""},{"nivel":"IV","libro":"EXP","de":"III","ruta":""}]},{"codigo":"SEG","nombre":"Maestro de la Seguridad","grupo":"tecnica","texto":"Protege tu base con cerraduras, cámaras y defensas.","cc":320000,"pg":312,"desafios":16,"niveles":[["El equipo del guardia","Los primeros refuerzos","Acceso restringido","Los ojos del guardián"],["La caja fuerte","Identificación electrónica","La barrera invisible","La primera instalación protegida"],["Central de videovigilancia","Nada pasa inadvertido","Inspección de seguridad","Especialista en módulos"],["Autenticación de alto nivel","Protocolo de emergencia","La defensa automatizada","La fortaleza inexpugnable"]],"requisitos":[]},{"codigo":"NOC","nombre":"Señor de la Noche","grupo":"magia","texto":"Conviértete en vampiro o caza vampiros.","cc":295000,"pg":316,"desafios":16,"niveles":[["La elección del destino","Los primeros recursos","El bosque maldito","El despertar del poder"],["La primera ascensión","El refugio nocturno","Enemigos naturales","Nuevos poderes"],["La gran evolución","La fuente del poder","El armamento nocturno","La guerra de las sombras"],["El dominio de las habilidades","La élite nocturna","La conquista territorial","La ascensión definitiva"]],"requisitos":[{"nivel":"III","libro":"MAG","de":"II","ruta":"Vampiro"},{"nivel":"III","libro":"LCH","de":"II","ruta":"Cazador"}],"rutas":{"A":"Vampiro","B":"Cazador","una":true}},{"codigo":"DIM","nombre":"Cazador de Jefes Dimensionales","grupo":"aventura","texto":"Vence a los jefes del Aether, el Nether, el End y el abismo.","cc":390000,"pg":322,"desafios":16,"niveles":[["Más allá del mundo conocido","El guardián de bronce","La reina de los cielos","El guardián olvidado"],["El señor del sol","La fortaleza infernal","La furia de los cielos","Una segunda oportunidad"],["El guardián de las profundidades","El reino de las sombras","El regreso de la oscuridad","Dominio del arsenal dimensional"],["El fin de una era","La criatura de las sombras","El renacimiento del dragón","La cacería definitiva"]],"requisitos":[{"nivel":"III","libro":"LCH","de":"III","ruta":""}]},{"codigo":"VID","nombre":"Vida, Sociedad y Familia","grupo":"tecnica","texto":"Gánate a los aldeanos, comercia, forma familia y haz crecer el pueblo.","cc":230000,"pg":308,"desafios":16,"niveles":[["Los primeros vecinos","Una buena impresión","El pequeño comerciante","Mi lugar en el mundo"],["Amigos de confianza","Comercio especializado","Una comunidad próspera","El ciudadano ejemplar"],["Un pueblo que crece","El gran comerciante","Lazos que perduran","La nobleza del reino"],["Ciudad del conocimiento","Una sociedad unida","La siguiente generación","El líder del pueblo"]],"requisitos":[],"rutas":{"A":"familia","B":"comunidad","una":false}},{"codigo":"CAZ","nombre":"Cazador de Bestias","grupo":"aventura","texto":"Caza animales de todo el mundo, hasta las presas legendarias.","cc":280000,"pg":318,"desafios":16,"niveles":[["El ganado salvaje","El rastro del cerdo","La caza menor","El cazador de praderas"],["La presa veloz","El jabalí del bosque","La caza acuática","Fauna del nuevo mundo"],["Los depredadores","La caza del hielo","La caza tropical","La gran diversidad"],["Las bestias temibles","Las presas legendarias","El arquero de los bosques","El cazador del reino"]],"requisitos":[{"nivel":"III","libro":"EXP","de":"II","ruta":""}]},{"codigo":"MIN","nombre":"Maestro Minero","grupo":"oficios","texto":"Pica menas: del carbón a los escombros ancestrales.","cc":300000,"pg":322,"desafios":16,"niveles":[["La veta de carbón","El hierro del reino","La era del cobre","La primera cantera"],["El metal precioso","El mineral de la energía","El azul profundo","El primer diamante"],["El tesoro de las cavernas","La riqueza esmeralda","La cantera profunda","Los minerales del reino"],["Los restos ancestrales","La mina de diamantes","El cuarzo infernal","El maestro de las vetas"]],"requisitos":[]},{"codigo":"AGR","nombre":"Agricultura y Ganadería","grupo":"oficios","texto":"Siembra, cosecha y cría animales.","cc":250000,"pg":322,"desafios":16,"niveles":[["El primer trigo","La huerta naranja","La cosecha de papas","El primer rebaño"],["La huerta roja","La temporada de calabazas","Semillas del reino","El criador"],["La gran cosecha","La granja diversa","La variedad de semillas","La huerta especial"],["El gran productor","El señor de los rebaños","El jardín de las veinte semillas","El sustento del reino"]],"requisitos":[]},{"codigo":"GAS","nombre":"Maestro de la Gastronomía","grupo":"oficios","texto":"Cocina platos, pasteles y banquetes.","cc":250000,"pg":314,"desafios":16,"niveles":[["El pan del pueblo","El pequeño pastelero","El equipo de cocina","El primer menú"],["La carta del cocinero","La mesa de los viajeros","La comida saludable","La celebración"],["La cocina variada","El cocinero profesional","El degustador","Los banquetes"],["La carta real","La gran cocina","El paladar del reino","El festín del maestro"]],"requisitos":[{"nivel":"III","libro":"AGR","de":"II","ruta":""}]},{"codigo":"HER","nombre":"Maestro Herrero","grupo":"oficios","texto":"Forja armas y armaduras, repara, encanta y adorna tu equipo.","cc":280000,"pg":324,"desafios":16,"niveles":[["La primera forja","La armadura de hierro","El yunque del aprendiz","El fuego de la forja"],["Las herramientas de diamante","La armadura brillante","La primera mejora","La defensa de los caballeros"],["Los adornos del reino","El arsenal de los artesanos","La reparación del equipo","La forja encantada"],["La armadura ancestral","Las herramientas ancestrales","El maestro de los adornos","El arsenal legendario"]],"requisitos":[{"nivel":"III","libro":"MIN","de":"II","ruta":""}]}]
+  // </libros>
+
+  const GRUPOS = {aventura: 'Aventura', magia: 'Magia', oficios: 'Oficios', tecnica: 'Técnica y sociedad'}
+  const POR_CODIGO = Object.fromEntries(LIBROS.map(l => [l.codigo, l]))
+  // MAG y NOC tienen un icono por ruta; sin ruta se usa el de la A.
+  const icono = (codigo, ruta) => 'img/' + codigo.toLowerCase() + (POR_CODIGO[codigo].rutas && POR_CODIGO[codigo].rutas.una ? '_' + (ruta || 'a').toLowerCase() : '') + '.png'
+  const miles = n => n.toLocaleString('es-CL')
+  const el = (tag, attrs, ...hijos) => {
+    const n = document.createElement(tag)
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'class') n.className = v
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v)
+      else n.setAttribute(k, v)
+    }
+    for (const h of hijos) if (h != null) n.append(h)
+    return n
+  }
+  const img = (src, alt, clase) => el('img', {src, alt: alt || '', class: 'px' + (clase ? ' ' + clase : '')})
+  const moneda = (tipo, valor) => el('span', {class: 'moneda ' + tipo}, img('img/' + tipo + '.png'), miles(valor) + ' ' + tipo.toUpperCase())
+
+  // Portada
+  const desfile = document.getElementById('desfile')
+  LIBROS.forEach((l, i) => { const im = img(icono(l.codigo), l.nombre, 'casillero'); im.style.animationDelay = (i * 0.2) + 's'; desfile.append(im) })
+  const total = LIBROS.reduce((t, l) => ({cc: t.cc + l.cc, pg: t.pg + l.pg, d: t.d + l.desafios}), {cc: 0, pg: 0, d: 0})
+  const cifra = (valor, texto, src) => el('div', {class: 'cifra'}, el('b', null, src ? img(src) : null, String(valor)), el('span', null, texto))
+  document.getElementById('cifras').append(cifra(LIBROS.length, 'libros'), cifra(total.d, 'desafíos'),
+    cifra(miles(total.cc), 'CC en premios', 'img/cc.png'), cifra(miles(total.pg), 'PG en premios', 'img/pg.png'))
+
+  // Dibujos de los pasos
+  const mini = document.getElementById('mini')
+  for (const c of ['EXP', 'LCH', 'CON', 'ING', 'MAG', 'MIN', 'AGR', 'HER']) mini.append(img(icono(c), POR_CODIGO[c].nombre, 'casillero'))
+  const pila = document.getElementById('pila')
+  for (const c of ['MIN', 'HER', 'GAS', 'EXP', 'BRU']) pila.append(img(icono(c), POR_CODIGO[c].nombre, 'casillero'))
+
+  // Ficha de un libro
+  const ficha = document.getElementById('ficha')
+  ficha.addEventListener('click', e => { if (e.target === ficha) ficha.close() })
+  function abrir(l) {
+    ficha.className = l.grupo
+    ficha.replaceChildren()
+    const caja = el('div', {class: 'ficha'})
+    caja.append(el('button', {class: 'cerrar', 'aria-label': 'Cerrar', onclick: () => ficha.close()}, '×'))
+    caja.append(el('div', {class: 'cabeza'}, img(icono(l.codigo), '', 'icono casillero'),
+      el('div', null, el('div', {class: 'sigla'}, l.codigo), el('h3', null, l.nombre))))
+    caja.append(el('p', {style: 'margin:0'}, l.texto))
+    caja.append(el('div', {class: 'premios'}, el('span', null, moneda('cc', l.cc)), el('span', null, moneda('pg', l.pg)),
+      el('span', null, l.desafios + ' desafíos · 4 niveles')))
+    if (l.rutas) {
+      caja.append(l.rutas.una
+        ? el('div', {class: 'nota'}, img(icono(l.codigo, 'A')), ' ' + l.rutas.A + ' o ', img(icono(l.codigo, 'B')), ' ' + l.rutas.B +
+            ': eliges una al activar y no se puede cambiar después.')
+        : el('div', {class: 'nota'}, 'Dos caminos, ' + l.rutas.A + ' y ' + l.rutas.B + ': puedes mezclarlos.'))
+    }
+    for (const r of l.requisitos) {
+      caja.append(el('div', {class: 'nota'}, 'Para cobrar el nivel ' + r.nivel + (r.ruta ? ' (ruta ' + r.ruta + ')' : '') + ' necesitas el nivel ' + r.de + ' de ',
+        img(icono(r.libro)), ' ' + POR_CODIGO[r.libro].nombre + '.'))
+    }
+    const niveles = el('div', {class: 'niveles'})
+    l.niveles.forEach((lista, i) => niveles.append(el('div', {class: 'nivel'}, el('b', null, 'Nivel ' + ['I', 'II', 'III', 'IV'][i]),
+      el('ol', null, ...lista.map(n => el('li', null, n))))))
+    caja.append(niveles)
+    ficha.append(caja)
+    ficha.showModal()
+  }
+
+  // Tarjetas y filtros
+  const libros = document.getElementById('libros')
+  const tarjetas = LIBROS.map(l => {
+    const pie = el('div', {class: 'pie'}, moneda('cc', l.cc), moneda('pg', l.pg), el('span', {class: 'ver'}, 'Ver desafíos →'))
+    const etiquetas = el('div', {class: 'pie'})
+    if (l.rutas) etiquetas.append(el('span', {class: 'etiqueta'}, l.rutas.una ? 'Elige ruta: ' + l.rutas.A + ' o ' + l.rutas.B : 'Dos caminos que se mezclan'))
+    for (const r of l.requisitos) etiquetas.append(el('span', {class: 'etiqueta'}, 'Nivel ' + r.nivel + ' pide ', img(icono(r.libro)), r.libro + ' ' + r.de))
+    const t = el('button', {class: 'libro ' + l.grupo, type: 'button', onclick: () => abrir(l)},
+      el('div', {class: 'cabeza'}, img(icono(l.codigo), '', 'icono casillero'), el('div', null, el('div', {class: 'sigla'}, l.codigo), el('div', {class: 'nombre'}, l.nombre))),
+      el('p', null, l.texto), etiquetas.childNodes.length ? etiquetas : null, pie)
+    t.dataset.grupo = l.grupo
+    libros.append(t)
+    return t
+  })
+  const filtros = document.getElementById('filtros')
+  const botones = []
+  const filtrar = grupo => {
+    for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.grupo === grupo))
+    for (const t of tarjetas) t.hidden = grupo !== 'todas' && t.dataset.grupo !== grupo
+  }
+  for (const [grupo, nombre] of [['todas', 'Todas'], ...Object.entries(GRUPOS)]) {
+    const b = el('button', {type: 'button', onclick: () => filtrar(grupo)}, grupo === 'todas' ? null : el('i', {style: 'background:var(--' + grupo + ')'}), nombre)
+    b.dataset.grupo = grupo
+    botones.push(b)
+    filtros.append(b)
+  }
+  filtrar('todas')
+
+  // Título en el TAB
+  const comando = document.getElementById('comando')
+  const tab = document.getElementById('tab')
+  const selector = document.getElementById('selector')
+  const fila = (nombre, color, codigo, nivel, pg, tu) => el('div', {class: 'fila' + (tu ? ' tu' : '')},
+    el('span', {class: 'cara', style: 'background:' + color}), nombre,
+    codigo ? el('span', {class: 'o'}, '[', img(icono(codigo), POR_CODIGO[codigo].nombre, 'ico'), ' ' + nivel + ']') : null,
+    el('span', {class: 'c'}, pg + ' PG'))
+  function mostrar(codigo) {
+    for (const b of selector.children) b.setAttribute('aria-pressed', String(b.dataset.codigo === codigo))
+    comando.replaceChildren(el('span', {class: 't'}, '/mcdev titulo'), el('span', {class: 'o'}, codigo))
+    tab.replaceChildren(fila('Alex', 'linear-gradient(#e0a060,#8a5a2b)', 'EXP', 3, 412),
+      fila('Tú', 'linear-gradient(#6aa0ff,#2b4a8a)', codigo, 2, 150, true),
+      fila('Steve', 'linear-gradient(#55c0a0,#2b6a5a)', 'BRU', 1, 96),
+      fila('Nico', 'linear-gradient(#c070e0,#5a2b8a)', null, 0, 20))
+  }
+  for (const l of LIBROS) {
+    const b = el('button', {type: 'button', title: l.codigo + ' · ' + l.nombre, 'aria-label': l.codigo + ', ' + l.nombre, onclick: () => mostrar(l.codigo), class: 'casillero'}, img(icono(l.codigo)))
+    b.dataset.codigo = l.codigo
+    selector.append(b)
+  }
+  mostrar('HER')
+
+  // maestrias.html#HER abre directo la ficha de ese libro, para compartirla en el chat.
+  const pedido = POR_CODIGO[decodeURIComponent(location.hash.slice(1)).toUpperCase()]
+  if (pedido) abrir(pedido)
+
+  // Requisitos y rutas
+  const cadenas = document.getElementById('cadenas')
+  for (const l of LIBROS) for (const r of l.requisitos) {
+    cadenas.append(el('div', {class: 'cadena'}, img(icono(l.codigo), l.nombre), l.codigo + ' ' + r.nivel,
+      el('span', {class: 'flecha'}, 'necesita'), img(icono(r.libro), POR_CODIGO[r.libro].nombre), r.libro + ' ' + r.de,
+      r.ruta ? el('span', {class: 'ruta'}, '(ruta ' + r.ruta + ')') : null))
+  }
+  const rutas = document.getElementById('rutas')
+  for (const l of LIBROS.filter(l => l.rutas)) {
+    rutas.append(el('div', {class: 'par'}, el('b', null, l.codigo),
+      img(icono(l.codigo, 'A'), l.rutas.A), l.rutas.A, el('span', {class: 'o'}, l.rutas.una ? 'o' : 'y'),
+      l.rutas.una ? img(icono(l.codigo, 'B'), l.rutas.B) : null, l.rutas.B,
+      el('span', {class: 'o'}, l.rutas.una ? '· eliges al activar, sin vuelta atrás' : '· se pueden mezclar')))
+  }
+</script>
+</body>
+</html>
